@@ -1,6 +1,17 @@
-"""Seed NumPy, PyTorch and environments; same seed -> same episode.
+"""Seed Python, NumPy and PyTorch; same seed -> same run.
 
 Owner: A (task A2). Contracts: Team Playbook v2.1, Section 3.
 """
+import random
 
-# TODO(A2)
+import numpy as np
+
+
+def seed_everything(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    try:
+        import torch
+    except ImportError:
+        return
+    torch.manual_seed(seed)

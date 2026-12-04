@@ -7,7 +7,7 @@ r_t = - w_c * (price_t * sum(p_j) * dt) / C_ref
       - w_f * (1 - J_t)
       - overload_penalty * overload_kw / P_bar          (power mode only, AB4; 0 otherwise)
 J_t: Jain's index of the on-track ratios of the cars present (J_t = 1 if fewer than 2 cars).
-C_ref = mean price * P_bar * dt.
+C_ref = that day's mean price * P_bar * dt (same as the oracle, Playbook 9.1).
 """
 
 

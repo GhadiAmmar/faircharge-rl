@@ -76,8 +76,11 @@ class EVChargeEnv(gymnasium.Env):
         self._day_keys, self._price_keys = list(self._days), list(self._prices)
         is_train = prices["split"] == "train" if "split" in prices.columns else None
         ref = prices[is_train] if is_train is not None and is_train.any() else prices
-        self.mean_price = float(ref["eur_per_kwh"].mean())        # one constant for every split
-        self.c_ref = self.mean_price * cfg.p_max_kw * cfg.dt_h
+        # Observation scale only: one constant for every split, so agents see absolute price levels.
+        self.mean_price = float(ref["eur_per_kwh"].mean())
+        if not self.mean_price > 0:
+            raise ValueError("mean price must be positive")
+        self.c_ref = None   # reward scale: set per episode from that day's mean price (see reset)
 
         obs_dim = O.OBS_DIM + (3 if cfg.pref_cond else 0)
         self.observation_space = spaces.Box(O.OBS_LOW, O.OBS_HIGH, shape=(obs_dim,), dtype=np.float32)
@@ -125,6 +128,11 @@ class EVChargeEnv(gymnasium.Env):
         keep = np.random.default_rng(thin_seed).random(d["arr"].size) < self.cfg.thin_q   # thinning (Playbook 2.1)
         self._s = {k: v[keep] for k, v in d.items()}
         self._price = self._prices[price_day]
+        # C_ref = that day's mean price x P_bar x dt: the same scale as the oracle (Playbook 9.1) and the one
+        # the weight rule w_u > 4.8 w_c assumes (daily max/mean price ratio, Playbook 2.3).
+        self.c_ref = float(self._price.mean()) * self.cfg.p_max_kw * self.cfg.dt_h
+        if not self.c_ref > 0:
+            raise ValueError(f"price day {price_day}: mean price must be positive for C_ref")
 
         w = options.get("weights")
         if w is None:
