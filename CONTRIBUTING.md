@@ -36,20 +36,23 @@ on, every task has its own branch, already created on GitHub from `main`.
 
 ### Task 2 of B, C and D
 
-Task 2 builds on task 1, so bring task 1 into the task 2 branch (example for C):
+`b/data-pg`, `c/eval-ac` and `d/opt-safe` still start at the skeleton commit, so task 1 first takes in `main` (the
+environment and the harness). Task 2 builds on task 1, so the task 2 branch then takes in task 1 (example for C):
 
 ```bash
-git switch c/eval-ac                  # task 1: commit and push it here, then open its pull request
-git push -u origin c/eval-ac
 git fetch origin
-git switch c/c2-compare-stress-sac    # task 2 branch (already on GitHub, starts from main with the harness)
+git switch c/eval-ac                  # task 1 (member branch)
+git merge origin/main                 # get the env and harness first
+# ... commit task 1: "C1: ..." ...
+git push -u origin c/eval-ac          # then open its pull request
+git switch c/c2-compare-stress-sac    # task 2 branch (already on GitHub, starts from main)
 git merge --ff-only origin/main
 git merge c/eval-ac                   # task 2 needs task 1 until task 1 is merged
 # ... work, commit "C2: ..." ...
 git push
 ```
 
-If you started task 2 without committing it, run `git stash -u` before switching and `git stash pop` after the merges.
+If git refuses to merge or switch because of uncommitted changes, run `git stash -u` first and `git stash pop` after.
 
 ### Working on a chunk
 
