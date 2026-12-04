@@ -1,0 +1,8 @@
+# Owner: B. Data selection and scenarios (Playbook 2.1, 3.5).
+site: caltech
+start: 2018-11-01
+end: 2019-12-31
+weekdays_only: true
+split: [0.70, 0.15, 0.15]   # temporal split by day: train, val, test
+thin_q: null                # calibrated in B1 so peak occupancy is about 14 of 16 ports
+scenarios_per_day: 10

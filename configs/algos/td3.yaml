@@ -1,0 +1,17 @@
+# Owner: C. SB3 TD3.
+# Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
+algo: td3
+action_mode: priority
+net_arch: [256, 256]
+buffer_size: 300000
+batch_size: 256
+action_noise_sigma: 0.1
+policy_delay: 2
+target_policy_noise: 0.2
+target_noise_clip: 0.5
+
+# Search space (draw 8 configurations before tuning starts):
+# learning_rate: [1.0e-4, 3.0e-4]
+# action_noise_sigma: [0.05, 0.1, 0.2]
+# policy_delay: [2, 3]
+# batch_size: [256, 512]

@@ -1,0 +1,16 @@
+# Owner: A. sb3-contrib QRDQN.
+# Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
+algo: qrdqn
+action_mode: meta
+net_arch: [256, 256]
+n_quantiles: 50
+buffer_size: 200000
+batch_size: 256
+gamma: 0.99
+exploration: {eps_start: 1.0, eps_end: 0.05, fraction: 0.3}
+
+# Search space (draw 8 configurations before tuning starts):
+# learning_rate: [5.0e-5, 1.0e-4, 3.0e-4]
+# n_quantiles: [25, 50]
+# target_update_interval: [1000, 5000]
+# exploration_fraction: [0.2, 0.4]

@@ -1,0 +1,11 @@
+# Owner: D. LP oracle and MPC (Playbook 2.5, 9.1).
+solver: highs              # scipy.optimize.linprog(method="highs")
+mpc:
+  horizon_h: null          # rest of the day; cap at 8 h only if MPC is too slow (Playbook 12.1)
+oracle:
+  # Pareto weight grid (Playbook 2.6): w_f x w_c, with w_u fixed at 6
+  grid_w_f: [0.0, 0.5, 2.0]
+  grid_w_c: [0.5, 1.0, 2.0]
+  w_u: 6.0
+bc_dataset:
+  n_train_days: 150

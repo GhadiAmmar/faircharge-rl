@@ -1,0 +1,8 @@
+# Normalise line endings across Windows, macOS and Linux
+* text=auto
+*.sh text eol=lf
+*.parquet binary
+*.npz binary
+*.pt binary
+*.zip binary
+*.pkl binary

@@ -1,0 +1,4 @@
+# Frozen checkpoints for the single test run (C6, Sunday 09:15). Each owner appends entries by Sat 23:30.
+# An empty file loads as None: treat it as an empty list.
+# Format (one line per method):
+# - {method: D3QN, algo: d3qn, owner: A, tag: main, action_mode: meta, seeds: [0, 1, 2, 3, 4]}

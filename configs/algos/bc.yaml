@@ -1,0 +1,17 @@
+# Owner: D. scikit-learn MLPRegressor on oracle-labelled states.
+# Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
+algo: bc
+action_mode: priority
+hidden_layer_sizes: [256, 256]
+learning_rate_init: 1.0e-3
+batch_size: 256
+max_iter: 100
+early_stopping: true
+n_iter_no_change: 8
+data_fraction: 1.0
+
+# Search space (draw 8 configurations before tuning starts):
+# hidden_layer_sizes: [[128, 128], [256, 256]]
+# learning_rate_init: [3.0e-4, 1.0e-3]
+# alpha: [1.0e-4, 1.0e-3]
+# data_fraction: [0.5, 1.0]

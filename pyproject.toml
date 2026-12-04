@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "faircharge"
+version = "0.1.0"
+description = "FairCharge-RL: urgency-, cost- and fairness-aware deep RL scheduling of a capacity-limited EV charging station (COE550, LAU)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "pandas",
+  "pyarrow",
+  "scipy",
+  "gymnasium",
+  "pyyaml",
+  "matplotlib",
+  "tqdm",
+  "joblib",
+]
+
+[project.optional-dependencies]
+rl = ["torch", "stable-baselines3", "sb3-contrib", "scikit-learn"]
+data = ["acnportal", "ev2gym"]
+demo = ["streamlit"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,7 @@
+# Owner: C. Equal-budget rule (Playbook 2.6, 3.5): identical for every learning method.
+budget:
+  tune_configs: 8
+  tune_steps: 100000
+  main_seeds: 5
+  main_steps: 300000
+  eval_every: 20000

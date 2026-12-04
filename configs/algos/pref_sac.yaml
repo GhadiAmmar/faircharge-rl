@@ -1,0 +1,12 @@
+# Owner: C. SAC on the preference-conditioned env (pref_cond: true).
+# Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
+algo: pref_sac
+action_mode: priority
+base_config: sac          # the tuned SAC config
+pref_cond: true           # weights appended at obs indices 121-123
+seeds: 3
+steps: 600000
+weight_grid: {w_f: [0.0, 0.5, 2.0], w_c: [0.5, 1.0, 2.0], w_u: 6.0}
+
+# Search space (draw 8 configurations before tuning starts):
+# no separate search: uses the chosen SAC configuration

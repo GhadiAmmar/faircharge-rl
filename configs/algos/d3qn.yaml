@@ -1,0 +1,21 @@
+# Owner: A. own PyTorch code: Double DQN target + dueling head.
+# Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
+algo: d3qn
+action_mode: meta
+net_arch: [256, 256]
+loss: huber
+learning_rate: 1.0e-4
+buffer_size: 200000
+batch_size: 256
+gamma: 0.99
+target_update: {type: soft, tau: 0.005}
+exploration: {eps_start: 1.0, eps_end: 0.05, fraction: 0.3}
+n_step: 3
+grad_clip: 10
+
+# Search space (draw 8 configurations before tuning starts):
+# learning_rate: [5.0e-5, 1.0e-4, 3.0e-4]
+# n_step: [1, 3]
+# target_update: [soft tau=0.005, hard every 2000 steps]
+# net_arch: [[128, 128], [256, 256]]
+# exploration.fraction: [0.2, 0.4]

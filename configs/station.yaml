@@ -1,0 +1,8 @@
+# Owner: A. Station model and constants (Playbook 2.2, 3.5). Fixed at contracts-v2.
+n_ports: 16
+rate_kw: 7.0
+p_max_kw: 50.0
+dt_h: 0.25
+steps_per_day: 96
+e_norm_kwh: 20
+t_norm_h: 12

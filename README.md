@@ -1,0 +1,101 @@
+# FairCharge-RL
+
+Urgency-, cost- and fairness-aware scheduling of a capacity-limited EV charging station with deep reinforcement learning.
+COE550 Reinforcement Learning course project, LAU, Fall 2026.
+
+Every 15 minutes an agent decides which cars charge first and how much power the station buys. The goals are to serve
+urgent cars first, shift charging to cheap hours, and keep service fair, measured with Jain's index. Eight deep RL
+methods from four families are compared on one environment, the same real-data scenarios and the same step budget,
+against urgency rules, MPC and a perfect-foresight LP oracle.
+
+The team plan lives in the **Team Playbook v2.1**. Its Section 3 is the team API: file names, columns, function
+signatures, observation indices and config keys are fixed. Propose changes in the team chat before making them.
+
+## Team and ownership
+
+| Member | Shared piece | Methods (family) | Branch | Reviews |
+|---|---|---|---|---|
+| A | Environment, safe allocator, reward, training harness | D3QN, QR-DQN (value-based) | `a/env-value` | C |
+| B | Data pipeline (ACN-Data, prices, scenarios), replay tool | PPO, shared per-car PPO (policy gradient) | `b/data-pg` | D |
+| C | Rule baselines, evaluation, statistics, single test run | SAC, TD3, preference-conditioned SAC (actor-critic) | `c/eval-ac` | A |
+| D | Perfect-foresight LP oracle and MPC | Masked PPO, behaviour cloning (safe and imitation) | `d/opt-safe` | B |
+
+## Station at a glance
+
+16 ports x 7 kW, station limit 50 kW, 15-minute steps (96 per day), one day per episode.
+Reward `r = -w_c*cost - w_u*unmet - w_f*(1 - Jain)` with defaults `w_c=1, w_u=6, w_f=0.5`.
+Actions: priority mode `Box[0,1]^17` (budget + 16 slot priorities) or meta mode `Discrete(17)` (pause, or 4 rules x 4 budgets).
+A safe allocator turns every action into powers that never exceed 50 kW, 7 kW per port, or a car's remaining need.
+
+## Repository layout
+
+```
+faircharge-rl/
+├─ README.md  CONTRIBUTING.md  pyproject.toml  requirements.lock  .env.example  .gitignore
+├─ .github/                 PR template, CI (pytest on every pull request)
+├─ configs/                 station.yaml env.yaml (A) data.yaml (B) eval.yaml (C) opt.yaml (D)
+│  └─ algos/                d3qn qrdqn (A) | ppo percar_ppo (B) | sac td3 pref_sac (C) | masked_ppo bc (D)
+├─ data/
+│  ├─ raw/                  ACN-Data downloads (B; gitignored)
+│  ├─ sessions.parquet prices.parquet     cleaned data, schema in data/README.md (B; committed)
+│  ├─ scenarios_{val,test}.json           fixed evaluation scenarios (B; tag scenarios-v1)
+│  ├─ synth/                synthetic sessions and prices, same schema (B; Fri 16:00)
+│  └─ expert/               oracle_train.npz for behaviour cloning (D)
+├─ src/faircharge/
+│  ├─ env/                  ev_env allocator obs reward fairness (A)
+│  ├─ data/                 acn_download clean prices scenarios synth (B)
+│  ├─ baselines/            rules (C) | lp_oracle mpc (D)
+│  ├─ eval/                 evaluate metrics stats pareto stress plot_style (C)
+│  ├─ rl/                   train callbacks registry common (A, shared harness)
+│  │                        d3qn qrdqn (A) | ppo percar_policy (B) | sac td3 pref (C) | masked_ppo bc (D)
+│  └─ utils/                seeding config io (A)
+├─ app/replay.py            day-replay animation and Streamlit demo (B)
+├─ scripts/                 run_test stress_test compare make_figures reproduce.sh (C) | check_data (B)
+├─ tests/                   contracts allocator env fairness (A) | data (B) | eval (C) | lp (D) | one smoke test per algorithm
+├─ results/                 runs/{algo}/{tag}/seed{s}/  val/  test/  tables/  figures/  frozen_for_test.yaml
+├─ report/                  Overleaf mirror (all)
+└─ slides/                  merged deck and demo video (all)
+```
+
+## Setup (Python 3.11)
+
+```bash
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -U pip
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # optional: CPU-only torch, much smaller
+pip install -e ".[rl,data,demo,dev]"
+pip freeze > requirements.lock       # A, once at T0, then commit
+cp .env.example .env                 # B only: ACN_API_TOKEN=...  Never commit .env
+pytest -q
+```
+
+## Data (B)
+
+TODO(B8): where the data comes from, how to rebuild it, and the data card. Schema: [data/README.md](data/README.md).
+
+## Environment (A)
+
+TODO(A8): the MDP, observation layout, action modes and the allocator, with a minimal usage example.
+
+## Train (A)
+
+```bash
+python -m faircharge.rl.train --algo d3qn --tag main --seed 0 --config configs/algos/d3qn.yaml --steps 300000
+```
+
+TODO(A8): one command per method, checked on a fresh clone.
+
+## Evaluate, test and reproduce (C)
+
+TODO(C8): `scripts/compare.py`, `scripts/stress_test.py`, `scripts/reproduce.sh --quick`.
+The test scenarios are run exactly once, by C, with `scripts/run_test.py` (task C6, Sunday 09:15).
+
+## Demo (B)
+
+TODO(B5): `streamlit run app/replay.py` and the clip-rendering command.
+
+## Credits
+
+ACN-Data (Caltech) charging sessions; ENTSO-e day-ahead prices shipped with EV2Gym; Gymnasium; Stable-Baselines3 and
+sb3-contrib; SciPy (HiGHS); scikit-learn. Full references are in the report.
