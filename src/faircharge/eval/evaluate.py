@@ -26,9 +26,9 @@ _MEAN_KEYS = (
 )
 
 
-def _play_one_day(policy, env, scenario) -> tuple[list[dict], list[float]]:
+def _play_one_day(policy, env, scenario, weights) -> tuple[list[dict], list[float]]:
     # seed=0 so that any randomness inside the environment is the same on every call
-    obs, _ = env.reset(seed=0, options={"scenario": scenario})
+    obs, _ = env.reset(seed=0, options={"scenario": scenario, "weights": weights})
     infos, rewards = [], []
     done = False
     while not done:
@@ -40,15 +40,17 @@ def _play_one_day(policy, env, scenario) -> tuple[list[dict], list[float]]:
     return infos, rewards
 
 
-def evaluate(policy, scenarios, cfg, action_mode, name, *, env=None) -> tuple[pd.DataFrame, dict]:
+def evaluate(policy, scenarios, cfg, action_mode, name, *, env=None, weights=None) -> tuple[pd.DataFrame, dict]:
     """Returns (per-scenario table, summary dict with SUMMARY_KEYS).
 
     policy: PolicyFn, (obs, env) -> action; must itself be deterministic.
     cfg: EnvConfig (its p_max_kw is used for the station-limit check).
-    env: an EVChargeEnv (or anything with the same interface) built with action_mode=action_mode.
-
-    NOTE (open point for the team): the contract signature has no argument that says where the
-    sessions and prices come from, so the environment is passed in as `env`. See the thread.
+    env: an EVChargeEnv (or anything with the same interface) built with action_mode=action_mode. The
+        Section 3.4 signature does not say where sessions and prices come from, so every caller passes the
+        environment it already built (agreed with A, used by the training harness).
+    weights: (w_c, w_u, w_f) of the reward, set at every reset. Default: the main weights of cfg. Without this a
+        preference-conditioned environment would draw random weights; pass one of the Pareto grid points to
+        score it at that setting (C5).
 
     Columns that describe the run rather than the day (algo, owner, tag, seed, split, env_steps,
     expert_labels, wallclock_min) are None here; the caller (train.py, run_test.py) fills them in.
@@ -59,16 +61,16 @@ def evaluate(policy, scenarios, cfg, action_mode, name, *, env=None) -> tuple[pd
         raise ValueError("evaluate() needs at least one scenario")
     if env is None:
         raise NotImplementedError(
-            "evaluate() needs the environment passed as env=...: the Section 3.4 signature does not say "
-            "where sessions and prices come from (open point, see thread)."
+            "evaluate() needs the environment passed as env=... (it does not build one itself)."
         )
     env_mode = getattr(env, "action_mode", action_mode)
     if env_mode != action_mode:
         raise ValueError(f"env was built with action_mode={env_mode!r} but evaluate() got {action_mode!r}")
 
+    weights = (cfg.w_c, cfg.w_u, cfg.w_f) if weights is None else tuple(float(w) for w in weights)
     rows = []
     for scenario in scenarios:
-        infos, rewards = _play_one_day(policy, env, scenario)
+        infos, rewards = _play_one_day(policy, env, scenario, weights)
         metrics = episode_metrics(env.episode_log(), infos, rewards, p_max_kw=cfg.p_max_kw)
         rows.append({**scenario, **metrics})
     table = pd.DataFrame(rows)

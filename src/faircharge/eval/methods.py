@@ -62,11 +62,29 @@ def write_result(out_dir, stem: str, table: pd.DataFrame, summary: dict) -> Path
     return path
 
 
+def repo_config(**overrides):
+    """EnvConfig from the repo's config files, found from anywhere (not only when started in the repo folder)."""
+    from faircharge.utils.config import load_config
+
+    cfg_dir = io.REPO_ROOT / "configs"
+    return load_config(cfg_dir / "station.yaml", cfg_dir / "env.yaml", cfg_dir / "data.yaml", **overrides)
+
+
 def scenarios_for(split: str, sessions, prices, allow_test: bool = False) -> tuple[list[dict], str]:
-    """B's fixed scenarios if the file exists, else A's deterministic default list. Returns (list, source)."""
+    """B's fixed scenarios if the file exists and its days are in this data, else A's deterministic defaults.
+
+    Returns (list, source). The fallback matters when the data is a test fixture or synthetic while
+    data/scenarios_{split}.json belongs to the real data: those days would not exist and reset() would fail.
+    """
+    from faircharge.env.ev_env import _key
     from faircharge.rl.common import default_scenarios
 
     found = io.load_scenarios(split, allow_test=allow_test)
     if found is not None:
-        return found, f"data/scenarios_{split}.json"
+        days = set(sessions.loc[sessions["split"] == split, "day"].map(_key))
+        price_days = set(prices.loc[prices["split"] == split, "price_day"].map(_key)) \
+            if "split" in prices.columns else set(prices["price_day"].map(_key))
+        if all(_key(s["day"]) in days and _key(s["price_day"]) in price_days for s in found):
+            return found, f"data/scenarios_{split}.json"
+        return default_scenarios(sessions, prices, split), "default scenarios (data/scenarios_*.json does not match this data)"
     return default_scenarios(sessions, prices, split), "default scenarios (B's file is not there yet)"

@@ -80,6 +80,21 @@ def test_blocked_cars_are_not_counted_as_unserved():
     assert episode_metrics(with_blocked, infos, rewards) == episode_metrics(log, infos, rewards)
 
 
+def test_blocked_is_counted_from_the_log_when_it_has_the_column():
+    log, infos, rewards = _day()                      # per-step infos say 1 blocked arrival
+    log["blocked"] = [False, False, False]
+    log.loc[len(log)] = [8.0, 0.0, 0.0, True, True]   # two cars turned away at reset, invisible to the infos
+    log.loc[len(log)] = [8.0, 0.0, 0.0, True, True]
+    assert episode_metrics(log, infos, rewards)["blocked"] == 2
+    assert episode_metrics(log.drop(columns="blocked"), infos, rewards)["blocked"] == 1
+
+
+def test_fairness_functions_are_the_shared_ones():
+    from faircharge.env import fairness
+
+    assert jain is fairness.jain and gini is fairness.gini
+
+
 def test_peak_power_above_station_limit_is_an_error():
     log, infos, rewards = _day(power_kw=(7.0, 50.5))
     with pytest.raises(ValueError, match="Station limit exceeded"):
@@ -204,12 +219,40 @@ def test_evaluate_table_and_summary_shape(data):
     assert summary["peak_kw"] <= CFG.p_max_kw + 1e-6
 
 
+def same_summary(a, b):
+    """Equal summaries; a NaN in both counts as equal (a plain == would call two NaNs different)."""
+    assert list(a) == list(b)
+    for key in a:
+        assert a[key] == b[key] or (pd.isna(a[key]) and pd.isna(b[key])), key
+
+
 @pytest.mark.parametrize("name", sorted(RULES))
 def test_evaluate_is_deterministic(data, name):
     t1, s1 = run_rule(data, name)
     t2, s2 = run_rule(data, name)
     pd.testing.assert_frame_equal(t1, t2)
-    assert s1 == s2
+    same_summary(s1, s2)
+
+
+def test_evaluate_sets_the_reward_weights_at_every_reset(data):
+    from dataclasses import replace
+
+    sessions, prices, scenarios = data
+    cfg = replace(CFG, pref_cond=True)
+    seen = []
+
+    def spy(obs, env):
+        seen.append(tuple(np.round(obs[O.PREF_WEIGHTS] * np.array(O.PREF_SCALE), 6)))
+        return rules.llf(obs, env)
+
+    def run_with(weights):
+        seen.clear()
+        env = EVChargeEnv(cfg, sessions, prices, "train", action_mode="priority", scenarios=scenarios[:2])
+        evaluate(spy, scenarios[:2], cfg, "priority", "x", env=env, weights=weights)
+        return set(seen)
+
+    assert run_with(None) == {(cfg.w_c, cfg.w_u, cfg.w_f)}      # default: the main weights, never random ones
+    assert run_with((2.0, 6.0, 0.0)) == {(2.0, 6.0, 0.0)}       # a Pareto grid point
 
 
 def test_rules_respect_the_station_limit_and_llf_leaves_least_unmet(data):
@@ -266,9 +309,28 @@ def test_plot_style_panel_limit():
 import json  # noqa: E402
 
 
-def test_rules_cli_writes_results_and_guards_the_test_split(tmp_path):
+def test_scenarios_for_falls_back_when_the_scenario_file_does_not_match_the_data(monkeypatch):
+    from faircharge.eval import methods
+    from faircharge.utils import io
+
+    sessions, prices = busy_days(n_days=2), busy_prices(2)
+    day = sorted(sessions["day"])[0]
+    good = [{"day": day, "thin_seed": 0, "price_day": day}]
+    bad = [{"day": "2018-11-05", "thin_seed": 0, "price_day": "2018-11-05"}]    # real-data days, not in this data
+    monkeypatch.setattr(io, "load_scenarios", lambda split, allow_test=False: good)
+    assert methods.scenarios_for("train", sessions, prices) == (good, "data/scenarios_train.json")
+    monkeypatch.setattr(io, "load_scenarios", lambda split, allow_test=False: bad)
+    found, source = methods.scenarios_for("train", sessions, prices)
+    assert found != bad and "does not match" in source
+    EVChargeEnv(CFG, sessions, prices, "train", scenarios=found).reset()     # and they run
+    monkeypatch.setattr(io, "load_scenarios", lambda split, allow_test=False: None)
+    assert "not there yet" in methods.scenarios_for("train", sessions, prices)[1]
+
+
+def test_rules_cli_writes_results_and_guards_the_test_split(tmp_path, monkeypatch):
     from faircharge.baselines.rules import main
 
+    monkeypatch.chdir(tmp_path)    # the command must not depend on where it is started
     main(["--split", "val", "--data", "fixture", "--out", str(tmp_path)])
     for name in RULES:
         summary = json.loads((tmp_path / "val" / f"{name}.json").read_text())

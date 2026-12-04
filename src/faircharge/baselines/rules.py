@@ -148,9 +148,8 @@ def main(argv=None) -> None:
     import argparse
     import time
 
-    from faircharge.eval.methods import eval_config, scenarios_for, write_result
+    from faircharge.eval.methods import eval_config, repo_config, scenarios_for, write_result
     from faircharge.utils import io
-    from faircharge.utils.config import load_config
 
     ap = argparse.ArgumentParser(description=main.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--split", default="val", choices=["val", "test"])
@@ -164,7 +163,7 @@ def main(argv=None) -> None:
     if args.tune and args.split != "val":
         raise SystemExit("tuning uses validation scenarios only")
 
-    cfg = load_config()
+    cfg = repo_config()
     sessions, prices, source = io.load_data(args.data)
     scenarios, scen_source = scenarios_for(args.split, sessions, prices, allow_test=args.allow_test)
     print(f"[rules] data: {source}; split: {args.split}; scenarios: {len(scenarios)} from {scen_source}")
