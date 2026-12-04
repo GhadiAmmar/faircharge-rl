@@ -25,15 +25,31 @@ contains is in the playbook brief of its member (Sections 6-9).
 | Member | Repo setup | Fri 15:00-19:00 | Fri 19:45-23:30 | Sat 09:15-13:00 | Sat 14:00-18:30 | Sat 19:30-23:30 | Sun 09:15-12:00 | Sun 13:30-17:30 | Sun 17:30-19:30 | Sun 19:30-21:30 | Sun 21:30-23:00 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A (reviewer C) | M0 `a/no-ai-authors` #2 merged<br>M0 `a/branch-plan` | A1 `a/env-value` #1 merged | A2 `a/env-value` #3 merged | A3 `a/a3-d3qn-tuning` | A4 `a/a4-qrdqn` | A5 `a/a5-validation-ab1` | A6 `a/a6-test-analysis` | A7 `a/a7-report-slides` |  | A8 `a/a8-shared-readme` |  |
-| B (reviewer D) |  | B1 `b/b1-data-pipeline` | B2 `b/b2-scenarios-ppo` | B3 `b/b3-ppo-tuning` | B4 `b/b4-percar-ppo` | B5 `b/b5-validation-ab3-replay` | B6 `b/b6-test-analysis` | B7 `b/b7-report-slides` |  | B8 `b/b8-shared-readme` |  |
-| C (reviewer A) |  | C1 `c/c1-rules-evaluate` | C2 `c/c2-compare-stress-sac` | C3 `c/c3-sac-tuning` | C4 `c/c4-td3` | C5 `c/c5-validation-pareto` | C6 `c/c6-test-run` | C7 `c/c7-report-slides` |  | C8 `c/c8-shared-reproduce` |  |
-| D (reviewer B) |  | D1 `d/d1-oracle-mpc` | D2 `d/d2-oracle-val-bc-data` | D3 `d/d3-bc` | D4 `d/d4-masked-ppo-ab4` | D5 `d/d5-validation-gap` | D6 `d/d6-test-gap` | D7 `d/d7-report-slides` |  | D8 `d/d8-shared-references` |  |
+| B (reviewer D) |  | B1 `b/data-pg` | B2 `b/b2-scenarios-ppo` | B3 `b/b3-ppo-tuning` | B4 `b/b4-percar-ppo` | B5 `b/b5-validation-ab3-replay` | B6 `b/b6-test-analysis` | B7 `b/b7-report-slides` |  | B8 `b/b8-shared-readme` |  |
+| C (reviewer A) |  | C1 `c/eval-ac` | C2 `c/c2-compare-stress-sac` | C3 `c/c3-sac-tuning` | C4 `c/c4-td3` | C5 `c/c5-validation-pareto` | C6 `c/c6-test-run` | C7 `c/c7-report-slides` |  | C8 `c/c8-shared-reproduce` |  |
+| D (reviewer B) |  | D1 `d/opt-safe` | D2 `d/d2-oracle-val-bc-data` | D3 `d/d3-bc` | D4 `d/d4-masked-ppo-ab4` | D5 `d/d5-validation-gap` | D6 `d/d6-test-gap` | D7 `d/d7-report-slides` |  | D8 `d/d8-shared-references` |  |
 | Team (any reviewer) |  |  |  |  |  |  |  |  | T2 `team/t2-demo-video` |  | T3 `team/t3-submission` |
 
-A1 and A2 share `a/env-value` because they were done before this rule. The old member branches `b/data-pg`,
-`c/eval-ac` and `d/opt-safe` have no commits and are no longer used. If a task builds on one that is not merged yet
-(B2 needs B1's cleaned data), run `git merge origin/b/b1-data-pipeline` on the new branch; its pull request then shows
-both until the first one is merged.
+Task 1 of every member stays on the member branch created at kick-off (`a/env-value`, `b/data-pg`, `c/eval-ac`,
+`d/opt-safe`), as the first rules said; A2 also used `a/env-value` because it was done before this rule. From task 2
+on, every task has its own branch, already created on GitHub from `main`.
+
+### Task 2 of B, C and D
+
+Task 2 builds on task 1, so bring task 1 into the task 2 branch (example for C):
+
+```bash
+git switch c/eval-ac                  # task 1: commit and push it here, then open its pull request
+git push -u origin c/eval-ac
+git fetch origin
+git switch c/c2-compare-stress-sac    # task 2 branch (already on GitHub, starts from main with the harness)
+git merge --ff-only origin/main
+git merge c/eval-ac                   # task 2 needs task 1 until task 1 is merged
+# ... work, commit "C2: ..." ...
+git push
+```
+
+If you started task 2 without committing it, run `git stash -u` before switching and `git stash pop` after the merges.
 
 ### Working on a chunk
 
