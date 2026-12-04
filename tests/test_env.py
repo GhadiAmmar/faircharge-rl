@@ -110,6 +110,36 @@ def test_blocked_arrivals_when_all_ports_are_busy():
     assert log["blocked"].sum() == 4                      # 20 cars, 16 ports
 
 
+def test_power_mode_overload_is_scaled_and_penalised():
+    cfg = EnvConfig(overload_penalty=1.0)
+    sessions = busy_days(n_days=1, cars_per_day=16)
+    sessions["arr_step"], sessions["dep_step"], sessions["est_dep_step"] = 40, 60, 60
+    sessions["req_kwh"] = 30.0
+    env = EVChargeEnv(cfg, sessions, busy_prices(n_days=1), "train", action_mode="power", seed=0)
+    env.reset()
+    for _ in range(40):                                   # step 40: all 16 cars plugged in
+        env.step(np.zeros(16, dtype=np.float32))
+    _, reward, _, _, info = env.step(np.full(16, 7.0, dtype=np.float32))   # asks for 112 kW
+    assert info["power_kw"].sum() == pytest.approx(cfg.p_max_kw)             # physically capped at 50 kW
+    assert info["overload_kw"] == pytest.approx(16 * 7.0 - cfg.p_max_kw)
+    assert info["reward_terms"]["overload"] == pytest.approx(-(16 * 7.0 - cfg.p_max_kw) / cfg.p_max_kw)
+    assert reward == pytest.approx(sum(info["reward_terms"].values()))
+
+
+def test_reward_scale_uses_the_days_mean_price():
+    env = make_env()
+    env.reset(seed=0)
+    assert env.c_ref == pytest.approx(env._price.mean() * env.cfg.p_max_kw * env.cfg.dt_h)
+    assert env.c_ref > 0
+
+
+def test_config_rejects_bad_values():
+    with pytest.raises(ValueError):
+        EnvConfig(thin_q=0.0)
+    with pytest.raises(ValueError):
+        EnvConfig(sort_slots_by="random")
+
+
 def test_preference_conditioning_appends_weights():
     env = make_env(cfg=EnvConfig(pref_cond=True))
     obs, _ = env.reset(seed=0, options={"weights": (2.0, 6.0, 0.5)})

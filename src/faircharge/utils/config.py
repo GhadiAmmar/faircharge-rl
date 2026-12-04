@@ -31,6 +31,12 @@ class EnvConfig:
     # configs/data.yaml (B): thinning probability, calibrated in B1. 1.0 keeps every session.
     thin_q: float = 1.0
 
+    def __post_init__(self):
+        if not 0.0 < self.thin_q <= 1.0:
+            raise ValueError(f"thin_q must be in (0, 1], got {self.thin_q}")
+        if self.sort_slots_by not in ("laxity", "arrival"):
+            raise ValueError(f"sort_slots_by must be 'laxity' or 'arrival', got {self.sort_slots_by!r}")
+
 
 def load_config(station_path="configs/station.yaml", env_path="configs/env.yaml",
                 data_path="configs/data.yaml", **overrides) -> EnvConfig:

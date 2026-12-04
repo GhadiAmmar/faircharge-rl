@@ -27,6 +27,12 @@ def test_gini_bounds(n):
     assert gini(one) == pytest.approx((n - 1) / n)
 
 
+def test_gini_edge_cases():
+    assert gini([]) == 0.0
+    assert gini([0.7]) == 0.0
+    assert gini([0.0, 0.0, 0.0]) == 0.0
+
+
 def test_on_track_ratio():
     x = on_track_ratio(delivered_kwh=[0.0, 2.0, 10.0, 0.0],
                        requested_kwh=[10.0, 10.0, 10.0, 0.0],

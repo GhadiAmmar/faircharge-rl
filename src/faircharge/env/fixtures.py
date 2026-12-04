@@ -32,11 +32,12 @@ def three_car_day(split: str = "train") -> pd.DataFrame:
     })
 
 
-def busy_days(n_days: int = 3, cars_per_day: int = 30, seed: int = 0, split: str = "train") -> pd.DataFrame:
+def busy_days(n_days: int = 3, cars_per_day: int = 30, seed: int = 0, split: str = "train",
+              start_offset: int = 0) -> pd.DataFrame:
     """Random workplace days: arrivals 07-10 h, stays 2-10 h, requests 5-30 kWh clipped to what 7 kW can deliver."""
     rng = np.random.default_rng(seed)
     rows = []
-    for d in range(n_days):
+    for d in range(start_offset, start_offset + n_days):
         day = (pd.Timestamp(DAY) + pd.Timedelta(days=d)).strftime("%Y-%m-%d")
         arr = rng.integers(28, 41, cars_per_day)
         dep = np.minimum(arr + rng.integers(8, 41, cars_per_day), 96)
@@ -50,6 +51,16 @@ def busy_days(n_days: int = 3, cars_per_day: int = 30, seed: int = 0, split: str
                       "req_kwh": np.float32, "kwh_delivered_real": np.float32})
 
 
-def busy_prices(n_days: int = 3, split: str = "train") -> pd.DataFrame:
-    days = [(pd.Timestamp(DAY) + pd.Timedelta(days=d)).strftime("%Y-%m-%d") for d in range(n_days)]
+def busy_prices(n_days: int = 3, split: str = "train", start_offset: int = 0) -> pd.DataFrame:
+    days = [(pd.Timestamp(DAY) + pd.Timedelta(days=d)).strftime("%Y-%m-%d")
+            for d in range(start_offset, start_offset + n_days)]
     return pd.concat([two_peak_prices(day, split) for day in days], ignore_index=True)
+
+
+def fixture_dataset(seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Train (6 days), val (2) and test (2) splits with the real schema. For smoke runs only, never for results."""
+    sessions, prices = [], []
+    for split, n_days, offset in (("train", 6, 0), ("val", 2, 6), ("test", 2, 8)):
+        sessions.append(busy_days(n_days=n_days, seed=seed + offset, split=split, start_offset=offset))
+        prices.append(busy_prices(n_days=n_days, split=split, start_offset=offset))
+    return pd.concat(sessions, ignore_index=True), pd.concat(prices, ignore_index=True)
