@@ -2,8 +2,10 @@
 
 Owner: A (task A1). Contracts: Team Playbook v2.1, Section 3.
 """
+from dataclasses import dataclass, fields, replace
+from pathlib import Path
 
-from dataclasses import dataclass
+import yaml
 
 
 @dataclass
@@ -26,6 +28,22 @@ class EnvConfig:
     urgency_shield: bool = False
     pref_cond: bool = False
     overload_penalty: float = 0.0
+    # configs/data.yaml (B): thinning probability, calibrated in B1. 1.0 keeps every session.
+    thin_q: float = 1.0
 
 
-# TODO(A1): load_config(station_path, env_path) -> EnvConfig
+def load_config(station_path="configs/station.yaml", env_path="configs/env.yaml",
+                data_path="configs/data.yaml", **overrides) -> EnvConfig:
+    """Reads the YAML files into an EnvConfig; keyword overrides win (e.g. w_f=0.0 for AB1)."""
+    known = {f.name for f in fields(EnvConfig)}
+    values = {}
+    for path in (station_path, env_path):
+        values.update(yaml.safe_load(Path(path).read_text()) or {})
+    if data_path and Path(data_path).exists():
+        q = (yaml.safe_load(Path(data_path).read_text()) or {}).get("thin_q")
+        if q is not None:
+            values["thin_q"] = q
+    unknown = set(values) - known
+    if unknown:
+        raise KeyError(f"unknown config keys: {sorted(unknown)}")
+    return replace(EnvConfig(**values), **overrides)
