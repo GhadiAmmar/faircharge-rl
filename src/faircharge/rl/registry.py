@@ -93,14 +93,15 @@ def load_policy(run_dir) -> PolicyFn:
     return get_loader(run_config(run_dir)["algo"])(Path(run_dir))
 
 
-def priorities(run_dir, obs) -> np.ndarray:
+def priorities(run_dir, obs, env=None) -> np.ndarray:
     """Budget + slot priorities (or the meta action), for the replay tool.
 
     priority mode: the 17-vector [budget, slot priorities]; meta mode: a length-1 array with the action index;
-    power mode: the 16 slot powers in kW.
+    power mode: the 16 slot powers in kW. Pass env when the policy reads env.ev_table() (rules, MPC); RL policies
+    only use obs, so env may be None for them.
     """
-    return np.atleast_1d(np.asarray(_cached_policy(str(Path(run_dir).resolve()))(np.asarray(obs, dtype=np.float32),
-                                                                                    None)))
+    policy = _cached_policy(str(Path(run_dir).resolve()))
+    return np.atleast_1d(np.asarray(policy(np.asarray(obs, dtype=np.float32), env)))
 
 
 @lru_cache(maxsize=8)

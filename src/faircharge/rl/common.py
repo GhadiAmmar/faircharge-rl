@@ -165,7 +165,9 @@ def train_sb3(model_cls, cfg: dict, env_fns: EnvFactory, run_dir: Path, policy="
         kwargs["action_noise"] = NormalActionNoise(np.zeros(n), algo_cfg["action_noise_sigma"] * np.ones(n))
     kwargs.update(extra)
     model = model_cls(policy, venv, seed=cfg["seed"], verbose=0, **kwargs)
-    callback = SB3EvalCallback(env_fns, run_dir, eval_every=cfg["eval_every"])
+    from faircharge.rl.callbacks import run_meta
+
+    callback = SB3EvalCallback(env_fns, run_dir, eval_every=cfg["eval_every"], meta=run_meta(cfg))
     model.learn(total_timesteps=cfg["steps"], callback=callback)
     callback.final_eval()
     venv.close()

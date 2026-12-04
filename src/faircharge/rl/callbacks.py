@@ -4,12 +4,18 @@ Owner: A (task A2). Contracts: Team Playbook v2.1, Section 3.4.
 
 Every eval_every env steps: run the current policy deterministically, with frozen normalisation, on the fixed
 validation scenarios; append a row to curves.csv; keep the best checkpoint by validation return (ties: lower
-unmet kWh). This quick evaluation drives learning curves and model selection; C's evaluate() produces the full
-metric set for reported numbers.
+unmet kWh). At the end, re-evaluate the best checkpoint and a random policy and write val_summary.json and
+val_per_scenario.parquet.
+
+Which evaluator: C's evaluate() (faircharge.eval.evaluate) whenever it is implemented and accepts env=, so
+reported validation numbers come from evaluate(). The harness passes env= so evaluate() runs on exactly the data
+the scenarios belong to. Until then a quick built-in rollout is used, and val_summary.json says so in "evaluator":
+those numbers are for learning curves and smoke runs only, never for the report.
 """
 from __future__ import annotations
 
 import csv
+import inspect
 import json
 import time
 from collections import deque
@@ -48,6 +54,47 @@ def rollout_metrics(policy_fn, env, scenarios: list) -> tuple[dict, pd.DataFrame
     return means, table
 
 
+C_EVALUATE = "eval.evaluate"
+QUICK_ROLLOUT = "harness quick rollout (learning curves and smoke runs only; not for reported numbers)"
+
+
+def c_evaluate():
+    """C's evaluate() if it is implemented with the env= argument, else None."""
+    try:
+        from faircharge.eval import evaluate as module
+    except ImportError:
+        return None
+    fn = getattr(module, "evaluate", None)
+    if fn is None or "env" not in inspect.signature(fn).parameters:
+        return None
+    return fn
+
+
+def validate(policy_fn, env, scenarios: list, name: str = "policy") -> tuple[dict, pd.DataFrame, dict | None, str]:
+    """Returns (curve means, per-scenario table, evaluate() summary or None, evaluator name)."""
+    fn = c_evaluate()
+    if fn is not None:
+        try:
+            table, summary = fn(policy_fn, scenarios, env.cfg, env.action_mode, name, env=env)
+        except NotImplementedError:
+            pass
+        else:
+            means = {"val_return": float(summary["return"]), "val_unmet_kwh": float(summary["unmet_kwh"]),
+                     "val_cost_eur": float(summary["cost_eur_day"]), "val_jain": float(summary["jain"])}
+            return means, table, dict(summary), C_EVALUATE
+    means, table = rollout_metrics(policy_fn, env, scenarios)
+    return means, table, None, QUICK_ROLLOUT
+
+
+def run_meta(cfg: dict) -> dict:
+    """The identifying summary keys (Playbook 3.4) the harness knows and evaluate() does not."""
+    from faircharge.rl.registry import MODULES
+
+    algo = cfg["algo"]
+    return {"method": cfg.get("algo_cfg", {}).get("method", algo), "algo": algo,
+            "owner": MODULES.get(algo, (None, None))[1], "tag": cfg.get("tag"), "seed": cfg.get("seed")}
+
+
 def random_policy(env, seed: int = 0):
     space = env.action_space
     space.seed(seed)
@@ -57,9 +104,11 @@ def random_policy(env, seed: int = 0):
 class EvalTracker:
     """Writes curves.csv, keeps the best checkpoint, and writes val_summary.json at the end."""
 
-    def __init__(self, run_dir, env_fns, eval_every: int):
+    def __init__(self, run_dir, env_fns, eval_every: int, meta: dict | None = None):
         self.run_dir, self.env_fns, self.eval_every = Path(run_dir), env_fns, int(eval_every)
+        self.meta = dict(meta or {})
         self.val_env = env_fns.val_env()
+        self.evaluator = None
         self.best = None
         self.last_step = None
         self.curves = self.run_dir / "curves.csv"
@@ -67,8 +116,15 @@ class EvalTracker:
         with open(self.curves, "w", newline="") as f:
             csv.writer(f).writerow(CURVE_COLUMNS)
 
+    def _validate(self, policy_fn, name):
+        means, table, summary, evaluator = validate(policy_fn, self.val_env, self.env_fns.val_scenarios, name)
+        if evaluator != self.evaluator:
+            self.evaluator = evaluator
+            print(f"[harness] validation evaluator: {evaluator}", flush=True)
+        return means, table, summary, evaluator
+
     def evaluate(self, env_step: int, policy_fn, save_best, ep_return_mean=float("nan"), explore="") -> dict:
-        means, _ = rollout_metrics(policy_fn, self.val_env, self.env_fns.val_scenarios)
+        means, _, _, _ = self._validate(policy_fn, self.meta.get("method", "policy"))
         with open(self.curves, "a", newline="") as f:
             csv.writer(f).writerow([env_step, ep_return_mean, means["val_return"], means["val_unmet_kwh"],
                                     means["val_cost_eur"], means["val_jain"], explore])
@@ -84,19 +140,28 @@ class EvalTracker:
 
     def finish(self, best_policy_fn, env_steps: int) -> dict:
         """Re-evaluates the best checkpoint and a random policy; writes val_summary.json and per-scenario table."""
-        means, table = rollout_metrics(best_policy_fn, self.val_env, self.env_fns.val_scenarios)
-        rand, _ = rollout_metrics(random_policy(self.val_env), self.val_env, self.env_fns.val_scenarios)
+        means, table, c_summary, evaluator = self._validate(best_policy_fn, self.meta.get("method", "policy"))
+        rand, _, _, _ = self._validate(random_policy(self.val_env), "random")
         table.to_parquet(self.run_dir / "val_per_scenario.parquet")
-        summary = {**means, "best_env_step": self.best[1] if self.best else None, "env_steps": env_steps,
-                   "n_scenarios": len(self.env_fns.val_scenarios),
+        summary = {**(c_summary or {"split": self.env_fns.val_split}), **self.meta,
+                   "n_scenarios": len(self.env_fns.val_scenarios), "env_steps": env_steps,
+                   "wallclock_min": round((time.time() - self.start) / 60, 2),
+                   **means, "evaluator": evaluator, "best_env_step": self.best[1] if self.best else None,
                    "random_val_return": rand["val_return"],
-                   "beats_random": bool(means["val_return"] > rand["val_return"]),
-                   "wallclock_min": round((time.time() - self.start) / 60, 2)}
-        (self.run_dir / "val_summary.json").write_text(json.dumps(summary, indent=2))
+                   "beats_random": bool(means["val_return"] > rand["val_return"])}
+        (self.run_dir / "val_summary.json").write_text(json.dumps(summary, indent=2, default=_json_default))
         print(f"[done] best val_return {means['val_return']:.3f} vs random meta/priority action "
               f"{rand['val_return']:.3f} -> {'beats random' if summary['beats_random'] else 'does NOT beat random'}",
               flush=True)
         return summary
+
+
+def _json_default(x):
+    if isinstance(x, np.generic):
+        return x.item()
+    if isinstance(x, np.ndarray):
+        return x.tolist()
+    return str(x)
 
 
 def make_sb3_callback():
@@ -105,9 +170,9 @@ def make_sb3_callback():
     from faircharge.rl.common import frozen_norm_from_vecnormalize, load_frozen_norm, save_vecnormalize
 
     class SB3EvalCallback(BaseCallback):
-        def __init__(self, env_fns, run_dir, eval_every: int):
+        def __init__(self, env_fns, run_dir, eval_every: int, meta: dict | None = None):
             super().__init__()
-            self.tracker = EvalTracker(run_dir, env_fns, eval_every)
+            self.tracker = EvalTracker(run_dir, env_fns, eval_every, meta)
             self.run_dir = Path(run_dir)
             self.next_eval = int(eval_every)
 

@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
-from faircharge.rl.callbacks import EpisodeReturns, EvalTracker
+from faircharge.rl.callbacks import EpisodeReturns, EvalTracker, run_meta
 from faircharge.rl.common import FrozenObsNorm
 from faircharge.rl.registry import register_loader, register_trainer
 
@@ -234,7 +234,7 @@ def train(cfg: dict, env_fns, run_dir) -> dict:
     optim = torch.optim.Adam(qnet.parameters(), lr=float(c["learning_rate"]))
     buffer = NStepReplay(min(int(c["buffer_size"]), max(total, 1)), obs_dim, int(c["n_step"]), c["gamma"])
     rms = RunningMeanStd(obs_dim) if c["obs_norm"] else None
-    tracker = EvalTracker(run_dir, env_fns, cfg["eval_every"])
+    tracker = EvalTracker(run_dir, env_fns, cfg["eval_every"], run_meta(cfg))
     returns = EpisodeReturns()
     print(f"[d3qn] obs {obs_dim}, actions {n_actions}, net {c['net_arch']}, n_step {c['n_step']}, "
           f"gamma {c['gamma']}, target {c['target_update']}, device {device}")
