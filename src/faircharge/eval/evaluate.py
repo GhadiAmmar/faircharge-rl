@@ -1,9 +1,16 @@
 """Deterministic evaluation of any PolicyFn on a fixed scenario list (Playbook 2.6, 3.4).
 
 Owner: C (task C1, evaluate() due Fri 19:00). Contracts: Team Playbook v2.1, Section 3.
+
+How it works: for every scenario, reset the environment to that exact day, let the policy act for the
+whole day (96 steps), score the finished day with metrics.episode_metrics, and collect one row per
+scenario. The summary averages those rows.
 """
 
+import numpy as np
 import pandas as pd
+
+from faircharge.eval.metrics import episode_metrics
 
 SUMMARY_KEYS = (
     "method", "algo", "owner", "tag", "seed", "split", "n_scenarios", "cost_eur_day", "cost_per_kwh",
@@ -11,7 +18,65 @@ SUMMARY_KEYS = (
     "min_served", "blocked", "peak_kw", "return", "env_steps", "expert_labels", "wallclock_min",
 )
 
+_ACTION_MODES = ("priority", "meta", "power")
+# Averaged over scenarios (mean of the per-scenario values; NaN days are skipped).
+_MEAN_KEYS = (
+    "cost_eur_day", "cost_per_kwh", "energy_kwh", "unmet_kwh", "delivered_pct", "served95_pct",
+    "urgent_served_pct", "jain", "gini", "min_served", "blocked", "return",
+)
 
-def evaluate(policy, scenarios, cfg, action_mode, name) -> tuple[pd.DataFrame, dict]:
-    """Returns (per-scenario table, summary dict with SUMMARY_KEYS)."""
-    raise NotImplementedError("TODO(C1)")
+
+def _play_one_day(policy, env, scenario) -> tuple[list[dict], list[float]]:
+    # seed=0 so that any randomness inside the environment is the same on every call
+    obs, _ = env.reset(seed=0, options={"scenario": scenario})
+    infos, rewards = [], []
+    done = False
+    while not done:
+        action = policy(obs, env)
+        obs, reward, terminated, truncated, info = env.step(action)
+        infos.append(info)
+        rewards.append(reward)
+        done = bool(terminated or truncated)
+    return infos, rewards
+
+
+def evaluate(policy, scenarios, cfg, action_mode, name, *, env=None) -> tuple[pd.DataFrame, dict]:
+    """Returns (per-scenario table, summary dict with SUMMARY_KEYS).
+
+    policy: PolicyFn, (obs, env) -> action; must itself be deterministic.
+    cfg: EnvConfig (its p_max_kw is used for the station-limit check).
+    env: an EVChargeEnv (or anything with the same interface) built with action_mode=action_mode.
+
+    NOTE (open point for the team): the contract signature has no argument that says where the
+    sessions and prices come from, so the environment is passed in as `env`. See the thread.
+
+    Columns that describe the run rather than the day (algo, owner, tag, seed, split, env_steps,
+    expert_labels, wallclock_min) are None here; the caller (train.py, run_test.py) fills them in.
+    """
+    if action_mode not in _ACTION_MODES:
+        raise ValueError(f"action_mode must be one of {_ACTION_MODES}, got {action_mode!r}")
+    if len(scenarios) == 0:
+        raise ValueError("evaluate() needs at least one scenario")
+    if env is None:
+        raise NotImplementedError(
+            "evaluate() needs the environment passed as env=...: the Section 3.4 signature does not say "
+            "where sessions and prices come from (open point, see thread)."
+        )
+    env_mode = getattr(env, "action_mode", action_mode)
+    if env_mode != action_mode:
+        raise ValueError(f"env was built with action_mode={env_mode!r} but evaluate() got {action_mode!r}")
+
+    rows = []
+    for scenario in scenarios:
+        infos, rewards = _play_one_day(policy, env, scenario)
+        metrics = episode_metrics(env.episode_log(), infos, rewards, p_max_kw=cfg.p_max_kw)
+        rows.append({**scenario, **metrics})
+    table = pd.DataFrame(rows)
+
+    summary = {key: None for key in SUMMARY_KEYS}
+    summary["method"] = name
+    summary["n_scenarios"] = len(table)
+    for key in _MEAN_KEYS:
+        summary[key] = float(table[key].mean())
+    summary["peak_kw"] = float(table["peak_kw"].max())  # the worst day, not the average
+    return table, summary
