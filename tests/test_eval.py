@@ -305,8 +305,104 @@ def test_plot_style_panel_limit():
         plot_style.check_panel(["d3qn", "qrdqn", "ppo", "percar_ppo", "sac", "td3", "pref_sac", "masked_ppo", "bc"])
 
 
-# ----------------------------------------------------------------------------- rules command line
+# ----------------------------------------------------------------------------- stress transforms
+from faircharge.eval.stress import STRESS_NAMES, apply_stress  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def raw():
+    return busy_days(n_days=3, cars_per_day=30), busy_prices(3)
+
+
+def test_stress_names_are_the_five_of_the_playbook():
+    assert STRESS_NAMES == ("arrivals_x1.5", "limit_35kw", "price_spikes", "perfect_departures", "noisy_departures")
+
+
+def test_stress_never_modifies_its_inputs(raw):
+    sessions, prices = raw
+    s0, p0 = sessions.copy(), prices.copy()
+    for name in STRESS_NAMES:
+        apply_stress(name, sessions, prices, CFG)
+    pd.testing.assert_frame_equal(sessions, s0)
+    pd.testing.assert_frame_equal(prices, p0)
+
+
+def test_more_arrivals(raw):
+    sessions, prices = raw
+    new, p, cfg = apply_stress("arrivals_x1.5", sessions, prices, CFG)
+    assert len(new) == 135 and new["session_id"].is_unique       # 90 -> +50% = 135
+    assert (new.groupby("day").size() == 45).all()
+    pd.testing.assert_frame_equal(p, prices)
+    assert cfg == CFG
+
+
+def test_station_limit(raw):
+    sessions, prices = raw
+    new_s, new_p, cfg = apply_stress("limit_35kw", sessions, prices, CFG)
+    assert cfg.p_max_kw == 35.0 and cfg.rate_kw == CFG.rate_kw
+    pd.testing.assert_frame_equal(new_s, sessions)
+
+
+def test_price_spikes_raise_some_prices_and_are_seeded(raw):
+    sessions, prices = raw
+    _, spiked, _ = apply_stress("price_spikes", sessions, prices, CFG, seed=1)
+    ratio = spiked["eur_per_kwh"].to_numpy() / prices["eur_per_kwh"].to_numpy()
+    assert ratio.min() == pytest.approx(1.0) and ratio.max() == pytest.approx(3.0, rel=1e-5)
+    assert 0 < (ratio > 1.5).sum() <= 3 * 2 * 4                  # at most 2 windows of 4 steps per day
+    _, again, _ = apply_stress("price_spikes", sessions, prices, CFG, seed=1)
+    pd.testing.assert_frame_equal(spiked, again)
+    _, other, _ = apply_stress("price_spikes", sessions, prices, CFG, seed=2)
+    assert not spiked["eur_per_kwh"].equals(other["eur_per_kwh"])
+
+
+def test_departure_estimates(raw):
+    sessions, prices = raw
+    perfect, _, _ = apply_stress("perfect_departures", sessions, prices, CFG)
+    assert (perfect["est_dep_step"] == perfect["dep_step"]).all()
+    noisy, _, _ = apply_stress("noisy_departures", sessions, prices, CFG)
+    diff = (noisy["est_dep_step"] - noisy["dep_step"]).to_numpy()
+    assert np.abs(diff).max() <= 4 and (diff != 0).any()
+    assert (noisy["est_dep_step"] > noisy["arr_step"]).all() and (noisy["est_dep_step"] <= 96).all()
+
+
+def test_stressed_data_runs_through_evaluate(raw):
+    sessions, prices = raw
+    scenarios = [{"day": d, "thin_seed": 0, "price_day": d} for d in sorted(sessions["day"].unique())]
+    for name in STRESS_NAMES:
+        s, p, cfg = apply_stress(name, sessions, prices, CFG)
+        env = EVChargeEnv(cfg, s, p, "train", action_mode="priority", scenarios=scenarios)
+        _, summary = evaluate(rules.llf, scenarios, cfg, "priority", name, env=env)
+        assert summary["peak_kw"] <= cfg.p_max_kw + 1e-6
+
+
+# ----------------------------------------------------------------------------- Pareto, rules CLI, stress and compare scripts
+import importlib.util  # noqa: E402
 import json  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from faircharge.eval.methods import write_result  # noqa: E402
+from faircharge.eval.pareto import non_dominated, plot_pareto  # noqa: E402
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+
+
+def load_script(name):
+    spec = importlib.util.spec_from_file_location(f"script_{name}", SCRIPTS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_non_dominated():
+    cost, unmet = [1.0, 2.0, 3.0, 2.0, 1.0], [5.0, 3.0, 1.0, 4.0, 5.0]
+    # point 3 (2, 4) is beaten by point 1 (2, 3); point 4 (1, 5) equals point 0, so neither dominates the other
+    assert non_dominated(cost, unmet).tolist() == [True, True, True, False, True]
+
+
+def test_plot_pareto_writes_a_png(tmp_path):
+    pts = pd.DataFrame({"method": ["llf", "sac", "sac"], "cost_eur_day": [20.0, 18.0, 19.0], "unmet_kwh": [1.0, 3.0, 2.0],
+                        "jain": [0.99, 0.9, 0.95], "note": ["", "wc1_wf0", "wc2_wf2"]})
+    assert plot_pareto(pts, tmp_path / "p.png").stat().st_size > 1000
 
 
 def test_scenarios_for_falls_back_when_the_scenario_file_does_not_match_the_data(monkeypatch):
@@ -340,3 +436,56 @@ def test_rules_cli_writes_results_and_guards_the_test_split(tmp_path, monkeypatc
     assert len(pd.read_csv(tmp_path / "tables" / "price_llf_tuning.csv")) == 4
     with pytest.raises(SystemExit):
         main(["--split", "test", "--data", "fixture", "--out", str(tmp_path)])
+
+
+def test_stress_script_runs_rules_and_guards_the_test_split(tmp_path, monkeypatch):
+    script = load_script("stress_test")
+    monkeypatch.chdir(tmp_path)    # config files are found from anywhere
+    script.main(["--split", "val", "--rules", "--data", "fixture", "--results", str(tmp_path),
+                 "--stress", "limit_35kw", "perfect_departures"])
+    for stress in ("limit_35kw", "perfect_departures"):
+        assert len(list((tmp_path / "val" / "stress" / stress).glob("*.json"))) == len(RULES)
+    assert json.loads((tmp_path / "val" / "stress" / "limit_35kw" / "llf.json").read_text())["stress"] == "limit_35kw"
+    with pytest.raises(SystemExit):
+        script.main(["--split", "test", "--rules", "--data", "fixture", "--results", str(tmp_path)])
+    with pytest.raises(SystemExit):
+        script.main(["--split", "val", "--data", "fixture", "--results", str(tmp_path)])   # nothing selected
+
+
+def fake_result(results, algo, tag, seed, cost, unmet, jain_, ret, scen_shift):
+    """A summary and per-scenario table in the files' format (numbers are made up for the test)."""
+    table = pd.DataFrame({"day": ["d1", "d1", "d2", "d2"], "thin_seed": [0, 1, 0, 1], "price_day": "p",
+                          "return": np.array([ret, ret + 1, ret - 1, ret + 2]) + scen_shift,
+                          "unmet_kwh": [unmet] * 4, "cost_eur_day": [cost] * 4, "jain": [jain_] * 4})
+    summary = {k: None for k in SUMMARY_KEYS} | {"method": algo.upper(), "algo": algo, "tag": tag, "seed": seed,
+                                                 "split": "val", "cost_eur_day": cost, "unmet_kwh": unmet,
+                                                 "jain": jain_, "return": ret}
+    if algo in ("llf", "mpc"):
+        write_result(results / "val", algo, table, summary)
+    else:
+        run = results / "runs" / algo / tag / f"seed{seed}"
+        run.mkdir(parents=True, exist_ok=True)
+        table.to_parquet(run / "val_per_scenario.parquet")
+        (run / "val_summary.json").write_text(json.dumps(summary))
+
+
+def test_compare_builds_tables_pareto_and_paired_tests(tmp_path):
+    compare = load_script("compare")
+    fake_result(tmp_path, "llf", "rules", None, 20.0, 1.0, 0.99, -10.0, 0.0)
+    fake_result(tmp_path, "mpc", "mpc", None, 19.0, 0.5, 0.99, -9.0, 0.0)
+    for seed, shift in enumerate((0.0, 0.2, 0.4)):
+        fake_result(tmp_path, "sac", "main", seed, 21.0 + seed, 2.0, 0.95, -8.0, shift)
+        fake_result(tmp_path, "td3", "main", seed, 22.0, 3.0, 0.9, -12.0, shift)
+        fake_result(tmp_path, "sac", "ab1", seed, 99.0, 99.0, 0.1, -99.0, shift)    # other tag: not in the main table
+    out = compare.run(tmp_path, "val")
+    table = out["main"].set_index("key")
+    assert set(table.index) == {"llf", "mpc", "sac", "td3"}
+    assert table.loc["sac", "n_seeds"] == 3 and table.loc["sac", "cost_eur_day"] == pytest.approx(22.0)
+    assert table.loc["sac", "cost_eur_day_lo"] < 22.0 < table.loc["sac", "cost_eur_day_hi"]
+    assert table.loc["llf", "n_seeds"] == 1
+    assert (tmp_path / "tables" / "main_val.md").read_text().startswith("| method |")
+    assert compare.family_bests(compare.main_rows(compare.collect(tmp_path, "val"))) == {"C": "sac"}
+    paired = out["paired"]
+    assert set(zip(paired["a"], paired["b"])) == {("sac", "llf"), ("sac", "mpc")}
+    assert set(paired["metric"]) == set(compare.PAIRED_METRICS) and (paired["n"] == 4).all()
+    assert (tmp_path / "figures" / "pareto_val.png").exists()
