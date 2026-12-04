@@ -13,12 +13,14 @@ signatures, observation indices and config keys are fixed. Propose changes in th
 
 ## Team and ownership
 
-| Member | Shared piece | Methods (family) | Branch | Reviews |
+| Member | Shared piece | Methods (family) | Branches | Reviews |
 |---|---|---|---|---|
-| A | Environment, safe allocator, reward, training harness | D3QN, QR-DQN (value-based) | `a/env-value` | C |
-| B | Data pipeline (ACN-Data, prices, scenarios), replay tool | PPO, shared per-car PPO (policy gradient) | `b/data-pg` | D |
-| C | Rule baselines, evaluation, statistics, single test run | SAC, TD3, preference-conditioned SAC (actor-critic) | `c/eval-ac` | A |
-| D | Perfect-foresight LP oracle and MPC | Masked PPO, behaviour cloning (safe and imitation) | `d/opt-safe` | B |
+| A | Environment, safe allocator, reward, training harness | D3QN, QR-DQN (value-based) | `a/<task>` | C |
+| B | Data pipeline (ACN-Data, prices, scenarios), replay tool | PPO, shared per-car PPO (policy gradient) | `b/<task>` | D |
+| C | Rule baselines, evaluation, statistics, single test run | SAC, TD3, preference-conditioned SAC (actor-critic) | `c/<task>` | A |
+| D | Perfect-foresight LP oracle and MPC | Masked PPO, behaviour cloning (safe and imitation) | `d/<task>` | B |
+
+One branch per task, for example `a/a3-d3qn-tuning`: see the branch plan in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Station at a glance
 
