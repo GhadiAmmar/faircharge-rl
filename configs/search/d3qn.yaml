@@ -1,0 +1,10 @@
+# Owner: A. D3QN search space (Playbook 6, "Your two algorithms"; equal-budget rule 2.6).
+# python -m faircharge.rl.tune draw --algo d3qn   draws 8 of these combinations (seed 0) BEFORE any tuning run.
+# Each key replaces the same key of configs/algos/d3qn.yaml; "a.b" sets key b inside dict a.
+learning_rate: [5.0e-5, 1.0e-4, 3.0e-4]
+n_step: [1, 3]
+target_update:
+  - {type: soft, tau: 0.005}
+  - {type: hard, interval: 2000}
+net_arch: [[128, 128], [256, 256]]
+exploration.fraction: [0.2, 0.4]

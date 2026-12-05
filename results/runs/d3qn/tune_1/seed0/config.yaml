@@ -1,0 +1,64 @@
+algo: d3qn
+tag: tune_1
+seed: 0
+steps: 100000
+eval_every: 20000
+action_mode: meta
+config_file: C:\Users\Ghadi\Documents\faircharge-rl\configs\algos\tune\d3qn\tune_1.yaml
+algo_cfg:
+  algo: d3qn
+  action_mode: meta
+  net_arch:
+  - 256
+  - 256
+  loss: huber
+  learning_rate: 5.0e-05
+  buffer_size: 200000
+  batch_size: 256
+  gamma: 0.99
+  target_update:
+    type: soft
+    tau: 0.005
+  exploration:
+    eps_start: 1.0
+    eps_end: 0.05
+    fraction: 0.4
+  n_step: 1
+  grad_clip: 10
+env_cfg:
+  n_ports: 16
+  rate_kw: 7.0
+  p_max_kw: 50.0
+  dt_h: 0.25
+  steps_per_day: 96
+  e_norm_kwh: 20
+  t_norm_h: 12
+  w_c: 1.0
+  w_u: 6.0
+  w_f: 0.5
+  gamma: 0.99
+  sort_slots_by: laxity
+  price_lookahead_h: 4
+  urgency_shield: false
+  pref_cond: false
+  overload_penalty: 0.0
+  thin_q: 0.516109375
+env_overrides: {}
+data_source: real
+val_scenarios: data/scenarios_val.json
+n_val_scenarios: 450
+git_hash: b3eed7254fd75d6a1ed8eab9d79a2c0cccf6aca2
+versions:
+  python: 3.11.18
+  numpy: 2.4.6
+  pandas: 3.1.2
+  gymnasium: 1.4.0
+  torch: 2.15.0+cpu
+  stable_baselines3: 2.9.2
+  sb3_contrib: 2.9.2
+command: python -m faircharge.rl.train --algo d3qn --tag tune_1 --seed 0 --config
+  C:\Users\Ghadi\Documents\faircharge-rl\configs\algos\tune\d3qn\tune_1.yaml --steps
+  100000 --data real
+started: '2026-12-05T16:30:43+00:00'
+status: done
+wallclock_min: 18.52
