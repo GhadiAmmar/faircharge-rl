@@ -17,12 +17,13 @@ from faircharge.eval.metrics import episode_metrics
 # in 9.1 and 9.3 uses the signatures below. Settle one version with the team before M1.
 
 
-def solve_oracle(cars, price, cfg, w=(1.0, 6.0, 0.5)) -> dict:
+def solve_oracle(cars, price, cfg, w=None) -> dict:
     """cars: list of (arr_step, dep_step, req_kwh); price: (96,) EUR/kWh.
 
+    If w is omitted, use the reward weights from cfg.
     Returns {"p": (n_cars, 96), "unmet", "z", "cost_eur"}.
     """
-    wc, wu, wf = w
+    wc, wu, wf = (cfg.w_c, cfg.w_u, cfg.w_f) if w is None else w
     T, dt, P, r = cfg.steps_per_day, cfg.dt_h, cfg.p_max_kw, cfg.rate_kw
     c_ref = price.mean() * P * dt
 

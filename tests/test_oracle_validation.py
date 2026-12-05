@@ -25,8 +25,9 @@ def test_actual_min_served_from_admitted_delivery(rows, expected):
     assert oracle_validation._actual_min_served(log) == pytest.approx(expected, nan_ok=True)
 
 
-def test_synthetic_oracle_grid_and_default_mpc(monkeypatch):
-    cfg = EnvConfig()
+@pytest.mark.parametrize("mpc_weights", [(1.0, 6.0, 0.5), (1.5, 7.0, 0.25)], ids=["default", "configured"])
+def test_synthetic_oracle_grid_and_configured_mpc(monkeypatch, mpc_weights):
+    cfg = EnvConfig(w_c=mpc_weights[0], w_u=mpc_weights[1], w_f=mpc_weights[2])
     next_day = "2019-01-08"
     congested_day = "2019-01-09"
     control = three_car_day(split="val").iloc[:2].copy()
@@ -93,12 +94,11 @@ def test_synthetic_oracle_grid_and_default_mpc(monkeypatch):
 
     weight_columns = ["w_c", "w_u", "w_f"]
     expected_grid = {(wc, 6.0, wf) for wc in (0.5, 1.0, 2.0) for wf in (0.0, 0.5, 2.0)}
-    default = (1.0, 6.0, 0.5)
     oracle = rows.loc[rows["method"] == "oracle"]
     mpc = rows.loc[rows["method"] == "mpc"]
     assert len(oracle) == len(plans) == 27
     assert len(mpc) == 3
-    assert set(mpc[weight_columns].itertuples(index=False, name=None)) == {default}
+    assert set(mpc[weight_columns].itertuples(index=False, name=None)) == {mpc_weights}
     assert len(summary) == 10 and (summary["n_scenarios"] == 3).all()
 
     for scenario in scenarios:
@@ -111,7 +111,7 @@ def test_synthetic_oracle_grid_and_default_mpc(monkeypatch):
         assert set(day_oracle[weight_columns].itertuples(index=False, name=None)) == expected_grid
 
         runs = [(mode, weights) for mode, selected, weights, _ in completed if selected == scenario]
-        assert Counter(runs) == Counter([("priority", None), ("power", default)] +
+        assert Counter(runs) == Counter([("priority", None), ("power", mpc_weights)] +
                                        [("power", weights) for weights in expected_grid])
 
     power_logs = [log for mode, _, _, log in completed if mode == "power"]

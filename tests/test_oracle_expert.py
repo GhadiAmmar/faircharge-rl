@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from faircharge.baselines import oracle_expert
 from faircharge.baselines.lp_oracle import _collect_oracle_inputs, solve_oracle
 from faircharge.baselines.oracle_expert import (
     _build_expert_dataset,
@@ -101,6 +102,43 @@ def test_two_day_synthetic_archive_and_every_pre_action_pair(training_inputs, tm
     print(f"Synthetic expert archive: {path}")
     print(f"Verified {len(loaded['obs'])} paired rows, including {empty_steps} empty-station steps; "
           f"BC fitting and validation each contain {fit.sum()} rows from distinct days.")
+
+
+def test_expert_archive_uses_configured_weights(training_inputs, tmp_path, monkeypatch):
+    sessions, prices, scenarios = training_inputs
+    sessions = sessions.iloc[:1].copy()
+    sessions.loc[0, ["dep_step", "est_dep_step", "req_kwh"]] = [1, 1, 1.0]
+    prices = prices.assign(eur_per_kwh=0.30)
+    scenario = scenarios[1]
+    cfg = EnvConfig(w_c=2.0, w_u=1.0, w_f=0.0)
+    baseline, _ = _build_expert_dataset(EnvConfig(), sessions, prices, [scenario])
+    np.testing.assert_allclose(baseline["action"][0, :2], [4.0 / cfg.p_max_kw, 4.0 / cfg.rate_kw])
+
+    solve_weights = []
+    replay_weights = []
+
+    def checked_solve(cars, price, config, w):
+        solve_weights.append(w)
+        return solve_oracle(cars, price, config, w=w)
+
+    class AuditedEnv(EVChargeEnv):
+        def reset(self, *, seed=None, options=None):
+            if self.action_mode == "power":
+                replay_weights.append(options["weights"])
+            return super().reset(seed=seed, options=options)
+
+    monkeypatch.setattr(oracle_expert, "solve_oracle", checked_solve)
+    monkeypatch.setattr(oracle_expert, "EVChargeEnv", AuditedEnv)
+    arrays, _ = _build_expert_dataset(cfg, sessions, prices, [scenario])
+    weights = (2.0, 1.0, 0.0)
+    assert solve_weights == replay_weights == [weights]
+
+    path = tmp_path / "oracle_expert_configured.npz"
+    _save_expert_archive(path, arrays)
+    loaded = _load_expert_archive(path)
+    # At these weights the LP leaves demand unmet, even at the occupied first step.
+    np.testing.assert_array_equal(loaded["obs"][0], baseline["obs"][0])
+    np.testing.assert_array_equal(loaded["action"], np.zeros((96, 17), dtype=np.float32))
 
 
 @pytest.mark.parametrize("day_kind", ["session", "price"])

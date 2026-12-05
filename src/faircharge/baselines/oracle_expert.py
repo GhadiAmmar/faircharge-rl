@@ -16,7 +16,6 @@ from faircharge.env.ev_env import EVChargeEnv
 from faircharge.env.obs import N_SLOTS, OBS_DIM
 
 _STEPS_PER_DAY = 96
-_DEFAULT_WEIGHTS = (1.0, 6.0, 0.5)
 
 
 def _training_dates(frame, column):
@@ -43,6 +42,7 @@ def _build_expert_dataset(cfg, sessions, prices, scenarios):
     train_prices = prices.loc[prices["split"] == "train"]
     afap_env = EVChargeEnv(cfg, train_sessions, train_prices, "train", action_mode="priority")
     power_env = EVChargeEnv(cfg, train_sessions, train_prices, "train", action_mode="power")
+    weights = (cfg.w_c, cfg.w_u, cfg.w_f)
     n_days = len(day_scenarios)
     n_rows = n_days * _STEPS_PER_DAY
     arrays = {
@@ -56,9 +56,9 @@ def _build_expert_dataset(cfg, sessions, prices, scenarios):
         admitted, cars = _collect_oracle_inputs(afap_env, scenario)
         needs_energy, charging_cars = _charging_oracle_inputs(admitted, cars)
         price = _scenario_price_curve(train_prices, "train", scenario)
-        plan = solve_oracle(charging_cars, price, cfg, w=_DEFAULT_WEIGHTS)
+        plan = solve_oracle(charging_cars, price, cfg, w=weights)
         replay = _oracle_replay_policy(admitted.loc[needs_energy], plan["p"], cfg)
-        obs, _ = power_env.reset(seed=0, options={"scenario": scenario, "weights": _DEFAULT_WEIGHTS})
+        obs, _ = power_env.reset(seed=0, options={"scenario": scenario, "weights": weights})
 
         for step in range(_STEPS_PER_DAY):
             row = day_idx * _STEPS_PER_DAY + step

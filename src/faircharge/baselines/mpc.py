@@ -26,6 +26,7 @@ def mpc_policy(obs, env) -> np.ndarray:
         for slot in slots
     ]
     # The environment selects this known day-ahead curve at reset. Public access is pending Member A's confirmation.
-    schedule = solve_oracle(cars, env._price, cfg)["p"]
+    weights = (cfg.w_c, cfg.w_u, cfg.w_f)
+    schedule = solve_oracle(cars, env._price, cfg, w=weights)["p"]
     action[slots] = schedule[:, t]
     return action

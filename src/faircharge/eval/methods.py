@@ -45,6 +45,29 @@ def load_entry_policy(entry: dict, seed: int, root=None):
     return load_policy(run_folder(entry, seed, root)), entry["action_mode"]
 
 
+def load_run_config(run_dir) -> dict:
+    """The config.yaml the training harness saved in a run folder ({} if there is none)."""
+    path = Path(run_dir) / "config.yaml"
+    return yaml.safe_load(path.read_text()) or {} if path.exists() else {}
+
+
+def env_config_of_run(run_dir):
+    """EnvConfig the run was TRAINED with (config.yaml: env_cfg), else the repo's default one.
+
+    A policy must be evaluated in an environment built like its training one: e.g. preference-conditioned SAC
+    sees 3 extra inputs (pref_cond=True) and crashes in the default environment.
+    """
+    from dataclasses import fields
+
+    from faircharge.utils.config import EnvConfig
+
+    saved = load_run_config(run_dir).get("env_cfg")
+    if not saved:
+        return repo_config()
+    known = {f.name for f in fields(EnvConfig)}
+    return EnvConfig(**{k: v for k, v in saved.items() if k in known})
+
+
 def to_jsonable(x):
     if isinstance(x, np.generic):
         return x.item()
