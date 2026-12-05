@@ -16,7 +16,6 @@ from faircharge.env.ev_env import EVChargeEnv
 from faircharge.eval.evaluate import evaluate
 from faircharge.utils.io import REPO_ROOT, load_yaml
 
-_DEFAULT_WEIGHTS = (1.0, 6.0, 0.5)
 _WEIGHT_KEYS = ("w_c", "w_u", "w_f")
 
 
@@ -44,6 +43,7 @@ def _run_oracle_validation(cfg, sessions, prices, scenarios):
         raise ValueError("D2 validation requires a nonempty fixed scenario list")
     opt = load_yaml(REPO_ROOT / "configs" / "opt.yaml")["oracle"]
     grid = list(product(opt["grid_w_c"], [opt["w_u"]], opt["grid_w_f"]))
+    mpc_weights = (cfg.w_c, cfg.w_u, cfg.w_f)
     afap_env = EVChargeEnv(cfg, sessions, prices, "val", action_mode="priority")
     power_env = EVChargeEnv(cfg, sessions, prices, "val", action_mode="power")
     rows = []
@@ -64,7 +64,7 @@ def _run_oracle_validation(cfg, sessions, prices, scenarios):
                 raise ValueError(f"Oracle replay differs from the LP for {scenario!r} at weights {weights!r}")
             rows.append(row)
 
-        rows.append(_score_scenario(mpc_policy, power_env, scenario, "mpc", _DEFAULT_WEIGHTS))
+        rows.append(_score_scenario(mpc_policy, power_env, scenario, "mpc", mpc_weights))
 
     per_scenario = pd.DataFrame(rows)
     summary = per_scenario.groupby(["method", *_WEIGHT_KEYS], as_index=False).agg(
