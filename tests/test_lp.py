@@ -43,6 +43,24 @@ def test_fair_split():
     assert result["z"] == pytest.approx(0.5)
 
 
+def test_configured_weights_and_explicit_override():
+    cfg = EnvConfig(w_c=2.0, w_u=1.0, w_f=0.0)
+    cars = [(0, 1, 1.0)]
+    price = np.full(cfg.steps_per_day, 0.30)
+
+    # At this price and these weights, charging costs more than leaving demand unmet.
+    configured = solve_oracle(cars, price, cfg)
+    np.testing.assert_array_equal(configured["p"], np.zeros((1, cfg.steps_per_day)))
+    assert configured["unmet"][0] == pytest.approx(1.0)
+    assert configured["cost_eur"] == pytest.approx(0.0)
+
+    overridden = solve_oracle(cars, price, cfg, w=(1.0, 6.0, 0.0))
+    assert overridden["p"][0, 0] == pytest.approx(1.0 / cfg.dt_h)
+    np.testing.assert_array_equal(overridden["p"][0, 1:], 0.0)
+    assert overridden["unmet"][0] == pytest.approx(0.0)
+    assert overridden["cost_eur"] == pytest.approx(0.30)
+
+
 def test_physical_constraints():
     cfg = EnvConfig()
     rng = np.random.default_rng(42)

@@ -19,7 +19,7 @@ def test_mpc_skips_lp_when_no_car_needs_energy(occupied, monkeypatch):
     table[0, OCC] = occupied
     env = SimpleNamespace(cfg=cfg, ev_table=lambda: table)
 
-    def unexpected_solve(*args):
+    def unexpected_solve(*args, **kwargs):
         pytest.fail("MPC called the solver without a car needing energy")
 
     monkeypatch.setattr(mpc, "solve_oracle", unexpected_solve)
@@ -30,7 +30,7 @@ def test_mpc_skips_lp_when_no_car_needs_energy(occupied, monkeypatch):
 
 
 def test_mpc_uses_remaining_need_and_maps_current_step_to_sorted_slots(monkeypatch):
-    cfg = EnvConfig()
+    cfg = EnvConfig(w_c=2.0, w_u=1.0, w_f=0.0)
     t = 20
     price = np.linspace(0.10, 0.30, cfg.steps_per_day)
     table = np.zeros((cfg.n_ports, EV_TABLE_COLS))
@@ -40,10 +40,11 @@ def test_mpc_uses_remaining_need_and_maps_current_step_to_sorted_slots(monkeypat
     table[:3, PORT] = [9, 12, 3]
     env = SimpleNamespace(cfg=cfg, t=t, _price=price, ev_table=lambda: table)
 
-    def solve(cars, day_prices, config):
+    def solve(cars, day_prices, config, *, w):
         assert cars == [(20, 21, 2.0), (20, 30, 5.0)]
         assert day_prices is price
         assert config is cfg
+        assert w == (2.0, 1.0, 0.0)
         schedule = np.zeros((len(cars), cfg.steps_per_day))
         schedule[:, t] = [3.0, 5.0]
         return {"p": schedule}
@@ -52,6 +53,24 @@ def test_mpc_uses_remaining_need_and_maps_current_step_to_sorted_slots(monkeypat
     expected = np.zeros(cfg.n_ports)
     expected[[0, 2]] = [3.0, 5.0]
     np.testing.assert_array_equal(mpc.mpc_policy(None, env), expected)
+
+
+def test_mpc_changes_applied_power_with_configured_reward_weights():
+    sessions = three_car_day().iloc[:1].copy()
+    sessions.loc[0, ["arr_step", "dep_step", "est_dep_step", "req_kwh"]] = [0, 1, 1, 1.0]
+    prices = two_peak_prices()
+    prices["eur_per_kwh"] = np.float32(0.30)
+
+    for cfg, expected_kw in ((EnvConfig(), 4.0), (EnvConfig(w_c=2.0, w_u=1.0, w_f=0.0), 0.0)):
+        env = EVChargeEnv(cfg, sessions, prices, "train", action_mode="power")
+        obs, _ = env.reset(seed=0)
+        expected = np.zeros(cfg.n_ports, dtype=np.float32)
+        expected[0] = expected_kw
+
+        action = mpc.mpc_policy(obs, env)
+        np.testing.assert_allclose(action, expected, atol=1e-6, rtol=0)
+        _, _, _, _, info = env.step(action)
+        np.testing.assert_allclose(info["power_kw"], expected, atol=1e-6, rtol=0)
 
 
 def test_mpc_action_ignores_hidden_future_arrivals_and_departures():
