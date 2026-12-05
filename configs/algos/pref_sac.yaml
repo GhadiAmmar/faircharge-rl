@@ -2,7 +2,7 @@
 # Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
 algo: pref_sac
 action_mode: priority
-base_config: sac          # the tuned SAC config
+base_config: sac_tuned    # the tuned SAC config (written by python -m faircharge.rl.tune table --algo sac)
 pref_cond: true           # weights appended at obs indices 121-123
 seeds: 3
 steps: 600000
