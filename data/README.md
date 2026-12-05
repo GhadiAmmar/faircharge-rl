@@ -32,3 +32,13 @@ Only C loads `scenarios_test.json`, once, in task C6.
 `scenarios_{split}.json`: a list of `{"day", "thin_seed", "price_day"}`, plus the global thinning probability `q`.
 
 `expert/oracle_train.npz` (D): `obs` (N, 121) float32; `action` (N, 17) float32 in priority mode; `day_idx`, `step` (N,) int.
+
+## Online-policy note (B1 review)
+
+Some session fields use information that would not be known at arrival in a live deployment:
+
+- `dep_step` is the real disconnect time (used only for environment transitions, never shown to agents).
+- `est_dep_step` and `req_kwh` come from the latest `userInputs` entry when present; that entry can be edited after connection.
+- When there is no user estimate, `est_dep_step` falls back to the real departure.
+
+These choices follow Playbook 2.1 / 3.2. Counts (share of user-requested energy, share of sessions where estimate ≠ real departure, requests clipped) belong in `DATASET_NOTES.md` (B2). Online policy results should be described as using the schema above, not as a fully causal arrival-time observation.
