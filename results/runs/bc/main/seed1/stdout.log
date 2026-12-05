@@ -1,0 +1,2 @@
+[harness] bc tag=main seed=1 steps=0 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=f3cd565f98a83614468c9c7214d9c25fa46e0945
+[harness] run folder: C:\Users\laras\faircharge-rl\results\runs\bc\main\seed1

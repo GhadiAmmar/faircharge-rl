@@ -1,0 +1,53 @@
+algo: bc
+tag: main
+seed: 1
+steps: 0
+eval_every: 20000
+action_mode: priority
+config_file: configs/algos/tune/bc/tune_6.yaml
+algo_cfg:
+  algo: bc
+  action_mode: priority
+  hidden_layer_sizes:
+  - 128
+  - 128
+  learning_rate_init: 0.001
+  batch_size: 256
+  max_iter: 100
+  early_stopping: true
+  n_iter_no_change: 8
+  data_fraction: 1.0
+  alpha: 0.001
+env_cfg:
+  n_ports: 16
+  rate_kw: 7.0
+  p_max_kw: 50.0
+  dt_h: 0.25
+  steps_per_day: 96
+  e_norm_kwh: 20
+  t_norm_h: 12
+  w_c: 1.0
+  w_u: 6.0
+  w_f: 0.5
+  gamma: 0.99
+  sort_slots_by: laxity
+  price_lookahead_h: 4
+  urgency_shield: false
+  pref_cond: false
+  overload_penalty: 0.0
+  thin_q: 0.516109375
+env_overrides: {}
+data_source: real
+val_scenarios: data/scenarios_val.json
+n_val_scenarios: 450
+git_hash: f3cd565f98a83614468c9c7214d9c25fa46e0945
+versions:
+  python: 3.11.9
+  numpy: 2.4.6
+  pandas: 3.1.2
+  gymnasium: 1.4.0
+command: python -m faircharge.rl.train --algo bc --tag main --seed 1 --config configs/algos/tune/bc/tune_6.yaml
+  --steps 0 --data real
+started: '2026-12-05T20:22:27+00:00'
+status: done
+wallclock_min: 0.21
