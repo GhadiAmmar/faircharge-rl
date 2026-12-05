@@ -1,0 +1,30 @@
+[harness] d3qn tag=tune_5 seed=0 steps=100,000 action_mode=meta data=real val=450 scenarios (data/scenarios_val.json) git=b3eed7254fd75d6a1ed8eab9d79a2c0cccf6aca2
+[harness] run folder: C:\Users\Ghadi\Documents\faircharge-rl\results\runs\d3qn\tune_5\seed0
+[d3qn] obs 121, actions 17, net [256, 256], n_step 3, gamma 0.99, target {'type': 'soft', 'tau': 0.005}, device cpu
+[d3qn] step    5,000  eps 0.881  ep_return   -23.895  loss 0.4032  Q(s,a)    0.130  3,013 steps/s
+[d3qn] step   10,000  eps 0.763  ep_return   -27.592  loss 0.3774  Q(s,a)   -6.634  175 steps/s
+[d3qn] step   15,000  eps 0.644  ep_return   -26.181  loss 0.4083  Q(s,a)   -6.762  133 steps/s
+[d3qn] step   20,000  eps 0.525  ep_return   -25.317  loss 0.4104  Q(s,a)   -6.902  119 steps/s
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -26.188  unmet   16.84 kWh  cost   9.88 EUR  jain 0.974  (3.2 min)
+[d3qn] step   25,000  eps 0.406  ep_return   -25.184  loss 0.4165  Q(s,a)   -6.975  100 steps/s
+[d3qn] step   30,000  eps 0.288  ep_return   -23.243  loss 0.4372  Q(s,a)   -7.098  98 steps/s
+[d3qn] step   35,000  eps 0.169  ep_return   -23.114  loss 0.4472  Q(s,a)   -6.807  95 steps/s
+[d3qn] step   40,000  eps 0.050  ep_return   -24.826  loss 0.4287  Q(s,a)   -6.660  94 steps/s
+[eval] step   40,000  val_return   -25.372  unmet   14.54 kWh  cost   9.99 EUR  jain 0.980  (7.5 min)
+[d3qn] step   45,000  eps 0.050  ep_return   -26.033  loss 0.4245  Q(s,a)   -6.926  89 steps/s
+[d3qn] step   50,000  eps 0.050  ep_return   -22.078  loss 0.4171  Q(s,a)   -7.116  89 steps/s
+[d3qn] step   55,000  eps 0.050  ep_return   -24.614  loss 0.4182  Q(s,a)   -7.086  89 steps/s
+[d3qn] step   60,000  eps 0.050  ep_return   -27.105  loss 0.4184  Q(s,a)   -7.126  89 steps/s
+[eval] step   60,000  val_return   -25.423  unmet   14.72 kWh  cost   9.98 EUR  jain 0.980  (11.7 min)
+[d3qn] step   65,000  eps 0.050  ep_return   -26.704  loss 0.4110  Q(s,a)   -7.187  86 steps/s
+[d3qn] step   70,000  eps 0.050  ep_return   -24.806  loss 0.3898  Q(s,a)   -7.293  86 steps/s
+[d3qn] step   75,000  eps 0.050  ep_return   -29.258  loss 0.3877  Q(s,a)   -7.299  88 steps/s
+[d3qn] step   80,000  eps 0.050  ep_return   -24.961  loss 0.3925  Q(s,a)   -7.427  89 steps/s
+[eval] step   80,000  val_return   -25.556  unmet   15.10 kWh  cost   9.97 EUR  jain 0.978  (15.2 min)
+[d3qn] step   85,000  eps 0.050  ep_return   -28.655  loss 0.3987  Q(s,a)   -7.405  89 steps/s
+[d3qn] step   90,000  eps 0.050  ep_return   -22.089  loss 0.3941  Q(s,a)   -7.371  91 steps/s
+[d3qn] step   95,000  eps 0.050  ep_return   -23.149  loss 0.3915  Q(s,a)   -7.287  92 steps/s
+[d3qn] step  100,000  eps 0.050  ep_return   -25.931  loss 0.3868  Q(s,a)   -7.259  93 steps/s
+[eval] step  100,000  val_return   -25.274  unmet   14.32 kWh  cost  10.01 EUR  jain 0.981  (18.1 min)
+[done] best val_return -25.274 vs random meta/priority action -27.048 -> beats random

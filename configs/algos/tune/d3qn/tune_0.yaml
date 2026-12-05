@@ -1,0 +1,21 @@
+# tune_0: drawn with seed 0 from configs/search/d3qn.yaml (python -m faircharge.rl.tune draw --algo d3qn). Do not edit.
+# drawn: {"learning_rate": 0.0003, "n_step": 1, "target_update": {"type": "soft", "tau": 0.005}, "net_arch": [256, 256], "exploration.fraction": 0.2}
+algo: d3qn
+action_mode: meta
+net_arch:
+- 256
+- 256
+loss: huber
+learning_rate: 0.0003
+buffer_size: 200000
+batch_size: 256
+gamma: 0.99
+target_update:
+  type: soft
+  tau: 0.005
+exploration:
+  eps_start: 1.0
+  eps_end: 0.05
+  fraction: 0.2
+n_step: 1
+grad_clip: 10
