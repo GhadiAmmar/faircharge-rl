@@ -35,30 +35,42 @@ def load_hourly(path=None) -> pd.DataFrame:
 
 def to_quarter_hours(hourly: pd.DataFrame, start: str, end: str, weekdays_only: bool = True,
                      steps_per_day: int = 96) -> pd.DataFrame:
-    """Hourly EUR/MWh -> (price_day, step, eur_per_kwh), linearly interpolated to 15 minutes.
+    """Hourly EUR/MWh -> (price_day, step, eur_per_kwh), interpolated to 15 minutes within each calendar day.
 
-    Works on local wall-clock hours, so every day has 24 hours: the doubled hour in October is averaged and
-    the missing hour in March is interpolated. The last quarter hours of a day interpolate towards the next
-    day's first hour.
+    Each day is interpolated on its own, so the last quarter hours of a day never use the next day's price.
+    That keeps train / val / test boundaries leak-free once days are assigned to splits. Within a day, a
+    missing wall-clock hour (March DST) is filled from neighbouring hours of that same day; the last hour
+    of the day is held flat through midnight.
     """
-    lo, hi = pd.Timestamp(start), pd.Timestamp(end) + pd.Timedelta(days=1)
+    lo, hi = pd.Timestamp(start), pd.Timestamp(end)
     h = hourly.dropna().assign(local_time=lambda d: d["local_time"].dt.floor("h"))
-    h = h[(h["local_time"] >= lo - pd.Timedelta(hours=1)) & (h["local_time"] <= hi + pd.Timedelta(hours=1))]
+    h = h[(h["local_time"] >= lo) & (h["local_time"] < hi + pd.Timedelta(days=1))]
     series = h.groupby("local_time")["eur_per_mwh"].mean()
-    grid_h = pd.date_range(lo, hi, freq="h")
-    missing = grid_h[:-1].difference(series.index)
-    series = series.reindex(series.index.union(grid_h)).interpolate(method="time", limit_direction="both")
-    step = pd.Timedelta(days=1) / steps_per_day
-    grid_q = pd.date_range(lo, hi - step, freq=step)
-    quarter = series.reindex(series.index.union(grid_q)).interpolate(method="time").reindex(grid_q)
 
-    out = pd.DataFrame({"price_day": quarter.index.date,
-                        "step": ((quarter.index - quarter.index.normalize()) / step).astype(int),
-                        "eur_per_kwh": quarter.to_numpy() / 1000.0})
-    if weekdays_only:
-        out = out[pd.to_datetime(out["price_day"]).dt.day_of_week < 5]
-    out = out.astype({"step": np.int16, "eur_per_kwh": np.float32}).reset_index(drop=True)
-    out.attrs["filled_hours"] = int(missing.size)   # wall-clock hours absent from the file (1 per March DST day)
+    step = pd.Timedelta(days=1) / steps_per_day
+    frames, filled_hours = [], 0
+    for day in pd.date_range(lo, hi, freq="D"):
+        if weekdays_only and day.day_of_week >= 5:
+            continue
+        day_hours = pd.date_range(day, day + pd.Timedelta(hours=23), freq="h")
+        day_series = series.reindex(day_hours)
+        filled_hours += int(day_series.isna().sum())
+        # Within the day only: no look-ahead to the next calendar day.
+        day_series = day_series.interpolate(method="time", limit_direction="both")
+        if day_series.isna().any():
+            continue
+        grid_q = pd.date_range(day, day + pd.Timedelta(days=1) - step, freq=step)
+        # Reindex onto quarter hours, then fill only forward/back within this day (23:15..23:45 = hour 23).
+        quarter = day_series.reindex(day_series.index.union(grid_q)).interpolate(method="time").reindex(grid_q)
+        quarter = quarter.ffill().bfill()
+        frames.append(pd.DataFrame({
+            "price_day": day.date(),
+            "step": np.arange(steps_per_day, dtype=np.int16),
+            "eur_per_kwh": (quarter.to_numpy() / 1000.0).astype(np.float32),
+        }))
+    out = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
+        columns=["price_day", "step", "eur_per_kwh"])
+    out.attrs["filled_hours"] = filled_hours
     return out
 
 
@@ -83,12 +95,29 @@ def assign_split(prices: pd.DataFrame, sessions: pd.DataFrame | None = None,
 
 
 def drop_bad_days(prices: pd.DataFrame, steps_per_day: int = 96) -> tuple[pd.DataFrame, dict]:
-    """Remove price days that are incomplete or whose mean is not positive (the env needs C_ref > 0)."""
-    g = prices.groupby("price_day")["eur_per_kwh"]
-    n, mean = g.size(), g.mean()
-    bad = set(n.index[n != steps_per_day]) | set(mean.index[mean <= 0])
+    """Keep only days with steps 0..T-1 exactly once, all finite prices, and a positive mean."""
+    expected = set(range(steps_per_day))
+    bad, reasons = set(), {"missing_or_duplicate_steps": 0, "non_finite": 0, "non_positive_mean": 0}
+    for day, g in prices.groupby("price_day", sort=False):
+        steps = g["step"].to_numpy()
+        vals = g["eur_per_kwh"].to_numpy(dtype=np.float64)
+        if set(steps.tolist()) != expected or len(steps) != steps_per_day:
+            bad.add(day)
+            reasons["missing_or_duplicate_steps"] += 1
+            continue
+        if not np.isfinite(vals).all():
+            bad.add(day)
+            reasons["non_finite"] += 1
+            continue
+        if not vals.mean() > 0:
+            bad.add(day)
+            reasons["non_positive_mean"] += 1
     out = prices[~prices["price_day"].isin(bad)].reset_index(drop=True)
-    return out, {"dropped_price_days": len(bad), "negative_quarter_hours": int((out["eur_per_kwh"] < 0).sum())}
+    return out, {
+        "dropped_price_days": len(bad),
+        "negative_quarter_hours": int((out["eur_per_kwh"] < 0).sum()) if len(out) else 0,
+        **reasons,
+    }
 
 
 def price_ratio(prices: pd.DataFrame, split: str | None = "train") -> dict:

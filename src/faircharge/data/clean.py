@@ -75,10 +75,16 @@ def _latest_input(inputs) -> dict:
     return stamped[-1][2]
 
 
-def load_raw(raw_dir) -> list[dict]:
-    """All sessions in data/raw/acn_*.json (written by acn_download.py), without duplicates."""
+def load_raw(raw_dir, site: str | None = None) -> list[dict]:
+    """Sessions in data/raw/acn_*.json (written by acn_download.py), without duplicates.
+
+    When `site` is set (for example "caltech"), only `acn_{site}_*.json` files are read, so a mixed cache
+    with another site cannot leak into the cleaned table.
+    """
+    raw_dir = Path(raw_dir)
+    pattern = f"acn_{site}_*.json" if site else "acn_*.json"
     records = {}
-    for path in sorted(Path(raw_dir).glob("acn_*.json")):
+    for path in sorted(raw_dir.glob(pattern)):
         for rec in json.loads(path.read_text()):
             records[rec["sessionID"]] = rec
     return list(records.values())
@@ -160,9 +166,9 @@ def main():
     cfg = io.load_yaml(io.REPO_ROOT / "configs" / "data.yaml")
     station = io.load_yaml(io.REPO_ROOT / "configs" / "station.yaml")
     sessions, stats = clean_sessions(
-        load_raw(args.raw), start=str(cfg["start"]), end=str(cfg["end"]), weekdays_only=cfg["weekdays_only"],
-        split=tuple(cfg["split"]), rate_kw=station["rate_kw"], dt_h=station["dt_h"],
-        steps_per_day=station["steps_per_day"])
+        load_raw(args.raw, site=cfg["site"]), start=str(cfg["start"]), end=str(cfg["end"]),
+        weekdays_only=cfg["weekdays_only"], split=tuple(cfg["split"]), rate_kw=station["rate_kw"],
+        dt_h=station["dt_h"], steps_per_day=station["steps_per_day"])
     sessions.to_parquet(args.out, index=False)
     print(f"wrote {args.out}")
     print(json.dumps(stats, indent=2))

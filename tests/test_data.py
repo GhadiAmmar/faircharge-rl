@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from faircharge.data.clean import SESSION_COLUMNS, clean_sessions, temporal_split
+from faircharge.data.clean import SESSION_COLUMNS, clean_sessions, load_raw, temporal_split
 from faircharge.data.prices import assign_split, drop_bad_days, price_ratio, to_quarter_hours
 from faircharge.data.synth import synth_prices, synth_sessions
 from faircharge.env.ev_env import EVChargeEnv
@@ -32,9 +32,10 @@ def check_sessions(s: pd.DataFrame, rate_kw=7.0, dt_h=0.25, T=96):
 def check_prices(p: pd.DataFrame, T=96):
     assert list(p.columns) == PRICE_COLUMNS
     assert p["step"].dtype == np.int16 and p["eur_per_kwh"].dtype == np.float32
-    per_day = p.groupby("price_day")["step"].agg(["size", "min", "max", "nunique"])
-    assert (per_day["size"] == T).all() and (per_day["nunique"] == T).all()
-    assert (per_day["min"] == 0).all() and (per_day["max"] == T - 1).all()
+    assert np.isfinite(p["eur_per_kwh"].to_numpy(dtype=np.float64)).all()
+    expected = set(range(T))
+    for day, g in p.groupby("price_day"):
+        assert set(g["step"].tolist()) == expected and len(g) == T, day
     assert (p.groupby("price_day")["eur_per_kwh"].mean() > 0).all()
     check_temporal(p, "price_day")
 
@@ -149,6 +150,22 @@ def test_prices_interpolated_to_quarter_hours():
     assert day[2] == pytest.approx(0.0405)                                       # halfway between hours
 
 
+def test_prices_do_not_use_next_day_across_split_boundary():
+    """Evening of the last train day must not be pulled toward the next day's (val) morning price."""
+    # Mon 2019-01-07 ends at 100 EUR/MWh; Tue 2019-01-08 starts at 10. Cross-day interpolation would
+    # drag Mon 23:15..23:45 toward 10; within-day hold keeps them at 0.100 EUR/kWh.
+    t = pd.date_range("2019-01-07", periods=48, freq="h")
+    eur = np.concatenate([np.full(24, 100.0), np.full(24, 10.0)])
+    hourly = pd.DataFrame({"local_time": t, "eur_per_mwh": eur})
+    p = to_quarter_hours(hourly, "2019-01-07", "2019-01-08")
+    sessions = pd.DataFrame({"day": [pd.Timestamp("2019-01-07").date(), pd.Timestamp("2019-01-08").date()],
+                             "split": ["train", "val"]})
+    p = assign_split(p, sessions)
+    mon = p[p["price_day"] == pd.Timestamp("2019-01-07").date()].sort_values("step")
+    assert mon["split"].iloc[0] == "train"
+    assert mon.loc[mon["step"] >= 92, "eur_per_kwh"].to_numpy() == pytest.approx(0.100)
+
+
 def test_prices_dst_days_have_96_steps():
     hourly = _hourly("2019-03-29", 24 * 4)
     hourly = hourly[hourly["local_time"] != pd.Timestamp("2019-03-31 02:00")]   # spring forward: no 02:00
@@ -169,6 +186,20 @@ def test_prices_weekdays_only_and_split_follows_sessions():
     assert by_day[pd.Timestamp("2019-01-15").date()] == "test"    # after the last val day
 
 
+def test_drop_bad_days_rejects_non_positive_mean_and_bad_steps():
+    p = to_quarter_hours(_hourly("2019-01-07", 24 * 3), "2019-01-07", "2019-01-09", weekdays_only=False)
+    days = sorted(p["price_day"].unique())
+    p.loc[p["price_day"] == days[0], "eur_per_kwh"] = -0.01          # non-positive mean
+    p.loc[p["price_day"] == days[1], "eur_per_kwh"] = np.nan          # non-finite
+    dup = p[p["price_day"] == days[2]].copy()
+    dup.loc[dup["step"] == 0, "step"] = 1                             # duplicate step 1, missing 0
+    p = pd.concat([p[p["price_day"] != days[2]], dup], ignore_index=True)
+    kept, stats = drop_bad_days(p)
+    assert kept.empty and stats["dropped_price_days"] == 3
+    assert stats["non_positive_mean"] == 1 and stats["non_finite"] == 1
+    assert stats["missing_or_duplicate_steps"] == 1
+
+
 def test_drop_bad_days_and_price_ratio():
     p = to_quarter_hours(_hourly("2019-01-07", 24 * 3), "2019-01-07", "2019-01-08")
     p.loc[p["price_day"] == pd.Timestamp("2019-01-08").date(), "eur_per_kwh"] = -0.01
@@ -177,6 +208,13 @@ def test_drop_bad_days_and_price_ratio():
     kept["split"] = "train"
     r = price_ratio(kept)
     assert r["days"] == 1 and r["mean"] > 1.0
+
+
+def test_load_raw_filters_by_site(tmp_path):
+    (tmp_path / "acn_caltech_2019-01.json").write_text('[{"sessionID": "c1"}]')
+    (tmp_path / "acn_jpl_2019-01.json").write_text('[{"sessionID": "j1"}]')
+    assert {r["sessionID"] for r in load_raw(tmp_path, site="caltech")} == {"c1"}
+    assert {r["sessionID"] for r in load_raw(tmp_path)} == {"c1", "j1"}
 
 
 # ---------------------------------------------------------------- committed files
