@@ -13,30 +13,33 @@ Drawn **before** any tune run. Seed `20261205` over the search space in `configs
 | 6 | `tune_6` | 3.0e-04 | 256 | 256 | 0.0 | [128x128] | -0.5 | `configs/algos/ppo_tune/tune_6.yaml` |
 | 7 | `tune_7` | 3.0e-04 | 512 | 128 | 0.005 | [128x128] | -0.5 | `configs/algos/ppo_tune/tune_7.yaml` |
 
-## Run plan (after B2 is good)
+## Selection
 
-Budget from `configs/eval.yaml`: 8 x 100k (seed 0), then best config x 5 seeds x 300k.
+**Winner: `tune_3`** (best validation return; copied into `configs/algos/ppo.yaml`).
+
+Selection rule: highest `val_return` on 450 val scenarios; tie-break lower `unmet_kwh`.
+
+## Results (8 x 100k, seed 0, eval_every 20k)
+
+| tag | best_val_return | unmet_kwh | cost_eur | jain | beats_random | notes |
+|---|---:|---:|---:|---:|---|---|
+| tune_0 | -25.195 | 11.88 | 10.05 | 0.975 | yes | |
+| tune_1 | -26.208 | 16.67 | 10.01 | 0.976 | yes | |
+| tune_2 | -31.422 | 35.23 | 9.25 | 0.940 | no | |
+| **tune_3** | **-23.728** | **7.12** | **10.39** | **0.990** | **yes** | **chosen** |
+| tune_4 | -25.988 | 15.79 | 9.97 | 0.976 | yes | |
+| tune_5 | -24.940 | 11.93 | 10.08 | 0.981 | yes | |
+| tune_6 | -28.180 | 23.82 | 9.62 | 0.962 | yes | |
+| tune_7 | -32.286 | 39.00 | 8.97 | 0.938 | no | |
+
+Random priority baseline: val_return = -31.125.
+
+## Main runs (next)
 
 ```bash
-python -m faircharge.rl.train --algo ppo --tag tune_0 --seed 0 --config configs/algos/ppo_tune/tune_0.yaml --steps 100000
-python -m faircharge.rl.train --algo ppo --tag tune_1 --seed 0 --config configs/algos/ppo_tune/tune_1.yaml --steps 100000
-python -m faircharge.rl.train --algo ppo --tag tune_2 --seed 0 --config configs/algos/ppo_tune/tune_2.yaml --steps 100000
-python -m faircharge.rl.train --algo ppo --tag tune_3 --seed 0 --config configs/algos/ppo_tune/tune_3.yaml --steps 100000
-python -m faircharge.rl.train --algo ppo --tag tune_4 --seed 0 --config configs/algos/ppo_tune/tune_4.yaml --steps 100000
-python -m faircharge.rl.train --algo ppo --tag tune_5 --seed 0 --config configs/algos/ppo_tune/tune_5.yaml --steps 100000
-python -m faircharge.rl.train --algo ppo --tag tune_6 --seed 0 --config configs/algos/ppo_tune/tune_6.yaml --steps 100000
-python -m faircharge.rl.train --algo ppo --tag tune_7 --seed 0 --config configs/algos/ppo_tune/tune_7.yaml --steps 100000
+python -m faircharge.rl.train --algo ppo --tag main --seed 0 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
+python -m faircharge.rl.train --algo ppo --tag main --seed 1 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
+python -m faircharge.rl.train --algo ppo --tag main --seed 2 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
+python -m faircharge.rl.train --algo ppo --tag main --seed 3 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
+python -m faircharge.rl.train --algo ppo --tag main --seed 4 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
 ```
-
-## Results (fill after runs)
-
-| tag | best_val_return | unmet_kwh | notes |
-|---|---:|---:|---|
-| tune_0 |  |  |  |
-| tune_1 |  |  |  |
-| tune_2 |  |  |  |
-| tune_3 |  |  |  |
-| tune_4 |  |  |  |
-| tune_5 |  |  |  |
-| tune_6 |  |  |  |
-| tune_7 |  |  |  |

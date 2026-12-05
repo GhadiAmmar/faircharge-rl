@@ -1,15 +1,17 @@
 # Owner: B. SB3 PPO, MlpPolicy.
-# Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
+# Chosen after B3 validation tune (best: tune_3). Tune on validation only.
 algo: ppo
 action_mode: priority
 net_arch: [256, 256]
 n_envs: 8
-n_steps: 512
-batch_size: 256
+n_steps: 256
+batch_size: 128
 n_epochs: 10
 learning_rate: 3.0e-4
 gae_lambda: 0.95
 clip_range: 0.2
+ent_coef: 0.005
+log_std_init: 0.0
 vec_normalize: {obs: true, reward: true}
 
 # Search space (draw 8 configurations before tuning starts):
@@ -20,4 +22,4 @@ vec_normalize: {obs: true, reward: true}
 # net_arch: [[128, 128], [256, 256]]
 # log_std_init: [-0.5, 0]
 # Drawn configs (seed 20261205): configs/algos/ppo_tune/tune_{0..7}.yaml
-# Table: results/tables/ppo_tune.md
+# Winner: tune_3 (val_return -23.728). Table: results/tables/ppo_tune.md
