@@ -117,14 +117,16 @@ def sb3_kwargs(model_cls, algo_cfg: dict, env_cfg: EnvConfig) -> tuple[dict, lis
     """Maps a configs/algos/*.yaml dict to SB3 constructor kwargs. Returns (kwargs, ignored keys)."""
     accepted = set(inspect.signature(model_cls.__init__).parameters)
     harness_keys = {"algo", "action_mode", "n_envs", "vec_normalize", "net_arch", "n_quantiles",
-                    "action_noise_sigma", "env", "eval_every", "base_config", "seeds", "steps", "weight_grid",
-                    "pref_cond"}
+                    "log_std_init", "action_noise_sigma", "env", "eval_every", "base_config", "seeds",
+                    "steps", "weight_grid", "pref_cond"}
     kwargs, ignored = {"gamma": env_cfg.gamma}, []
     policy_kwargs = {}
     if "net_arch" in algo_cfg:
         policy_kwargs["net_arch"] = list(algo_cfg["net_arch"])
     if "n_quantiles" in algo_cfg:
         policy_kwargs["n_quantiles"] = algo_cfg["n_quantiles"]
+    if "log_std_init" in algo_cfg:
+        policy_kwargs["log_std_init"] = float(algo_cfg["log_std_init"])
     for key, value in algo_cfg.items():
         if key in harness_keys:
             continue
@@ -136,8 +138,6 @@ def sb3_kwargs(model_cls, algo_cfg: dict, env_cfg: EnvConfig) -> tuple[dict, lis
             kwargs[key] = value
         else:
             ignored.append(key)
-    if "log_std_init" in kwargs:
-        policy_kwargs["log_std_init"] = kwargs.pop("log_std_init")
     if policy_kwargs:
         kwargs["policy_kwargs"] = policy_kwargs
     return {k: v for k, v in kwargs.items() if k in accepted}, ignored
