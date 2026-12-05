@@ -1,0 +1,59 @@
+algo: ppo
+tag: sanity
+seed: 0
+steps: 100000
+eval_every: 50000
+action_mode: priority
+config_file: results/_b2_ppo_smoke.yaml
+algo_cfg:
+  algo: ppo
+  action_mode: priority
+  net_arch:
+  - 256
+  - 256
+  n_envs: 2
+  n_steps: 256
+  batch_size: 256
+  n_epochs: 10
+  learning_rate: 0.0003
+  gae_lambda: 0.95
+  clip_range: 0.2
+  vec_normalize:
+    obs: true
+    reward: true
+env_cfg:
+  n_ports: 16
+  rate_kw: 7.0
+  p_max_kw: 50.0
+  dt_h: 0.25
+  steps_per_day: 96
+  e_norm_kwh: 20
+  t_norm_h: 12
+  w_c: 1.0
+  w_u: 6.0
+  w_f: 0.5
+  gamma: 0.99
+  sort_slots_by: laxity
+  price_lookahead_h: 4
+  urgency_shield: false
+  pref_cond: false
+  overload_penalty: 0.0
+  thin_q: 0.516109375
+env_overrides: {}
+data_source: real
+val_scenarios: data/scenarios_val.json
+n_val_scenarios: 450
+git_hash: 17547fe0752baf97d871e755b2d3faab3071f9d6-dirty
+versions:
+  python: 3.14.6
+  numpy: 2.5.5
+  pandas: 3.1.2
+  gymnasium: 1.4.0
+  torch: 2.15.0+cpu
+  stable_baselines3: 2.9.2
+  sb3_contrib: 2.9.2
+command: python -m faircharge.rl.train --algo ppo --tag sanity --seed 0 --config results/_b2_ppo_smoke.yaml
+  --steps 100000 --data real --eval-every 50000 --overwrite
+started: '2026-12-05T15:45:44+00:00'
+status: done
+wallclock_min: 2.69
