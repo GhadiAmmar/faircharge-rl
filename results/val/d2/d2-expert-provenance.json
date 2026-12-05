@@ -1,0 +1,797 @@
+{
+  "code_commit": "344cc7848499fd0169a7d29081a08c2e3698dfe7",
+  "data_commit": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
+  "thin_q": 0.516109375,
+  "weights": [
+    1.0,
+    6.0,
+    0.5
+  ],
+  "input_sha256": {
+    "data/sessions.parquet": "63cbf39af5682fbdf769a8bae752bb4f019ca36a2a05aea84ab6239ee2d94bd0",
+    "data/prices.parquet": "4eb77f9b662860cd2219420e5d296fb3b3586f270dcb73416a0f5db6689d654e",
+    "data/scenarios_val.json": "7d074fa5668b3d9d23705ea52496077e920f2df3147d851d390692e6a32ee935",
+    "configs/data.yaml": "aa7a8df7b8e9a3c9942f963fad28bd657fb3eaeefc9eb14a60bb92a316a9c674"
+  },
+  "split": "train",
+  "selection_seed": 0,
+  "scenarios_by_day_idx": [
+    {
+      "day": "2018-11-01",
+      "thin_seed": 0,
+      "price_day": "2018-11-01"
+    },
+    {
+      "day": "2018-11-02",
+      "thin_seed": 1,
+      "price_day": "2018-11-02"
+    },
+    {
+      "day": "2018-11-05",
+      "thin_seed": 2,
+      "price_day": "2018-11-05"
+    },
+    {
+      "day": "2018-11-06",
+      "thin_seed": 3,
+      "price_day": "2018-11-06"
+    },
+    {
+      "day": "2018-11-08",
+      "thin_seed": 4,
+      "price_day": "2018-11-08"
+    },
+    {
+      "day": "2018-11-12",
+      "thin_seed": 5,
+      "price_day": "2018-11-12"
+    },
+    {
+      "day": "2018-11-13",
+      "thin_seed": 6,
+      "price_day": "2018-11-13"
+    },
+    {
+      "day": "2018-11-14",
+      "thin_seed": 7,
+      "price_day": "2018-11-14"
+    },
+    {
+      "day": "2018-11-15",
+      "thin_seed": 8,
+      "price_day": "2018-11-15"
+    },
+    {
+      "day": "2018-11-19",
+      "thin_seed": 9,
+      "price_day": "2018-11-19"
+    },
+    {
+      "day": "2018-11-20",
+      "thin_seed": 10,
+      "price_day": "2018-11-20"
+    },
+    {
+      "day": "2018-11-23",
+      "thin_seed": 11,
+      "price_day": "2018-11-23"
+    },
+    {
+      "day": "2018-11-26",
+      "thin_seed": 12,
+      "price_day": "2018-11-26"
+    },
+    {
+      "day": "2018-11-29",
+      "thin_seed": 13,
+      "price_day": "2018-11-29"
+    },
+    {
+      "day": "2018-11-30",
+      "thin_seed": 14,
+      "price_day": "2018-11-30"
+    },
+    {
+      "day": "2018-12-04",
+      "thin_seed": 15,
+      "price_day": "2018-12-04"
+    },
+    {
+      "day": "2018-12-07",
+      "thin_seed": 16,
+      "price_day": "2018-12-07"
+    },
+    {
+      "day": "2018-12-11",
+      "thin_seed": 17,
+      "price_day": "2018-12-11"
+    },
+    {
+      "day": "2018-12-12",
+      "thin_seed": 18,
+      "price_day": "2018-12-12"
+    },
+    {
+      "day": "2018-12-18",
+      "thin_seed": 19,
+      "price_day": "2018-12-18"
+    },
+    {
+      "day": "2018-12-19",
+      "thin_seed": 20,
+      "price_day": "2018-12-19"
+    },
+    {
+      "day": "2018-12-20",
+      "thin_seed": 21,
+      "price_day": "2018-12-20"
+    },
+    {
+      "day": "2018-12-21",
+      "thin_seed": 22,
+      "price_day": "2018-12-21"
+    },
+    {
+      "day": "2018-12-24",
+      "thin_seed": 23,
+      "price_day": "2018-12-24"
+    },
+    {
+      "day": "2018-12-26",
+      "thin_seed": 24,
+      "price_day": "2018-12-26"
+    },
+    {
+      "day": "2018-12-27",
+      "thin_seed": 25,
+      "price_day": "2018-12-27"
+    },
+    {
+      "day": "2018-12-28",
+      "thin_seed": 26,
+      "price_day": "2018-12-28"
+    },
+    {
+      "day": "2019-01-01",
+      "thin_seed": 27,
+      "price_day": "2019-01-01"
+    },
+    {
+      "day": "2019-01-03",
+      "thin_seed": 28,
+      "price_day": "2019-01-03"
+    },
+    {
+      "day": "2019-01-04",
+      "thin_seed": 29,
+      "price_day": "2019-01-04"
+    },
+    {
+      "day": "2019-01-07",
+      "thin_seed": 30,
+      "price_day": "2019-01-07"
+    },
+    {
+      "day": "2019-01-08",
+      "thin_seed": 31,
+      "price_day": "2019-01-08"
+    },
+    {
+      "day": "2019-01-09",
+      "thin_seed": 32,
+      "price_day": "2019-01-09"
+    },
+    {
+      "day": "2019-01-10",
+      "thin_seed": 33,
+      "price_day": "2019-01-10"
+    },
+    {
+      "day": "2019-01-14",
+      "thin_seed": 34,
+      "price_day": "2019-01-14"
+    },
+    {
+      "day": "2019-01-15",
+      "thin_seed": 35,
+      "price_day": "2019-01-15"
+    },
+    {
+      "day": "2019-01-18",
+      "thin_seed": 36,
+      "price_day": "2019-01-18"
+    },
+    {
+      "day": "2019-01-21",
+      "thin_seed": 37,
+      "price_day": "2019-01-21"
+    },
+    {
+      "day": "2019-01-22",
+      "thin_seed": 38,
+      "price_day": "2019-01-22"
+    },
+    {
+      "day": "2019-01-23",
+      "thin_seed": 39,
+      "price_day": "2019-01-23"
+    },
+    {
+      "day": "2019-01-24",
+      "thin_seed": 40,
+      "price_day": "2019-01-24"
+    },
+    {
+      "day": "2019-01-31",
+      "thin_seed": 41,
+      "price_day": "2019-01-31"
+    },
+    {
+      "day": "2019-02-01",
+      "thin_seed": 42,
+      "price_day": "2019-02-01"
+    },
+    {
+      "day": "2019-02-04",
+      "thin_seed": 43,
+      "price_day": "2019-02-04"
+    },
+    {
+      "day": "2019-02-05",
+      "thin_seed": 44,
+      "price_day": "2019-02-05"
+    },
+    {
+      "day": "2019-02-06",
+      "thin_seed": 45,
+      "price_day": "2019-02-06"
+    },
+    {
+      "day": "2019-02-08",
+      "thin_seed": 46,
+      "price_day": "2019-02-08"
+    },
+    {
+      "day": "2019-02-11",
+      "thin_seed": 47,
+      "price_day": "2019-02-11"
+    },
+    {
+      "day": "2019-02-12",
+      "thin_seed": 48,
+      "price_day": "2019-02-12"
+    },
+    {
+      "day": "2019-02-13",
+      "thin_seed": 49,
+      "price_day": "2019-02-13"
+    },
+    {
+      "day": "2019-02-14",
+      "thin_seed": 50,
+      "price_day": "2019-02-14"
+    },
+    {
+      "day": "2019-02-15",
+      "thin_seed": 51,
+      "price_day": "2019-02-15"
+    },
+    {
+      "day": "2019-02-19",
+      "thin_seed": 52,
+      "price_day": "2019-02-19"
+    },
+    {
+      "day": "2019-02-20",
+      "thin_seed": 53,
+      "price_day": "2019-02-20"
+    },
+    {
+      "day": "2019-02-25",
+      "thin_seed": 54,
+      "price_day": "2019-02-25"
+    },
+    {
+      "day": "2019-02-27",
+      "thin_seed": 55,
+      "price_day": "2019-02-27"
+    },
+    {
+      "day": "2019-02-28",
+      "thin_seed": 56,
+      "price_day": "2019-02-28"
+    },
+    {
+      "day": "2019-03-01",
+      "thin_seed": 57,
+      "price_day": "2019-03-01"
+    },
+    {
+      "day": "2019-03-04",
+      "thin_seed": 58,
+      "price_day": "2019-03-04"
+    },
+    {
+      "day": "2019-03-05",
+      "thin_seed": 59,
+      "price_day": "2019-03-05"
+    },
+    {
+      "day": "2019-03-08",
+      "thin_seed": 60,
+      "price_day": "2019-03-08"
+    },
+    {
+      "day": "2019-03-12",
+      "thin_seed": 61,
+      "price_day": "2019-03-12"
+    },
+    {
+      "day": "2019-03-13",
+      "thin_seed": 62,
+      "price_day": "2019-03-13"
+    },
+    {
+      "day": "2019-03-15",
+      "thin_seed": 63,
+      "price_day": "2019-03-15"
+    },
+    {
+      "day": "2019-03-18",
+      "thin_seed": 64,
+      "price_day": "2019-03-18"
+    },
+    {
+      "day": "2019-03-19",
+      "thin_seed": 65,
+      "price_day": "2019-03-19"
+    },
+    {
+      "day": "2019-03-20",
+      "thin_seed": 66,
+      "price_day": "2019-03-20"
+    },
+    {
+      "day": "2019-03-22",
+      "thin_seed": 67,
+      "price_day": "2019-03-22"
+    },
+    {
+      "day": "2019-03-26",
+      "thin_seed": 68,
+      "price_day": "2019-03-26"
+    },
+    {
+      "day": "2019-03-27",
+      "thin_seed": 69,
+      "price_day": "2019-03-27"
+    },
+    {
+      "day": "2019-03-28",
+      "thin_seed": 70,
+      "price_day": "2019-03-28"
+    },
+    {
+      "day": "2019-03-29",
+      "thin_seed": 71,
+      "price_day": "2019-03-29"
+    },
+    {
+      "day": "2019-04-02",
+      "thin_seed": 72,
+      "price_day": "2019-04-02"
+    },
+    {
+      "day": "2019-04-04",
+      "thin_seed": 73,
+      "price_day": "2019-04-04"
+    },
+    {
+      "day": "2019-04-05",
+      "thin_seed": 74,
+      "price_day": "2019-04-05"
+    },
+    {
+      "day": "2019-04-08",
+      "thin_seed": 75,
+      "price_day": "2019-04-08"
+    },
+    {
+      "day": "2019-04-09",
+      "thin_seed": 76,
+      "price_day": "2019-04-09"
+    },
+    {
+      "day": "2019-04-10",
+      "thin_seed": 77,
+      "price_day": "2019-04-10"
+    },
+    {
+      "day": "2019-04-11",
+      "thin_seed": 78,
+      "price_day": "2019-04-11"
+    },
+    {
+      "day": "2019-04-15",
+      "thin_seed": 79,
+      "price_day": "2019-04-15"
+    },
+    {
+      "day": "2019-04-16",
+      "thin_seed": 80,
+      "price_day": "2019-04-16"
+    },
+    {
+      "day": "2019-04-17",
+      "thin_seed": 81,
+      "price_day": "2019-04-17"
+    },
+    {
+      "day": "2019-04-18",
+      "thin_seed": 82,
+      "price_day": "2019-04-18"
+    },
+    {
+      "day": "2019-04-22",
+      "thin_seed": 83,
+      "price_day": "2019-04-22"
+    },
+    {
+      "day": "2019-04-24",
+      "thin_seed": 84,
+      "price_day": "2019-04-24"
+    },
+    {
+      "day": "2019-04-25",
+      "thin_seed": 85,
+      "price_day": "2019-04-25"
+    },
+    {
+      "day": "2019-04-26",
+      "thin_seed": 86,
+      "price_day": "2019-04-26"
+    },
+    {
+      "day": "2019-04-29",
+      "thin_seed": 87,
+      "price_day": "2019-04-29"
+    },
+    {
+      "day": "2019-04-30",
+      "thin_seed": 88,
+      "price_day": "2019-04-30"
+    },
+    {
+      "day": "2019-05-01",
+      "thin_seed": 89,
+      "price_day": "2019-05-01"
+    },
+    {
+      "day": "2019-05-02",
+      "thin_seed": 90,
+      "price_day": "2019-05-02"
+    },
+    {
+      "day": "2019-05-03",
+      "thin_seed": 91,
+      "price_day": "2019-05-03"
+    },
+    {
+      "day": "2019-05-06",
+      "thin_seed": 92,
+      "price_day": "2019-05-06"
+    },
+    {
+      "day": "2019-05-07",
+      "thin_seed": 93,
+      "price_day": "2019-05-07"
+    },
+    {
+      "day": "2019-05-08",
+      "thin_seed": 94,
+      "price_day": "2019-05-08"
+    },
+    {
+      "day": "2019-05-13",
+      "thin_seed": 95,
+      "price_day": "2019-05-13"
+    },
+    {
+      "day": "2019-05-14",
+      "thin_seed": 96,
+      "price_day": "2019-05-14"
+    },
+    {
+      "day": "2019-05-16",
+      "thin_seed": 97,
+      "price_day": "2019-05-16"
+    },
+    {
+      "day": "2019-05-17",
+      "thin_seed": 98,
+      "price_day": "2019-05-17"
+    },
+    {
+      "day": "2019-05-20",
+      "thin_seed": 99,
+      "price_day": "2019-05-20"
+    },
+    {
+      "day": "2019-05-21",
+      "thin_seed": 100,
+      "price_day": "2019-05-21"
+    },
+    {
+      "day": "2019-05-23",
+      "thin_seed": 101,
+      "price_day": "2019-05-23"
+    },
+    {
+      "day": "2019-05-27",
+      "thin_seed": 102,
+      "price_day": "2019-05-27"
+    },
+    {
+      "day": "2019-05-28",
+      "thin_seed": 103,
+      "price_day": "2019-05-28"
+    },
+    {
+      "day": "2019-05-29",
+      "thin_seed": 104,
+      "price_day": "2019-05-29"
+    },
+    {
+      "day": "2019-05-30",
+      "thin_seed": 105,
+      "price_day": "2019-05-30"
+    },
+    {
+      "day": "2019-06-03",
+      "thin_seed": 106,
+      "price_day": "2019-06-03"
+    },
+    {
+      "day": "2019-06-04",
+      "thin_seed": 107,
+      "price_day": "2019-06-04"
+    },
+    {
+      "day": "2019-06-05",
+      "thin_seed": 108,
+      "price_day": "2019-06-05"
+    },
+    {
+      "day": "2019-06-07",
+      "thin_seed": 109,
+      "price_day": "2019-06-07"
+    },
+    {
+      "day": "2019-06-10",
+      "thin_seed": 110,
+      "price_day": "2019-06-10"
+    },
+    {
+      "day": "2019-06-11",
+      "thin_seed": 111,
+      "price_day": "2019-06-11"
+    },
+    {
+      "day": "2019-06-12",
+      "thin_seed": 112,
+      "price_day": "2019-06-12"
+    },
+    {
+      "day": "2019-06-14",
+      "thin_seed": 113,
+      "price_day": "2019-06-14"
+    },
+    {
+      "day": "2019-06-21",
+      "thin_seed": 114,
+      "price_day": "2019-06-21"
+    },
+    {
+      "day": "2019-06-25",
+      "thin_seed": 115,
+      "price_day": "2019-06-25"
+    },
+    {
+      "day": "2019-06-27",
+      "thin_seed": 116,
+      "price_day": "2019-06-27"
+    },
+    {
+      "day": "2019-06-28",
+      "thin_seed": 117,
+      "price_day": "2019-06-28"
+    },
+    {
+      "day": "2019-07-02",
+      "thin_seed": 118,
+      "price_day": "2019-07-02"
+    },
+    {
+      "day": "2019-07-03",
+      "thin_seed": 119,
+      "price_day": "2019-07-03"
+    },
+    {
+      "day": "2019-07-04",
+      "thin_seed": 120,
+      "price_day": "2019-07-04"
+    },
+    {
+      "day": "2019-07-05",
+      "thin_seed": 121,
+      "price_day": "2019-07-05"
+    },
+    {
+      "day": "2019-07-08",
+      "thin_seed": 122,
+      "price_day": "2019-07-08"
+    },
+    {
+      "day": "2019-07-09",
+      "thin_seed": 123,
+      "price_day": "2019-07-09"
+    },
+    {
+      "day": "2019-07-10",
+      "thin_seed": 124,
+      "price_day": "2019-07-10"
+    },
+    {
+      "day": "2019-07-12",
+      "thin_seed": 125,
+      "price_day": "2019-07-12"
+    },
+    {
+      "day": "2019-07-15",
+      "thin_seed": 126,
+      "price_day": "2019-07-15"
+    },
+    {
+      "day": "2019-07-16",
+      "thin_seed": 127,
+      "price_day": "2019-07-16"
+    },
+    {
+      "day": "2019-07-17",
+      "thin_seed": 128,
+      "price_day": "2019-07-17"
+    },
+    {
+      "day": "2019-07-18",
+      "thin_seed": 129,
+      "price_day": "2019-07-18"
+    },
+    {
+      "day": "2019-07-19",
+      "thin_seed": 130,
+      "price_day": "2019-07-19"
+    },
+    {
+      "day": "2019-07-22",
+      "thin_seed": 131,
+      "price_day": "2019-07-22"
+    },
+    {
+      "day": "2019-07-23",
+      "thin_seed": 132,
+      "price_day": "2019-07-23"
+    },
+    {
+      "day": "2019-07-24",
+      "thin_seed": 133,
+      "price_day": "2019-07-24"
+    },
+    {
+      "day": "2019-07-25",
+      "thin_seed": 134,
+      "price_day": "2019-07-25"
+    },
+    {
+      "day": "2019-07-26",
+      "thin_seed": 135,
+      "price_day": "2019-07-26"
+    },
+    {
+      "day": "2019-07-29",
+      "thin_seed": 136,
+      "price_day": "2019-07-29"
+    },
+    {
+      "day": "2019-07-30",
+      "thin_seed": 137,
+      "price_day": "2019-07-30"
+    },
+    {
+      "day": "2019-08-01",
+      "thin_seed": 138,
+      "price_day": "2019-08-01"
+    },
+    {
+      "day": "2019-08-02",
+      "thin_seed": 139,
+      "price_day": "2019-08-02"
+    },
+    {
+      "day": "2019-08-06",
+      "thin_seed": 140,
+      "price_day": "2019-08-06"
+    },
+    {
+      "day": "2019-08-08",
+      "thin_seed": 141,
+      "price_day": "2019-08-08"
+    },
+    {
+      "day": "2019-08-12",
+      "thin_seed": 142,
+      "price_day": "2019-08-12"
+    },
+    {
+      "day": "2019-08-13",
+      "thin_seed": 143,
+      "price_day": "2019-08-13"
+    },
+    {
+      "day": "2019-08-15",
+      "thin_seed": 144,
+      "price_day": "2019-08-15"
+    },
+    {
+      "day": "2019-08-19",
+      "thin_seed": 145,
+      "price_day": "2019-08-19"
+    },
+    {
+      "day": "2019-08-20",
+      "thin_seed": 146,
+      "price_day": "2019-08-20"
+    },
+    {
+      "day": "2019-08-21",
+      "thin_seed": 147,
+      "price_day": "2019-08-21"
+    },
+    {
+      "day": "2019-08-22",
+      "thin_seed": 148,
+      "price_day": "2019-08-22"
+    },
+    {
+      "day": "2019-08-23",
+      "thin_seed": 149,
+      "price_day": "2019-08-23"
+    }
+  ],
+  "archive_path": "data\\expert\\oracle_train.npz",
+  "archive_sha256": "5cf8262259731583313bc5dd68bb13ee38555f855af6ce60fc0364c33c56ba8a",
+  "shapes": {
+    "obs": [
+      14400,
+      121
+    ],
+    "action": [
+      14400,
+      17
+    ],
+    "day_idx": [
+      14400
+    ],
+    "step": [
+      14400
+    ]
+  },
+  "dtypes": {
+    "obs": "float32",
+    "action": "float32",
+    "day_idx": "int32",
+    "step": "int32"
+  },
+  "fit_labels": 11520,
+  "holdback_labels": 2880,
+  "wallclock_seconds": 5.246083199977875
+}
