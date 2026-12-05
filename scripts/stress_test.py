@@ -21,18 +21,22 @@ from pathlib import Path
 from faircharge.baselines.rules import action_mode_of, configured_rules
 from faircharge.env.ev_env import EVChargeEnv
 from faircharge.eval.evaluate import evaluate
-from faircharge.eval.methods import (eval_config, load_entry_policy, load_frozen, repo_config, scenarios_for,
-                                     write_result)
+from faircharge.eval.methods import (env_config_of_run, eval_config, load_entry_policy, load_frozen, repo_config,
+                                     run_folder, scenarios_for, write_result)
 from faircharge.eval.stress import STRESS_NAMES, apply_stress
 from faircharge.utils import io
 
 
 def targets(args, results: Path):
-    """Yield (stem, summary_meta, policy_loader, action_mode) for everything this call should run."""
+    """Yield (stem, summary_meta, policy_loader, action_mode, env_cfg) for everything this call should run.
+
+    env_cfg is the EnvConfig each method was trained with (its run's config.yaml), so that every policy sees the
+    observation it was trained on; the rules use the repo's default one.
+    """
     if args.rules:
         for name, policy in configured_rules().items():
             yield name, {"algo": name, "owner": "C", "tag": "rules", "seed": None}, (lambda p=policy: p), \
-                action_mode_of(name)
+                action_mode_of(name), repo_config()
     frozen = args.frozen or results / "frozen_for_test.yaml"
     for entry in load_frozen(frozen) if (args.owner or args.algos) else []:
         if args.owner and entry["owner"] != args.owner:
@@ -44,7 +48,7 @@ def targets(args, results: Path):
             meta = {"method": entry["method"], "algo": entry["algo"], "owner": entry["owner"],
                     "tag": entry["tag"], "seed": seed}
             yield stem, meta, (lambda e=entry, s=seed: load_entry_policy(e, s, results / "runs")[0]), \
-                entry["action_mode"]
+                entry["action_mode"], env_config_of_run(run_folder(entry, seed, results / "runs"))
 
 
 def main(argv=None) -> None:
@@ -64,7 +68,6 @@ def main(argv=None) -> None:
         raise SystemExit("test scenarios are used only after C6: pass --allow-test")
     results = Path(args.results)
 
-    cfg = repo_config()
     sessions, prices, source = io.load_data(args.data)
     scenarios, scen_source = scenarios_for(args.split, sessions, prices, allow_test=args.allow_test)
     params = eval_config().get("stress")
@@ -77,9 +80,10 @@ def main(argv=None) -> None:
         print("[stress] WARNING: fixture data is for smoke runs only; never report these numbers")
 
     for stress in args.stress:
-        s2, p2, cfg2 = apply_stress(stress, sessions, prices, cfg, seed=args.seed, params=params)
-        for stem, meta, load_policy, mode in jobs:
+        for stem, meta, load_policy, mode, run_cfg in jobs:
             start = time.time()
+            s2, p2, cfg2 = apply_stress(stress, sessions, prices, run_cfg, seed=args.seed, params=params,
+                                        split=args.split)
             env = EVChargeEnv(cfg2, s2, p2, args.split, action_mode=mode, scenarios=scenarios)
             table, summary = evaluate(load_policy(), scenarios, cfg2, mode, meta.get("method", stem), env=env)
             summary.update(meta, split=args.split, stress=stress, data_source=source, git_hash=io.git_hash(),

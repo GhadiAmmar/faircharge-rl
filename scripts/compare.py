@@ -9,6 +9,8 @@ Reads (see faircharge/eval/methods.py):
     results/{split}/{stem}.json + {stem}_per_scenario.parquet      rules, MPC, oracle, pref-SAC grid points
     results/runs/{algo}/{tag}/seed{s}/{split}_summary.json + {split}_per_scenario.parquet   learned methods
     results/{split}/stress/{stress}/{stem}.json                    stress rows
+Runs trained on the test fixture, and learned runs not scored by eval.evaluate, are skipped (and listed) so they
+cannot reach a table.
 Writes results/tables/main_{split}.csv and .md, paired_{split}.csv, stress_{split}.csv and
 results/figures/pareto_{split}.png. Seeds are the unit for the confidence intervals, scenarios the unit for the
 paired tests.
@@ -24,9 +26,10 @@ import numpy as np
 import pandas as pd
 
 from faircharge.eval import plot_style
-from faircharge.eval.methods import FAMILIES
+from faircharge.eval.methods import FAMILIES, load_run_config
 from faircharge.eval.pareto import plot_pareto
 from faircharge.eval.stats import bootstrap_ci, paired_wilcoxon
+from faircharge.rl.callbacks import C_EVALUATE      # the evaluator name the harness writes for eval.evaluate
 from faircharge.utils import io
 
 METRICS = ("cost_eur_day", "cost_per_kwh", "unmet_kwh", "delivered_pct", "served95_pct", "urgent_served_pct",
@@ -34,7 +37,7 @@ METRICS = ("cost_eur_day", "cost_per_kwh", "unmet_kwh", "delivered_pct", "served
 SCENARIO_KEY = ["day", "thin_seed", "price_day"]
 PAIRED_METRICS = ("return", "unmet_kwh", "cost_eur_day", "jain")
 MAIN_TAGS = ("main", "rules")          # plus MPC and the oracle, whatever tag D gives them
-REFERENCE_METHODS = ("mpc", "oracle")
+REFERENCE_METHODS = ("mpc", "oracle")   # matched by algo name: D must save them as algo "mpc" and "oracle"
 
 
 # ----------------------------------------------------------------------------- reading
@@ -43,17 +46,38 @@ def _read_summary(path: Path) -> dict | None:
     return summary if isinstance(summary, dict) else None
 
 
-def collect(results: Path, split: str) -> pd.DataFrame:
-    """One row per (method, tag, seed): the summary keys plus `_table` (path of its per-scenario file)."""
-    rows = []
+def collect(results: Path, split: str, allow_fixture: bool = False) -> pd.DataFrame:
+    """One row per (method, tag, seed): the summary keys plus `_table` (path of its per-scenario file).
+
+    Left out, and listed in `df.attrs["skipped"]` as (file, reason), so nothing unreportable reaches a table:
+      * a run whose config.yaml says data_source: fixture (training fell back to the small test data),
+        and a result file that says so (allow_fixture=True keeps them, for smoke tests only);
+      * a learned run whose summary was not made by eval.evaluate (the harness quick rollout has no
+        per-scenario metric columns and is for learning curves only).
+    """
+    rows, skipped = [], []
+
+    def is_fixture(source) -> bool:
+        return source == "fixture" and not allow_fixture
+
     for path in sorted((results / split).glob("*.json")):
         s = _read_summary(path)
-        if s:
-            s["_table"] = str(path.with_name(path.stem + "_per_scenario.parquet"))
-            rows.append(s)
+        if not s:
+            continue
+        if is_fixture(s.get("data_source")):
+            skipped.append((str(path), "data_source: fixture"))
+            continue
+        s["_table"] = str(path.with_name(path.stem + "_per_scenario.parquet"))
+        rows.append(s)
     for path in sorted((results / "runs").glob(f"*/*/seed*/{split}_summary.json")):
         s = _read_summary(path)
         if not s:
+            continue
+        if is_fixture(load_run_config(path.parent).get("data_source")):
+            skipped.append((str(path), "run trained on data_source: fixture"))
+            continue
+        if s.get("evaluator") != C_EVALUATE:
+            skipped.append((str(path), f"evaluator is {s.get('evaluator')!r}, not {C_EVALUATE!r}"))
             continue
         algo, tag, seed = path.parents[2].name, path.parents[1].name, int(path.parent.name.removeprefix("seed"))
         s.setdefault("algo", algo)
@@ -63,6 +87,7 @@ def collect(results: Path, split: str) -> pd.DataFrame:
         s["_table"] = str(path.parent / f"{split}_per_scenario.parquet")
         rows.append(s)
     df = pd.DataFrame(rows)
+    df.attrs["skipped"] = skipped
     if df.empty:
         return df
     df["key"] = df["algo"].fillna(df["method"].astype(str).str.lower()).astype(str)
@@ -161,11 +186,11 @@ def pareto_points(df: pd.DataFrame, rows: pd.DataFrame) -> pd.DataFrame:
     return pts[pts["method"].isin(plot_style.LABELS)].reset_index(drop=True)
 
 
-def stress_table(results: Path, split: str) -> pd.DataFrame:
+def stress_table(results: Path, split: str, allow_fixture: bool = False) -> pd.DataFrame:
     rows = []
     for path in sorted((results / split / "stress").glob("*/*.json")):
         s = _read_summary(path)
-        if s:
+        if s and (allow_fixture or s.get("data_source") != "fixture"):
             rows.append({"stress": path.parent.name, "method": s.get("algo") or s.get("method"),
                          "tag": s.get("tag"), "seed": s.get("seed"),
                          **{m: s.get(m) for m in ("cost_eur_day", "unmet_kwh", "delivered_pct", "jain", "return")}})
@@ -173,10 +198,14 @@ def stress_table(results: Path, split: str) -> pd.DataFrame:
 
 
 # ----------------------------------------------------------------------------- command line
-def run(results: Path, split: str, tags=MAIN_TAGS) -> dict:
-    df = collect(results, split)
+def run(results: Path, split: str, tags=MAIN_TAGS, allow_fixture: bool = False) -> dict:
+    df = collect(results, split, allow_fixture)
+    skipped = df.attrs.get("skipped", [])
+    for file, reason in skipped:
+        print(f"[compare] skipped {file}: {reason}")
     if df.empty:
-        raise SystemExit(f"no summaries found under {results / split} or {results / 'runs'}")
+        raise SystemExit(f"no usable summaries under {results / split} or {results / 'runs'} "
+                         f"({len(skipped)} skipped, see above)")
     rows = main_rows(df, tags)
     tables, figures = results / "tables", results / "figures"
     tables.mkdir(parents=True, exist_ok=True)
@@ -187,10 +216,10 @@ def run(results: Path, split: str, tags=MAIN_TAGS) -> dict:
     paired.to_csv(tables / f"paired_{split}.csv", index=False)
     points = pareto_points(df, rows)
     fig = plot_pareto(points, figures / f"pareto_{split}.png", f"Cost vs. unmet energy ({split})") if len(points) else None
-    stress = stress_table(results, split)
+    stress = stress_table(results, split, allow_fixture)
     if len(stress):
         stress.to_csv(tables / f"stress_{split}.csv", index=False)
-    return {"main": table, "paired": paired, "points": points, "figure": fig, "stress": stress}
+    return {"main": table, "paired": paired, "points": points, "figure": fig, "stress": stress, "skipped": skipped}
 
 
 def main(argv=None) -> None:
@@ -198,8 +227,10 @@ def main(argv=None) -> None:
     ap.add_argument("--split", default="val", choices=["val", "test"])
     ap.add_argument("--results", default=str(io.REPO_ROOT / "results"))
     ap.add_argument("--tags", nargs="*", default=list(MAIN_TAGS), help="run tags that form the main table")
+    ap.add_argument("--allow-fixture", action="store_true",
+                    help="keep runs and results made on the test fixture (smoke checks only, never for reporting)")
     args = ap.parse_args(argv)
-    out = run(Path(args.results), args.split, tuple(args.tags))
+    out = run(Path(args.results), args.split, tuple(args.tags), args.allow_fixture)
     print(to_markdown(out["main"], ("cost_eur_day", "unmet_kwh", "delivered_pct", "jain", "return")))
     print(f"paired tests: {len(out['paired'])} rows; Pareto points: {len(out['points'])}; figure: {out['figure']}")
 

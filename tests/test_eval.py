@@ -355,6 +355,19 @@ def test_price_spikes_raise_some_prices_and_are_seeded(raw):
     assert not spiked["eur_per_kwh"].equals(other["eur_per_kwh"])
 
 
+def test_price_spikes_touch_only_the_evaluated_split(raw):
+    """The env scales prices by the mean of the TRAIN days: spiking those would shift what the agent sees."""
+    sessions, prices = raw
+    both = pd.concat([prices.assign(split="train"),
+                      prices.assign(split="val", price_day=pd.to_datetime(prices["price_day"]) + pd.Timedelta(days=30))], ignore_index=True)
+    _, spiked, _ = apply_stress("price_spikes", sessions, both, CFG, seed=1, split="val")
+    train = both["split"] == "train"
+    pd.testing.assert_frame_equal(spiked[train], both[train])                  # training days: untouched
+    assert (spiked.loc[~train, "eur_per_kwh"] > both.loc[~train, "eur_per_kwh"]).any()
+    assert spiked["eur_per_kwh"].dtype == both["eur_per_kwh"].dtype
+    assert spiked.loc[train, "eur_per_kwh"].mean() == pytest.approx(float(prices["eur_per_kwh"].mean()))
+
+
 def test_departure_estimates(raw):
     sessions, prices = raw
     perfect, _, _ = apply_stress("perfect_departures", sessions, prices, CFG)
@@ -466,6 +479,7 @@ def fake_result(results, algo, tag, seed, cost, unmet, jain_, ret, scen_shift):
         run = results / "runs" / algo / tag / f"seed{seed}"
         run.mkdir(parents=True, exist_ok=True)
         table.to_parquet(run / "val_per_scenario.parquet")
+        summary["evaluator"] = "eval.evaluate"
         (run / "val_summary.json").write_text(json.dumps(summary))
 
 
@@ -489,3 +503,51 @@ def test_compare_builds_tables_pareto_and_paired_tests(tmp_path):
     assert set(zip(paired["a"], paired["b"])) == {("sac", "llf"), ("sac", "mpc")}
     assert set(paired["metric"]) == set(compare.PAIRED_METRICS) and (paired["n"] == 4).all()
     assert (tmp_path / "figures" / "pareto_val.png").exists()
+
+
+def test_compare_skips_fixture_runs_and_quick_rollout_summaries(tmp_path):
+    compare = load_script("compare")
+    fake_result(tmp_path, "llf", "rules", None, 20.0, 1.0, 0.99, -10.0, 0.0)
+    fake_result(tmp_path, "sac", "main", 0, 21.0, 2.0, 0.95, -8.0, 0.0)
+    fake_result(tmp_path, "td3", "main", 0, 22.0, 3.0, 0.9, -12.0, 0.0)      # trained on the fixture
+    fake_result(tmp_path, "ppo", "main", 0, 23.0, 4.0, 0.9, -13.0, 0.0)      # scored by the quick rollout
+    td3 = tmp_path / "runs" / "td3" / "main" / "seed0"
+    (td3 / "config.yaml").write_text("data_source: fixture\n")
+    (tmp_path / "runs" / "sac" / "main" / "seed0" / "config.yaml").write_text("data_source: synth\n")
+    ppo = tmp_path / "runs" / "ppo" / "main" / "seed0" / "val_summary.json"
+    ppo.write_text(json.dumps({**json.loads(ppo.read_text()), "evaluator": "harness quick rollout"}))
+
+    out = compare.run(tmp_path, "val")
+    assert set(out["main"]["key"]) == {"llf", "sac"}
+    reasons = dict((Path(f).parent.parent.parent.name, r) for f, r in out["skipped"])
+    assert set(reasons) == {"td3", "ppo"}
+    assert "fixture" in reasons["td3"] and "quick rollout" in reasons["ppo"]
+    kept = compare.run(tmp_path, "val", allow_fixture=True)                       # smoke checks only
+    assert set(kept["main"]["key"]) == {"llf", "sac", "td3"}
+
+
+def test_compare_skips_fixture_result_files(tmp_path):
+    compare = load_script("compare")
+    fake_result(tmp_path, "llf", "rules", None, 20.0, 1.0, 0.99, -10.0, 0.0)
+    path = tmp_path / "val" / "llf.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "data_source": "fixture"}))
+    assert compare.collect(tmp_path, "val").empty
+    assert len(compare.collect(tmp_path, "val", allow_fixture=True)) == 1
+
+
+def test_a_run_is_evaluated_in_the_environment_it_was_trained_with(tmp_path):
+    """Preference-conditioned runs have 3 extra inputs; the default environment would crash them."""
+    from dataclasses import asdict
+
+    from faircharge.eval.methods import env_config_of_run, repo_config
+
+    assert env_config_of_run(tmp_path) == repo_config()                           # no config.yaml: defaults
+    pref = EnvConfig(pref_cond=True, w_f=1.0)
+    (tmp_path / "config.yaml").write_text(json.dumps({"env_cfg": {**asdict(pref), "removed_key": 1}}))
+    cfg = env_config_of_run(tmp_path)
+    assert cfg == pref
+    sessions, prices = busy_days(n_days=3, cars_per_day=30), busy_prices(3)
+    s2, p2, cfg2 = apply_stress("limit_35kw", sessions, prices, cfg)
+    n_pref = EVChargeEnv(cfg2, s2, p2, "train", action_mode="priority").observation_space.shape[0]
+    n_default = EVChargeEnv(EnvConfig(), sessions, prices, "train", action_mode="priority").observation_space.shape[0]
+    assert (n_pref, cfg2.pref_cond, cfg2.p_max_kw) == (n_default + 3, True, 35.0)

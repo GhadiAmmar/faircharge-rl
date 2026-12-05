@@ -8,7 +8,7 @@ cfg to evaluate() (the 50 kW check there uses cfg.p_max_kw).
 
     arrivals_x1.5        50% more arrivals: a seeded random half of each day's sessions is duplicated
     limit_35kw           station limit 35 kW instead of 50 kW
-    price_spikes         price days with spikes: a few 1-hour windows at 3x the price
+    price_spikes         price days with spikes: a few 1-hour windows at 3x the price (evaluated split only)
     perfect_departures   estimated departure = real departure
     noisy_departures     estimated departure = real departure + noise of up to +-1 h (4 steps)
 
@@ -77,8 +77,14 @@ def _price_spikes(prices: pd.DataFrame, spec: dict, seed: int) -> pd.DataFrame:
 
 
 def apply_stress(name: str, sessions: pd.DataFrame, prices: pd.DataFrame, cfg: EnvConfig, seed: int = 0,
-                 params: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame, EnvConfig]:
-    """Returns changed copies (sessions, prices, cfg) for the stress called `name` (see STRESS_NAMES)."""
+                 params: dict | None = None, split: str | None = None
+                 ) -> tuple[pd.DataFrame, pd.DataFrame, EnvConfig]:
+    """Returns changed copies (sessions, prices, cfg) for the stress called `name` (see STRESS_NAMES).
+
+    split: the split that will be evaluated. price_spikes then changes only that split's price days. The
+    environment scales its price features by the mean price of the TRAINING days, so spiking those too would shift
+    the prices the agent sees even outside the spikes. None spikes every day (only for tests).
+    """
     if name not in STRESS_NAMES:
         raise KeyError(f"unknown stress {name!r}; known: {STRESS_NAMES}")
     p = _params(params)
@@ -88,7 +94,11 @@ def apply_stress(name: str, sessions: pd.DataFrame, prices: pd.DataFrame, cfg: E
     elif name == "limit_35kw":
         cfg = replace(cfg, p_max_kw=float(p["station_limit_kw"]))
     elif name == "price_spikes":
-        prices = _price_spikes(prices, p["price_spike"], seed)
+        if split is not None and "split" in prices.columns:
+            rows = prices.index[prices["split"] == split]
+            prices.loc[rows, "eur_per_kwh"] = _price_spikes(prices.loc[rows], p["price_spike"], seed)["eur_per_kwh"]
+        else:
+            prices = _price_spikes(prices, p["price_spike"], seed)
     elif name == "perfect_departures":
         sessions["est_dep_step"] = sessions["dep_step"]
     else:  # noisy_departures
