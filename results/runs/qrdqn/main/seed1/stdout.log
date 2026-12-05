@@ -1,0 +1,19 @@
+[harness] qrdqn tag=main seed=1 steps=300,000 action_mode=meta data=real val=450 scenarios (data/scenarios_val.json) git=b19c8dde2208e439af5a2c5e3d2d7ca59b5de015
+[harness] run folder: C:\Users\Ghadi\Documents\faircharge-rl\results\runs\qrdqn\main\seed1
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -36.344  unmet   49.54 kWh  cost   8.38 EUR  jain 0.913  (9.7 min)
+[eval] step   40,000  val_return   -32.389  unmet   41.57 kWh  cost   8.76 EUR  jain 0.933  (38.0 min)
+[eval] step   60,000  val_return   -28.022  unmet   24.76 kWh  cost   9.44 EUR  jain 0.960  (54.5 min)
+[eval] step   80,000  val_return   -27.513  unmet   22.94 kWh  cost   9.58 EUR  jain 0.965  (65.3 min)
+[eval] step  100,000  val_return   -27.573  unmet   23.34 kWh  cost   9.49 EUR  jain 0.961  (76.8 min)
+[eval] step  120,000  val_return   -25.346  unmet   14.96 kWh  cost   9.93 EUR  jain 0.978  (84.4 min)
+[eval] step  140,000  val_return   -25.829  unmet   17.02 kWh  cost   9.81 EUR  jain 0.977  (91.8 min)
+[eval] step  160,000  val_return   -25.846  unmet   17.09 kWh  cost   9.81 EUR  jain 0.975  (99.3 min)
+[eval] step  180,000  val_return   -26.308  unmet   19.18 kWh  cost   9.70 EUR  jain 0.974  (107.2 min)
+[eval] step  200,000  val_return   -26.052  unmet   17.38 kWh  cost   9.80 EUR  jain 0.975  (114.7 min)
+[eval] step  220,000  val_return   -26.053  unmet   17.82 kWh  cost   9.78 EUR  jain 0.976  (122.3 min)
+[eval] step  240,000  val_return   -25.738  unmet   16.92 kWh  cost   9.83 EUR  jain 0.978  (129.8 min)
+[eval] step  260,000  val_return   -24.696  unmet   12.45 kWh  cost  10.06 EUR  jain 0.984  (137.3 min)
+[eval] step  280,000  val_return   -25.975  unmet   17.40 kWh  cost   9.81 EUR  jain 0.976  (144.9 min)
+[eval] step  300,000  val_return   -25.293  unmet   14.79 kWh  cost   9.92 EUR  jain 0.979  (152.6 min)
+[done] best val_return -24.696 vs random meta/priority action -27.048 -> beats random
