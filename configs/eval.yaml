@@ -11,3 +11,11 @@ budget:
 price_llf:
   laxity_limit_h: 1.0
   tune_grid_h: [0.5, 1.0, 1.5, 2.0]
+
+# Stress transforms (Playbook 2.6; eval/stress.py). The playbook names the stresses but not their size:
+# these numbers are our choice and are listed in the report (section V).
+stress:
+  arrival_factor: 1.5            # 50% more arrivals (a seeded random half of each day's sessions is duplicated)
+  station_limit_kw: 35.0
+  price_spike: {n_spikes: 2, width_steps: 4, factor: 3.0, earliest_step: 24, latest_step: 88}
+  departure_noise_steps: 4       # +-1 h on the 15-minute grid
