@@ -1,0 +1,4 @@
+fit_percent,seed,fitting_days,holdback_days,expert_labels,validation_return,holdback_mse,wallclock_seconds,training_env_steps,validation_env_steps,run
+25,0,30,30,2880,-39.539292350139135,0.028237685838746168,14.761692399973981,0,43200,results/runs/bc/data_size_25/seed0
+50,0,60,30,5760,-37.004897800720066,0.024335930024522025,11.325287899933755,0,43200,results/runs/bc/tune_2/seed0
+100,0,120,30,11520,-32.97499468048284,0.022012714497989257,11.543053500005044,0,43200,results/runs/bc/main/seed0
