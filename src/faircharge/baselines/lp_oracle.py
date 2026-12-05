@@ -7,6 +7,9 @@ import numpy as np
 from scipy.optimize import linprog
 from scipy.sparse import lil_matrix
 
+from faircharge.baselines.rules import afap
+from faircharge.env.obs import OCC, PORT
+
 # NOTE for D: Playbook 3.4 lists solve_oracle(scenario, cfg) and power_to_priority(p_slots), while the tested code
 # in 9.1 and 9.3 uses the signatures below. Settle one version with the team before M1.
 
@@ -68,6 +71,41 @@ def solve_oracle(cars, price, cfg, w=(1.0, 6.0, 0.5)) -> dict:
         "z": res.x[-1],
         "cost_eur": float((p.sum(0) * price * dt).sum())
     }
+
+
+def _collect_oracle_inputs(env, scenario):
+    """Run AFAP and return admitted session rows and LP tuples in the same order."""
+    if env.action_mode != "priority":
+        raise ValueError("AFAP admission requires a priority-mode environment")
+
+    obs, _ = env.reset(seed=0, options={"scenario": scenario})
+    while True:
+        obs, _, terminated, truncated, _ = env.step(afap(obs, env))
+        if terminated or truncated:
+            break
+
+    log = env.episode_log()
+    admitted = log.loc[~log["blocked"]].reset_index(drop=True)
+    cars = list(admitted[["arr_step", "dep_step", "req_kwh"]].itertuples(index=False, name=None))
+    return admitted, cars
+
+
+def _oracle_replay_policy(admitted, powers, cfg):
+    """Build a power-mode policy for the same scenario used during admission."""
+    by_port = np.zeros((cfg.steps_per_day, cfg.n_ports), dtype=np.float32)
+    intervals = admitted[["port", "arr_step", "dep_step"]].itertuples(index=False, name=None)
+    for (port, start, end), row in zip(intervals, powers, strict=True):
+        by_port[start:end, port] = row[start:end]
+
+    def policy(obs, env):
+        table = env.ev_table()
+        occupied = table[:, OCC] > 0
+        ports = table[occupied, PORT].astype(int)
+        action = np.zeros(cfg.n_ports, dtype=np.float32)
+        action[occupied] = by_port[env.t, ports]
+        return action
+
+    return policy
 
 
 def power_to_priority(p_slots, cfg) -> np.ndarray:
