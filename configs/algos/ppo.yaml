@@ -19,3 +19,5 @@ vec_normalize: {obs: true, reward: true}
 # ent_coef: [0, 0.005]
 # net_arch: [[128, 128], [256, 256]]
 # log_std_init: [-0.5, 0]
+# Drawn configs (seed 20261205): configs/algos/ppo_tune/tune_{0..7}.yaml
+# Table: results/tables/ppo_tune.md
