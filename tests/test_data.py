@@ -7,9 +7,11 @@ import pytest
 
 from faircharge.data.clean import SESSION_COLUMNS, clean_sessions, load_raw, temporal_split
 from faircharge.data.prices import assign_split, drop_bad_days, price_ratio, to_quarter_hours
+from faircharge.data.scenarios import build_scenarios, calibrate_thin_q, peak_occupancy
 from faircharge.data.synth import synth_prices, synth_sessions
-from faircharge.env.ev_env import EVChargeEnv
-from faircharge.utils.config import EnvConfig
+from faircharge.env.ev_env import EVChargeEnv, _key
+from faircharge.utils import io
+from faircharge.utils.config import EnvConfig, load_config
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 PRICE_COLUMNS = ["price_day", "step", "eur_per_kwh", "split"]
@@ -217,6 +219,28 @@ def test_load_raw_filters_by_site(tmp_path):
     assert {r["sessionID"] for r in load_raw(tmp_path)} == {"c1", "j1"}
 
 
+# ---------------------------------------------------------------- scenarios (B2)
+def test_peak_occupancy_and_calibrate_thin_q_on_synth():
+    s = synth_sessions(seed=0)
+    q, stats = calibrate_thin_q(s, target=10.0, seeds=4, tol=0.5)
+    assert 0.0 < q <= 1.0
+    assert abs(stats["mean_peak_at_q"] - 10.0) <= 1.0
+    arr = np.array([0, 0, 10], dtype=np.int64)
+    dep = np.array([5, 20, 15], dtype=np.int64)
+    assert peak_occupancy(arr, dep) == 2
+    assert peak_occupancy(arr, dep, keep=np.array([True, False, True])) == 1
+
+
+def test_build_scenarios_pair_same_split():
+    s, p = synth_sessions(seed=0), synth_prices(seed=0)
+    scenarios = build_scenarios(s, p, "val", per_day=3)
+    days = set(s.loc[s["split"] == "val", "day"].map(_key))
+    pdays = set(p.loc[p["split"] == "val", "price_day"].map(_key))
+    assert len(scenarios) == 3 * len(days)
+    assert all(sc["day"] in days and sc["price_day"] in pdays for sc in scenarios)
+    assert len({(sc["day"], sc["thin_seed"]) for sc in scenarios}) == len(scenarios)
+
+
 # ---------------------------------------------------------------- committed files
 @pytest.mark.parametrize("folder", ["", "synth"])
 def test_committed_files_follow_the_schema(folder):
@@ -228,3 +252,19 @@ def test_committed_files_follow_the_schema(folder):
     check_prices(p)
     for split in ("train", "val", "test"):
         assert (s["split"] == split).any() and (p["split"] == split).any(), split
+
+
+@pytest.mark.parametrize("split", ["val", "test"])
+def test_committed_scenarios_match_data_and_config(split):
+    path = DATA / f"scenarios_{split}.json"
+    if not path.exists() or not (DATA / "sessions.parquet").exists():
+        pytest.skip("scenarios or real data not committed yet")
+    import json
+    obj = json.loads(path.read_text())
+    cfg = load_config()
+    assert abs(float(obj["q"]) - cfg.thin_q) < 1e-9
+    s, p, _ = io.load_data("real")
+    days = set(s.loc[s["split"] == split, "day"].map(_key))
+    pdays = set(p.loc[p["split"] == split, "price_day"].map(_key))
+    assert obj["scenarios"] and all(
+        _key(sc["day"]) in days and _key(sc["price_day"]) in pdays for sc in obj["scenarios"])
