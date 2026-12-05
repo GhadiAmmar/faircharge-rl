@@ -1,0 +1,16 @@
+# tune_2: drawn with seed 0 from configs/search/sac.yaml (python -m faircharge.rl.tune draw --algo sac). Do not edit.
+# drawn: {"learning_rate": 0.0001, "batch_size": 256, "tau": 0.005, "net_arch": [256, 256], "target_entropy": "auto", "gradient_steps": 2}
+algo: sac
+action_mode: priority
+net_arch:
+- 256
+- 256
+buffer_size: 300000
+batch_size: 256
+learning_rate: 0.0001
+tau: 0.005
+ent_coef: auto
+learning_starts: 5000
+train_freq: 1
+gradient_steps: 2
+target_entropy: auto
