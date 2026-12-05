@@ -1,16 +1,17 @@
-# Owner: A. sb3-contrib QRDQN.
-# Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
+# Owner: A. sb3-contrib QRDQN (Playbook 2.4): 50 quantiles; same network, buffer, batch and epsilon schedule as D3QN.
+# Tune on validation only: search space in configs/search/qrdqn.yaml (python -m faircharge.rl.tune).
 algo: qrdqn
 action_mode: meta
 net_arch: [256, 256]
 n_quantiles: 50
+learning_rate: 1.0e-4
 buffer_size: 200000
 batch_size: 256
 gamma: 0.99
+learning_starts: 5000          # as D3QN
+train_freq: 1                  # one gradient step per env step, as D3QN
+gradient_steps: 1
+target_update_interval: 1000   # hard target copy every N env steps (tuned: 1000 or 5000)
+max_grad_norm: 10              # gradient clip 10, as D3QN
 exploration: {eps_start: 1.0, eps_end: 0.05, fraction: 0.3}
-
-# Search space (draw 8 configurations before tuning starts):
-# learning_rate: [5.0e-5, 1.0e-4, 3.0e-4]
-# n_quantiles: [25, 50]
-# target_update_interval: [1000, 5000]
-# exploration_fraction: [0.2, 0.4]
+vec_normalize: {obs: true, reward: false}   # running obs normalisation, frozen at evaluation (as D3QN)
