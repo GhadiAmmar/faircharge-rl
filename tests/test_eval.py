@@ -588,4 +588,5 @@ def test_run_is_usable_accepts_done_and_time_guard_stops():
 
     assert run_is_usable("done")
     assert run_is_usable("stopped by the Kaggle time guard (11.3 h) after the 520k-step eval, planned 600k; ...")
+    assert run_is_usable("stopped_by_time_guard")             # the spelling in val_summary.json
     assert not run_is_usable("failed: RuntimeError: boom") and not run_is_usable(None) and not run_is_usable("missing")
