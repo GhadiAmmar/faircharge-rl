@@ -1,0 +1,13 @@
+# Playbook v2.1 D3 draw: Python random.Random(0), eight distinct points from the 16-point space.
+algo: bc
+action_mode: priority
+hidden_layer_sizes:
+- 256
+- 256
+learning_rate_init: 0.001
+batch_size: 256
+max_iter: 100
+early_stopping: true
+n_iter_no_change: 8
+data_fraction: 1.0
+alpha: 0.0001

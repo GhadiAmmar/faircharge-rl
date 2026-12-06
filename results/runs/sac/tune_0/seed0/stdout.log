@@ -1,0 +1,9 @@
+[harness] sac tag=tune_0 seed=0 steps=100,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=c6024115a0ef5776e51cb7b1980545d38d7c30c0
+[harness] run folder: C:\Users\user\Desktop\Fall 2026\Reinforcement Learning\Project\faircharge-rl\results\runs\sac\tune_0\seed0
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -28.331  unmet   24.14 kWh  cost   9.54 EUR  jain 0.965  (21.8 min)
+[eval] step   40,000  val_return   -28.005  unmet   24.00 kWh  cost   9.67 EUR  jain 0.969  (64.5 min)
+[eval] step   60,000  val_return   -25.367  unmet   13.54 kWh  cost  10.04 EUR  jain 0.982  (117.3 min)
+[eval] step   80,000  val_return   -23.709  unmet    7.39 kWh  cost  10.37 EUR  jain 0.992  (176.0 min)
+[eval] step  100,000  val_return   -25.421  unmet   13.71 kWh  cost  10.04 EUR  jain 0.984  (224.7 min)
+[done] best val_return -23.709 vs random meta/priority action -31.125 -> beats random

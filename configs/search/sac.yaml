@@ -1,0 +1,10 @@
+# Owner: C. SAC search space (Playbook 6, C's brief "Your two algorithms"; equal-budget rule 2.6).
+# python -m faircharge.rl.tune draw --algo sac   draws 8 of these 64 combinations (seed 0) BEFORE any tuning run.
+# Each key replaces the same key of configs/algos/sac.yaml.
+# target_entropy: "auto" is SB3's default, -(action dimension) = -17; -8.5 is the brief's "0.5 x auto".
+learning_rate: [1.0e-4, 3.0e-4]
+batch_size: [256, 512]
+tau: [0.005, 0.02]
+net_arch: [[256, 256], [400, 300]]
+target_entropy: [auto, -8.5]
+gradient_steps: [1, 2]

@@ -1,0 +1,20 @@
+[harness] ppo tag=main seed=4 steps=300,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=aab24f19bf56d48f18be3c0e4b99486c1d9effd6
+[harness] run folder: C:\Users\msi\Desktop\Reinforcement Learning Project\faircharge-rl\results\runs\ppo\main\seed4
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -55.509  unmet  118.49 kWh  cost   5.65 EUR  jain 0.753  (1.3 min)
+[eval] step   40,000  val_return   -38.970  unmet   59.42 kWh  cost   8.04 EUR  jain 0.894  (1.8 min)
+[eval] step   60,000  val_return   -35.879  unmet   47.73 kWh  cost   8.49 EUR  jain 0.912  (2.8 min)
+[eval] step   80,000  val_return   -34.157  unmet   40.48 kWh  cost   8.74 EUR  jain 0.921  (5.1 min)
+[eval] step  100,000  val_return   -31.965  unmet   33.33 kWh  cost   9.02 EUR  jain 0.932  (7.4 min)
+[eval] step  120,000  val_return   -29.145  unmet   23.78 kWh  cost   9.41 EUR  jain 0.953  (9.6 min)
+[eval] step  140,000  val_return   -28.807  unmet   22.68 kWh  cost   9.47 EUR  jain 0.954  (11.7 min)
+[eval] step  160,000  val_return   -29.975  unmet   26.62 kWh  cost   9.28 EUR  jain 0.946  (13.6 min)
+[eval] step  180,000  val_return   -29.283  unmet   24.95 kWh  cost   9.34 EUR  jain 0.950  (15.4 min)
+[eval] step  200,000  val_return   -28.807  unmet   24.16 kWh  cost   9.46 EUR  jain 0.955  (17.4 min)
+[eval] step  220,000  val_return   -27.189  unmet   19.27 kWh  cost   9.69 EUR  jain 0.965  (19.2 min)
+[eval] step  240,000  val_return   -26.170  unmet   15.81 kWh  cost   9.84 EUR  jain 0.972  (21.0 min)
+[eval] step  260,000  val_return   -25.760  unmet   14.74 kWh  cost   9.95 EUR  jain 0.975  (22.6 min)
+[eval] step  280,000  val_return   -25.896  unmet   14.74 kWh  cost   9.93 EUR  jain 0.976  (23.4 min)
+[eval] step  300,000  val_return   -24.554  unmet   10.11 kWh  cost  10.16 EUR  jain 0.984  (24.4 min)
+[eval] step  301,056  val_return   -24.325  unmet    9.24 kWh  cost  10.21 EUR  jain 0.986  (25.7 min)
+[done] best val_return -24.325 vs random meta/priority action -31.125 -> beats random

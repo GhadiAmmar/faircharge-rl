@@ -1,0 +1,10 @@
+[harness] ppo tag=tune_7 seed=0 steps=100,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=ae9688c9c669cdc568980aca98d91dbcc8bf3e75
+[harness] run folder: C:\Users\msi\Desktop\Reinforcement Learning Project\faircharge-rl\results\runs\ppo\tune_7\seed0
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -84.142  unmet  226.22 kWh  cost   1.12 EUR  jain 0.312  (5.6 min)
+[eval] step   40,000  val_return   -62.017  unmet  147.39 kWh  cost   4.41 EUR  jain 0.666  (15.6 min)
+[eval] step   60,000  val_return   -46.851  unmet   90.74 kWh  cost   6.80 EUR  jain 0.823  (16.3 min)
+[eval] step   80,000  val_return   -39.562  unmet   65.27 kWh  cost   7.91 EUR  jain 0.887  (17.0 min)
+[eval] step  100,000  val_return   -33.580  unmet   44.05 kWh  cost   8.79 EUR  jain 0.931  (17.6 min)
+[eval] step  102,400  val_return   -32.286  unmet   39.00 kWh  cost   8.97 EUR  jain 0.938  (18.0 min)
+[done] best val_return -32.286 vs random meta/priority action -31.125 -> does NOT beat random

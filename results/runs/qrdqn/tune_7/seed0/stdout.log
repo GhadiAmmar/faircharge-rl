@@ -1,0 +1,9 @@
+[harness] qrdqn tag=tune_7 seed=0 steps=100,000 action_mode=meta data=real val=450 scenarios (data/scenarios_val.json) git=d2433629cc919a66473eb585330bf428fe069f3d
+[harness] run folder: C:\Users\Ghadi\Documents\faircharge-rl\results\runs\qrdqn\tune_7\seed0
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -42.587  unmet   76.28 kWh  cost   7.32 EUR  jain 0.856  (4.6 min)
+[eval] step   40,000  val_return   -38.987  unmet   63.91 kWh  cost   7.88 EUR  jain 0.894  (10.4 min)
+[eval] step   60,000  val_return   -32.604  unmet   42.12 kWh  cost   8.73 EUR  jain 0.943  (16.2 min)
+[eval] step   80,000  val_return   -32.582  unmet   42.82 kWh  cost   8.68 EUR  jain 0.942  (22.0 min)
+[eval] step  100,000  val_return   -33.332  unmet   45.67 kWh  cost   8.55 EUR  jain 0.935  (27.8 min)
+[done] best val_return -32.582 vs random meta/priority action -27.048 -> does NOT beat random
