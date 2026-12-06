@@ -1,0 +1,20 @@
+[harness] masked_ppo tag=main seed=3 steps=300,000 action_mode=meta data=real val=450 scenarios (data/scenarios_val.json) git=374964a099bec546acb3907624a0d778aaef3e39-dirty
+[harness] run folder: C:\Users\laras\faircharge-d4\results\runs\masked_ppo\main\seed3
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -24.479  unmet    9.48 kWh  cost  10.24 EUR  jain 0.984  (0.6 min)
+[eval] step   40,000  val_return   -22.915  unmet    4.33 kWh  cost  10.42 EUR  jain 0.992  (1.2 min)
+[eval] step   60,000  val_return   -22.738  unmet    3.70 kWh  cost  10.47 EUR  jain 0.993  (1.8 min)
+[eval] step   80,000  val_return   -22.233  unmet    0.95 kWh  cost  10.69 EUR  jain 0.998  (2.3 min)
+[eval] step  100,000  val_return   -22.263  unmet    1.06 kWh  cost  10.68 EUR  jain 0.998  (2.9 min)
+[eval] step  120,000  val_return   -22.256  unmet    1.03 kWh  cost  10.69 EUR  jain 0.998  (3.5 min)
+[eval] step  140,000  val_return   -22.268  unmet    1.09 kWh  cost  10.68 EUR  jain 0.998  (4.1 min)
+[eval] step  160,000  val_return   -22.283  unmet    1.16 kWh  cost  10.68 EUR  jain 0.998  (4.6 min)
+[eval] step  180,000  val_return   -22.278  unmet    1.14 kWh  cost  10.68 EUR  jain 0.998  (5.2 min)
+[eval] step  200,000  val_return   -22.383  unmet    1.46 kWh  cost  10.65 EUR  jain 0.997  (5.8 min)
+[eval] step  220,000  val_return   -22.291  unmet    1.21 kWh  cost  10.67 EUR  jain 0.998  (6.4 min)
+[eval] step  240,000  val_return   -22.474  unmet    1.90 kWh  cost  10.63 EUR  jain 0.996  (7.0 min)
+[eval] step  260,000  val_return   -23.159  unmet    3.98 kWh  cost  10.48 EUR  jain 0.992  (7.5 min)
+[eval] step  280,000  val_return   -23.044  unmet    3.77 kWh  cost  10.49 EUR  jain 0.992  (8.1 min)
+[eval] step  300,000  val_return   -23.355  unmet    5.40 kWh  cost  10.42 EUR  jain 0.990  (8.7 min)
+[eval] step  300,032  val_return   -23.435  unmet    5.68 kWh  cost  10.41 EUR  jain 0.990  (9.0 min)
+[done] best val_return -22.233 vs random meta/priority action -27.048 -> beats random

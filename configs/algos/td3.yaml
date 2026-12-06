@@ -1,17 +1,21 @@
-# Owner: C. SB3 TD3.
+# Owner: C. SB3 TD3, MlpPolicy.
 # Starting settings from Playbook 2.4 and the member brief. Tune on validation only.
+# "Same networks and buffer" as SAC: also SAC's warm-up and update schedule (learning_starts, tau, train_freq,
+# gradient_steps; decided 2026-12-06), so SAC and TD3 differ only in the algorithm. SB3's TD3 default would start
+# learning after 100 steps.
 algo: td3
 action_mode: priority
 net_arch: [256, 256]
 buffer_size: 300000
 batch_size: 256
+learning_rate: 3.0e-4
+tau: 0.005
+learning_starts: 5000
+train_freq: 1
+gradient_steps: 1
 action_noise_sigma: 0.1
 policy_delay: 2
 target_policy_noise: 0.2
 target_noise_clip: 0.5
 
-# Search space (draw 8 configurations before tuning starts):
-# learning_rate: [1.0e-4, 3.0e-4]
-# action_noise_sigma: [0.05, 0.1, 0.2]
-# policy_delay: [2, 3]
-# batch_size: [256, 512]
+# Search space: configs/search/td3.yaml (python -m faircharge.rl.tune draw --algo td3)

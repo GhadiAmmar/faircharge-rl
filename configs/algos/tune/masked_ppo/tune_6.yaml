@@ -1,0 +1,12 @@
+# Playbook v2.1 D4 draw: Python random.Random(0), eight distinct points from the 32-point space.
+algo: masked_ppo
+action_mode: meta
+net_arch:
+- 128
+- 128
+learning_rate: 0.0003
+n_steps: 256
+batch_size: 128
+n_epochs: 10
+ent_coef: 0.0
+n_envs: 1

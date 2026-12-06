@@ -1,0 +1,85 @@
+{
+  "baseline_git_commit": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb",
+  "raw_git_commit": "0807ee10f25da60ac09f92a868ebb6da66253733",
+  "data_git_commit": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
+  "ppo_config_git_commit": "aab24f19bf56d48f18be3c0e4b99486c1d9effd6",
+  "thin_q": 0.516109375,
+  "scenario_count": 450,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "steps_requested": 300000,
+  "steps_actual": 301056,
+  "common_evaluation": "Both arms replayed with the original cost/unmet/fairness reward and zero overload shaping.",
+  "curve_scope": "Saved checkpoint validation curves. Return columns retain each arm's native objective.",
+  "overload_scope": "Selected checkpoints, measured before station scaling and after slot/need bounds.",
+  "input_hashes": {
+    "0": {
+      "allocator": {
+        "config.yaml": "008e75eb558caa1d6c0bd6c5301abcd63cb72cdc69d852648debe018a7dba172",
+        "best_model.zip": "a4d92ff1ef508a4cd2f3a4710a0f096b378c3e89e5f2289d6eb9d937f633e646",
+        "vecnormalize.pkl": "b243cd71a21253b25cbbeb47b600522c3559446e9b99ecf504656d241a155d71",
+        "val_summary.json": "848c9666994a25b5db475d4d9f505ae444ba316215f5c7e2838ee072866d23a7",
+        "val_per_scenario.parquet": "9e983eb81ce7936045690c4b718bf02b8548fd9a598e357aff98a3bf07bc1ae8",
+        "curves.csv": "1300f76a944fd02726b372f78ecc44dd4e7fdebe11a7ddc1646f95a288ad34d8"
+      },
+      "raw_power": {
+        "config.yaml": "7ef67f356c0646b39159fada650425072870e3a5abc63dc00f85cc463da71288",
+        "best_model.zip": "cf503ae2913d628560d6f674b50b983330e5da547abc0246039ed01fbc16b217",
+        "vecnormalize.pkl": "e896a14baafb2ca1a3a704e5b93d50773d748b097d9005ee0996ad2f90bf7d8b",
+        "val_summary.json": "8d56ce05b018e3d1a5745c6f10ffdabc414434a6c0d04eb9219a95d2c3667512",
+        "val_per_scenario.parquet": "e059c2fef54a0005d3329a313a27541969fff3bcb4f658020f4027571c8406b0",
+        "curves.csv": "365f8fd015c42a3177659608cb55d93a09e8769154f3aa4edb8d75d2f9d3579f"
+      }
+    },
+    "1": {
+      "allocator": {
+        "config.yaml": "c9bcd6b762e0b0689faa16182924b3111011467a6557b1d51c3b356c7c2bc6b0",
+        "best_model.zip": "05a2f01ce8b956a236c6da31c5ce32c97f0a4937c83e05c54908ea9f639a13bc",
+        "vecnormalize.pkl": "2eb706aebcbda7448b53c246e166d0fd1690845559e21d2751af9459772b8ad3",
+        "val_summary.json": "24a06920e906a304a9237ec082c418491beb9d4a968d74db51b288a833a7f62f",
+        "val_per_scenario.parquet": "afefadbdc629ab0d2b231f64246a23ae4fab120404c462218c892d9340c29c8f",
+        "curves.csv": "856f008e3d6e52815a6730aa9a5fa347b640c30aa395130ac104c822fd76b466"
+      },
+      "raw_power": {
+        "config.yaml": "d722293a50955d885526ed5fbe14def12d314b2d21f5e06bdeae1ab8052f1f4b",
+        "best_model.zip": "4be89a320916092023ef44f38563cc10a34c5b8b3ce8dcc9f627e98c2d293f80",
+        "vecnormalize.pkl": "51995e9d0228459987ef3b3bd98dd304c03194786bbfda141632cda3340d3d20",
+        "val_summary.json": "b7a594843cf635a511cfa35e6284c9bf1ac8f2bb1a40e00a4ff9ccc8e88bfa3e",
+        "val_per_scenario.parquet": "6ae275521ec6b1642ebf5bc9d7af64c355ad2b6451f8730fa2e4ebb9f16c634f",
+        "curves.csv": "6d75ca8796e71ee6625d2201da995a5d9ef158e7a643d9c8b9ef24dcec1027a9"
+      }
+    },
+    "2": {
+      "allocator": {
+        "config.yaml": "f04a01c7c931590f7117dbf93f48840e6399f35af5eb266ede09b59331795932",
+        "best_model.zip": "79323ba271548a7d52c73ed3d1369f3ec19c1a88505aa276a4cba60656310ee6",
+        "vecnormalize.pkl": "f02514ad34c82d197c6b4c3b45ccabe93bf70f8ce27d4e668394f7b92027b724",
+        "val_summary.json": "5dbc5ba944bfe2082867be5e587de24343c87d94a12ac24e002f79f0cc4319bd",
+        "val_per_scenario.parquet": "d7eb703a240a7ced6e4b17fe79cb8fee1e2ebe713546a34b959d55b5f9a65126",
+        "curves.csv": "6f911ec5c3c5df0315ca844746d34cf5179cedc0c68d076b0d01607e1df683f4"
+      },
+      "raw_power": {
+        "config.yaml": "022de2a49c70875eb5f990e89f56fe156c380415c863e087b351c7c67ab08c0a",
+        "best_model.zip": "64494dea62f7e43cf0edcbd6729cf1bf19089aee48510fee043e535298d6eab2",
+        "vecnormalize.pkl": "e3e8b6ebfa26367c95a316ff72dfa180f70cd4584f21cd3a1c5cf7c044fb63f3",
+        "val_summary.json": "02ff6a0f86697523c37fc2e4961562c7b87485676eb34c85d9d24eba6c87fffd",
+        "val_per_scenario.parquet": "44b529793554f7fe97b47e2016d73e10b957e17003ac569b490ec46aac9cd626",
+        "curves.csv": "6ef8d1beafc6741f27ff7c55001cafe2189cea146fb91d2adb51f5e5fbb27dcb"
+      }
+    }
+  },
+  "paired_sidecar_sha256": {
+    "results/runs/ppo/ab4/seed0/ab4_common_reward.parquet": "690ada4045b478cf13fb390a160faed82dd0b64d6b2d51b7a45d8ee01ff4a723",
+    "results/runs/ppo/ab4/seed1/ab4_common_reward.parquet": "2b1d49984cbca914a7e5ec352db01aadaa2cc7d54c2c60061a8602cba44b4d31",
+    "results/runs/ppo/ab4/seed2/ab4_common_reward.parquet": "a1235912598207b0c9b7f3687b32171e41e0ee2ceeb97a1171f354d47998b3b3"
+  },
+  "report_sha256": {
+    "results/tables/ab4_matched_per_seed.csv": "af987b00f63dc31e439c490ac092231e38097dd4b0ac8a8d30a29818d8461825",
+    "results/tables/ab4_matched_summary.csv": "deecfe30106a71e9b7ceda8d6a3550d5c78434f3f2902cedcab98a1d6a1accb9",
+    "results/tables/ab4_matched_curves.csv": "545e4c62e46a283f6012da7ddcf8337c5611be70a614b907c6e3878224e2c2c9",
+    "results/figures/ab4_matched_curves.png": "b00739e3bd89b4514094456dc19b3cb1ff0a8c622e1d70f1a38b23a1dab52adc"
+  }
+}
