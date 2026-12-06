@@ -95,7 +95,10 @@ The test scenarios are run exactly once, by C, with `scripts/run_test.py` (task 
 
 ## Demo (B)
 
-TODO(B5): `streamlit run app/replay.py` and the clip-rendering command.
+```bash
+streamlit run app/replay.py
+python -m faircharge.demo.export_clip --source results/runs/ppo/main/seed3 --scenario 0 --out results/figures/replay_demo.mp4
+```
 
 ## Credits
 
