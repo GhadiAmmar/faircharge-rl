@@ -1,0 +1,19 @@
+[harness] sac tag=main seed=1 steps=300,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=9d6e163ecddcde97618d89ea19e3c601b9168d54-dirty
+[harness] run folder: /kaggle/working/faircharge-rl/results/runs/sac/main/seed1
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -23.404  unmet    6.42 kWh  cost  10.40 EUR  jain 0.990  (21.9 min)
+[eval] step   40,000  val_return   -24.217  unmet    8.83 kWh  cost  10.21 EUR  jain 0.985  (50.5 min)
+[eval] step   60,000  val_return   -24.597  unmet   10.23 kWh  cost  10.10 EUR  jain 0.983  (79.2 min)
+[eval] step   80,000  val_return   -23.733  unmet    7.46 kWh  cost  10.36 EUR  jain 0.991  (108.2 min)
+[eval] step  100,000  val_return   -22.731  unmet    3.28 kWh  cost  10.55 EUR  jain 0.997  (137.3 min)
+[eval] step  120,000  val_return   -23.422  unmet    6.10 kWh  cost  10.39 EUR  jain 0.993  (166.4 min)
+[eval] step  140,000  val_return   -23.130  unmet    4.73 kWh  cost  10.50 EUR  jain 0.995  (195.6 min)
+[eval] step  160,000  val_return   -22.894  unmet    3.92 kWh  cost  10.54 EUR  jain 0.996  (224.9 min)
+[eval] step  180,000  val_return   -23.333  unmet    5.47 kWh  cost  10.40 EUR  jain 0.993  (254.1 min)
+[eval] step  200,000  val_return   -23.207  unmet    5.23 kWh  cost  10.45 EUR  jain 0.995  (283.4 min)
+[eval] step  220,000  val_return   -23.512  unmet    6.08 kWh  cost  10.36 EUR  jain 0.992  (312.5 min)
+[eval] step  240,000  val_return   -22.949  unmet    4.11 kWh  cost  10.49 EUR  jain 0.995  (341.8 min)
+[eval] step  260,000  val_return   -22.670  unmet    3.06 kWh  cost  10.56 EUR  jain 0.996  (371.0 min)
+[eval] step  280,000  val_return   -23.617  unmet    6.37 kWh  cost  10.31 EUR  jain 0.991  (400.2 min)
+[eval] step  300,000  val_return   -22.958  unmet    4.09 kWh  cost  10.49 EUR  jain 0.995  (429.1 min)
+[done] best val_return -22.670 vs random meta/priority action -31.125 -> beats random
