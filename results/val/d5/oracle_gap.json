@@ -2,8 +2,8 @@
   "scenario_release": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
   "manifest_sha256": "7d074fa5668b3d9d23705ea52496077e920f2df3147d851d390692e6a32ee935",
   "scenarios_per_run": 450,
-  "official_rows": 16650,
-  "official_runs": 37,
+  "official_rows": 18900,
+  "official_runs": 42,
   "main_seeds": {
     "bc": [
       0,
@@ -55,25 +55,34 @@
       4
     ]
   },
+  "rule_methods": [
+    "afap",
+    "rr",
+    "edf",
+    "llf",
+    "price_llf"
+  ],
   "missing_methods": {
-    "afap": "No published fixed-validation rule results in the audited refs",
-    "edf": "No published fixed-validation rule results in the audited refs",
-    "llf": "No published fixed-validation rule results in the audited refs",
     "percar_ppo": "B4 has no published main validation runs",
-    "pref_sac": "Provisional 520k of 600k runs; C's 19:00 Beirut confirmation pending",
-    "price_llf": "No published fixed-validation rule results in the audited refs",
-    "rr": "No published fixed-validation rule results in the audited refs"
+    "pref_sac": "Published 520k of 600k runs remain provisional pending C's confirmation"
   },
   "availability_audit_refs": {
-    "main": "0483083c30ada249d5aa673a2b8adab8095f19c9",
+    "main": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98",
     "b4_percar_ppo": "b25e2018e7d910d815b688cd162a120970d5a020",
     "c4_td3": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa",
     "c5_validation_pareto": "e662243895f13b2414c2c4794a84f509a730c2c9"
   },
   "provisional_methods": {
     "pref_sac": {
-      "commit": "e662243895f13b2414c2c4794a84f509a730c2c9",
-      "status": "Excluded pending C's 19:00 Beirut confirmation"
+      "commit": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98",
+      "actual_steps": 520000,
+      "planned_steps": 600000,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "status": "Excluded pending Member C's confirmation"
     }
   },
   "matched_ab4_reference": {
@@ -81,6 +90,8 @@
     "path": "results/tables/ab4_matched_summary.csv",
     "sha256": "8d9455eea3d5a19ec916d907faaa5e9cacb95a62e6a37a487b743eed37353af1"
   },
+  "oracle_return_audit": "results/val/d5/oracle_reward_decomposition.json",
+  "mpc_audit": "docs/d5-verification.md#mpc-audit",
   "excluded": [
     "tuning runs",
     "oracle weight grid",
@@ -107,6 +118,46 @@
     "val/mpc_per_scenario.parquet": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/mpc_per_scenario.parquet",
       "sha256": "0075fc19ed807990a50d50515af1c8eb1a939980d3b06da1b79bd12781cd7ff9"
+    },
+    "val/afap.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/afap.json",
+      "sha256": "530e49ec617e8ae9a38aeaf6b2ac9febabfe68ea15f62190bf6492dac3b2a51a"
+    },
+    "val/afap_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/afap_per_scenario.parquet",
+      "sha256": "527cb34cb26c0c836977530a2f7bde4ca4bc2e521f5c8cefdf271a9a173c2d9c"
+    },
+    "val/rr.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/rr.json",
+      "sha256": "247d6ef9c326144bdd6fedb9fc5e7d69966215d10d63429a2aee29e57035e9be"
+    },
+    "val/rr_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/rr_per_scenario.parquet",
+      "sha256": "228e992d9d55d45789b0ecd85ac00c24d098f70205d5b198da7c0adeee3fd859"
+    },
+    "val/edf.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/edf.json",
+      "sha256": "33c78c26869026c6ee76d662a84f7f773e1adeeba039c56693bf7b6797ccdf35"
+    },
+    "val/edf_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/edf_per_scenario.parquet",
+      "sha256": "4c347965480146b5c21be49492ba5b907fb878de757932da41030227845d62bc"
+    },
+    "val/llf.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/llf.json",
+      "sha256": "6cb98247469b4d1cfd1d9358c78d3720dcc918291d730939316012013aa73f55"
+    },
+    "val/llf_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/llf_per_scenario.parquet",
+      "sha256": "beb77444c58afa42f41dbc8a9ad67cf877f31ece5794d95ea6445e77c61f829b"
+    },
+    "val/price_llf.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/price_llf.json",
+      "sha256": "10ddca6bb0792a1071e9a4455fc6acd18bc9ad61a8939b5811eeefb68cfe68be"
+    },
+    "val/price_llf_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/price_llf_per_scenario.parquet",
+      "sha256": "9808c49cb80d6aafea5f94eeeff22012fe316c47724eb4f4bce84e570867fe01"
     },
     "runs/bc/main/seed0/config.yaml": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed0/config.yaml",
@@ -528,6 +579,5 @@
       "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed4/val_per_scenario.parquet",
       "sha256": "149323bb12d4cef1c3a36779b931cf79816f2bbe20d737b81d2652073ce3ef43"
     }
-  },
-  "oracle_return_audit": "results/val/d5/oracle_reward_decomposition.json"
+  }
 }

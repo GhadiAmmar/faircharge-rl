@@ -34,15 +34,12 @@ MAIN_RUNS = {
     "bc": D3, "masked_ppo": D4, "d3qn": A5, "qrdqn": A5, "ppo": B3,
     "sac": C5, "td3": C4,
 }
+C5_RULES = "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98"
+RULES = ("afap", "rr", "edf", "llf", "price_llf")
 AB4_SUMMARY = "results/tables/ab4_matched_summary.csv"
 UNAVAILABLE = {
-    "afap": "No published fixed-validation rule results in the audited refs",
-    "edf": "No published fixed-validation rule results in the audited refs",
-    "llf": "No published fixed-validation rule results in the audited refs",
-    "price_llf": "No published fixed-validation rule results in the audited refs",
-    "rr": "No published fixed-validation rule results in the audited refs",
     "percar_ppo": "B4 has no published main validation runs",
-    "pref_sac": "Provisional 520k of 600k runs; C's 19:00 Beirut confirmation pending",
+    "pref_sac": "Published 520k of 600k runs remain provisional pending C's confirmation",
 }
 META = ROOT / "results/val/d5"
 TABLES = ROOT / "results/tables"
@@ -241,10 +238,11 @@ def gap_inputs(staging):
         target.write_bytes(content)
         sources[path] = {"source": source, "sha256": digest(content)}
 
-    for method in ("oracle", "mpc"):
-        for ext in (".json", "_per_scenario.parquet"):
-            path = f"val/{method}{ext}"
-            add(path, git_blob(D3, f"results/{path}"), f"{D3}:results/{path}")
+    for commit, methods in ((D3, ("oracle", "mpc")), (C5_RULES, RULES)):
+        for method in methods:
+            for ext in (".json", "_per_scenario.parquet"):
+                path = f"val/{method}{ext}"
+                add(path, git_blob(commit, f"results/{path}"), f"{commit}:results/{path}")
     for method, commit in MAIN_RUNS.items():
         for seed in range(5):
             folder = f"runs/{method}/main/seed{seed}"
@@ -256,12 +254,13 @@ def gap_inputs(staging):
 
 def oracle_gap():
     _, cases, manifest_hash = manifest()
+    deterministic_methods = ("oracle", "mpc", *RULES)
     with TemporaryDirectory(prefix="faircharge-d5-") as directory:
         staging = Path(directory)
         sources = gap_inputs(staging)
         collected = collect(staging, "val")
         rows = main_rows(collected)
-        expected_runs = {("oracle", 0), ("mpc", 0)}
+        expected_runs = {(method, 0) for method in deterministic_methods}
         expected_runs.update((method, seed) for method in MAIN_RUNS for seed in range(5))
         run_keys = set(rows[["key", "seed"]].itertuples(index=False, name=None))
         if run_keys != expected_runs or len(rows) != len(expected_runs) or collected.attrs["skipped"]:
@@ -271,7 +270,9 @@ def oracle_gap():
         for row in rows.to_dict("records"):
             method, seed, path = row["key"], row["seed"], Path(row["_table"])
             table = pd.read_parquet(path)
-            if method not in ("oracle", "mpc"):
+            if method in RULES and (row["data_source"], row["split"], row["tag"]) != ("real", "val", "rules"):
+                raise ValueError(f"Expected official rule validation: {method}")
+            if method not in deterministic_methods:
                 config = io.load_yaml(path.with_name("config.yaml"))
                 env = config["env_cfg"]
                 if (config["data_source"] != "real" or config["status"] != "done"
@@ -299,7 +300,7 @@ def oracle_gap():
         delta = pd.DataFrame({"cost_gap_eur_day": data.cost_eur_day - ref.cost_eur_day,
                               "unmet_gap_kwh_day": data.unmet_kwh - ref.unmet_kwh,
                               "jain_shortfall": ref.jain - data.jain}, index=cases).reset_index()
-        delta.insert(0, "seed", seed if method not in ("oracle", "mpc") else None)
+        delta.insert(0, "seed", seed if method not in deterministic_methods else None)
         delta.insert(0, "method", method)
         paired.append(delta)
     paired = pd.concat(paired, ignore_index=True)
@@ -318,17 +319,21 @@ def oracle_gap():
                           "scenarios_per_run": len(cases), "official_rows": len(paired),
                           "official_runs": len(per_seed),
                           "main_seeds": {method: list(range(5)) for method in MAIN_RUNS},
+                          "rule_methods": list(RULES),
                           "missing_methods": {m: UNAVAILABLE[m] for m in unavailable},
                           "availability_audit_refs": {
-                              "main": "0483083c30ada249d5aa673a2b8adab8095f19c9",
+                              "main": C5_RULES,
                               "b4_percar_ppo": "b25e2018e7d910d815b688cd162a120970d5a020",
                               "c4_td3": C4, "c5_validation_pareto": C5},
                           "provisional_methods": {"pref_sac": {
-                              "commit": C5, "status": "Excluded pending C's 19:00 Beirut confirmation"}},
+                              "commit": C5_RULES, "actual_steps": 520_000, "planned_steps": 600_000,
+                              "seeds": [0, 1, 2],
+                              "status": "Excluded pending Member C's confirmation"}},
                           "matched_ab4_reference": {
                               "commit": D4, "path": AB4_SUMMARY,
                               "sha256": digest(git_blob(D4, AB4_SUMMARY))},
                           "oracle_return_audit": "results/val/d5/oracle_reward_decomposition.json",
+                          "mpc_audit": "docs/d5-verification.md#mpc-audit",
                           "excluded": ["tuning runs", "oracle weight grid", "ablation runs"],
                           "gap_definition": {"cost": "method minus oracle", "unmet": "method minus oracle",
                                              "jain": "oracle minus method"},
