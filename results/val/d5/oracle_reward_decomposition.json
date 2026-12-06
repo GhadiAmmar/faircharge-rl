@@ -1,0 +1,78 @@
+{
+  "scope": "Post-hoc decomposition of saved default-weight validation rewards. No policy evaluation executed.",
+  "oracle": {
+    "code_commit": "344cc7848499fd0169a7d29081a08c2e3698dfe7",
+    "artifact": "results/val/oracle_per_scenario.parquet",
+    "action_mode": "power",
+    "admission": "AFAP"
+  },
+  "sac": {
+    "artifact_commit": "e662243895f13b2414c2c4794a84f509a730c2c9",
+    "artifact_pattern": "results/runs/sac/main/seed{seed}/val_per_scenario.parquet",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "action_mode": "priority"
+  },
+  "inputs": {
+    "data_commit": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
+    "manifest": "data/scenarios_val.json",
+    "price_data": "data/prices.parquet (validation rows only)",
+    "scenario_count": 450,
+    "scenario_key": [
+      "day",
+      "thin_seed",
+      "price_day"
+    ]
+  },
+  "lp": {
+    "minimize": "w_c * cost_eur / C_ref + w_u * unmet_kwh / E_norm - w_f * T * z",
+    "z": "At most every admitted car's final delivered/requested energy ratio",
+    "steps_per_day": 96
+  },
+  "shared_evaluation": {
+    "weights": [
+      1,
+      6,
+      0.5
+    ],
+    "e_norm_kwh": 20,
+    "overload_penalty": 0,
+    "c_ref": "Mean price on each scenario's price_day * 50 kW * 0.25 h",
+    "return": "Undiscounted sum of environment rewards",
+    "fairness": "Sum of -w_f * (1 - J_t), with J_t computed on the on-track ratios of present cars",
+    "terminal_jain": "Jain's index over admitted cars' final served ratios"
+  },
+  "reconstruction": {
+    "cost": "-w_c * daily cost_eur_day / C_ref",
+    "unmet": "-w_u * daily unmet_kwh / E_norm",
+    "intermediate_fairness": "Saved return minus signed cost and unmet contributions",
+    "negative_control": "results/val/oracle_grid_wc1_wf0_per_scenario.parquet",
+    "negative_control_max_abs_residual": 7.105427357601002e-15
+  },
+  "mean_signed_reward_per_day": {
+    "oracle": {
+      "cost": -19.944409384,
+      "unmet": -1.1e-8,
+      "intermediate_fairness": -6.633863996,
+      "return": -26.578273391
+    },
+    "sac_five_seed_mean": {
+      "cost": -21.281258183,
+      "unmet": -0.992407052,
+      "intermediate_fairness": -0.452739084,
+      "return": -22.726404319
+    },
+    "sac_minus_oracle": {
+      "cost": -1.336848799,
+      "unmet": -0.992407041,
+      "intermediate_fairness": 6.181124912,
+      "return": 3.851869072
+    }
+  },
+  "interpretation": "Perfect foresight applies to the LP objective. Its replay score is a baseline under the shared evaluation reward. D5 gaps retain their physical and terminal fairness definitions."
+}

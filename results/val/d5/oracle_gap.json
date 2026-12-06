@@ -1,0 +1,583 @@
+{
+  "scenario_release": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
+  "manifest_sha256": "7d074fa5668b3d9d23705ea52496077e920f2df3147d851d390692e6a32ee935",
+  "scenarios_per_run": 450,
+  "official_rows": 18900,
+  "official_runs": 42,
+  "main_seeds": {
+    "bc": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "masked_ppo": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "d3qn": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "qrdqn": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "ppo": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sac": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "td3": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "rule_methods": [
+    "afap",
+    "rr",
+    "edf",
+    "llf",
+    "price_llf"
+  ],
+  "missing_methods": {
+    "percar_ppo": "B4 has no published main validation runs",
+    "pref_sac": "Published 520k of 600k runs remain provisional pending C's confirmation"
+  },
+  "availability_audit_refs": {
+    "main": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98",
+    "b4_percar_ppo": "b25e2018e7d910d815b688cd162a120970d5a020",
+    "c4_td3": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa",
+    "c5_validation_pareto": "e662243895f13b2414c2c4794a84f509a730c2c9"
+  },
+  "provisional_methods": {
+    "pref_sac": {
+      "commit": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98",
+      "actual_steps": 520000,
+      "planned_steps": 600000,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "status": "Excluded pending Member C's confirmation"
+    }
+  },
+  "matched_ab4_reference": {
+    "commit": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65",
+    "path": "results/tables/ab4_matched_summary.csv",
+    "sha256": "8d9455eea3d5a19ec916d907faaa5e9cacb95a62e6a37a487b743eed37353af1"
+  },
+  "oracle_return_audit": "results/val/d5/oracle_reward_decomposition.json",
+  "mpc_audit": "docs/d5-verification.md#mpc-audit",
+  "excluded": [
+    "tuning runs",
+    "oracle weight grid",
+    "ablation runs"
+  ],
+  "gap_definition": {
+    "cost": "method minus oracle",
+    "unmet": "method minus oracle",
+    "jain": "oracle minus method"
+  },
+  "sources": {
+    "val/oracle.json": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/oracle.json",
+      "sha256": "a4768556d3173a63a3e6055d9a0a3a09316b48ebdcbdd9160fb45ad0fd812c96"
+    },
+    "val/oracle_per_scenario.parquet": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/oracle_per_scenario.parquet",
+      "sha256": "a7688f892316637cfba7997371df0cc3906c00341c4f7c0c68303c8c062adc32"
+    },
+    "val/mpc.json": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/mpc.json",
+      "sha256": "16d6a7656fa675cd71ab7e26ea088e8ecc1de58b73e90a1061d1bf226cd689a5"
+    },
+    "val/mpc_per_scenario.parquet": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/mpc_per_scenario.parquet",
+      "sha256": "0075fc19ed807990a50d50515af1c8eb1a939980d3b06da1b79bd12781cd7ff9"
+    },
+    "val/afap.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/afap.json",
+      "sha256": "530e49ec617e8ae9a38aeaf6b2ac9febabfe68ea15f62190bf6492dac3b2a51a"
+    },
+    "val/afap_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/afap_per_scenario.parquet",
+      "sha256": "527cb34cb26c0c836977530a2f7bde4ca4bc2e521f5c8cefdf271a9a173c2d9c"
+    },
+    "val/rr.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/rr.json",
+      "sha256": "247d6ef9c326144bdd6fedb9fc5e7d69966215d10d63429a2aee29e57035e9be"
+    },
+    "val/rr_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/rr_per_scenario.parquet",
+      "sha256": "228e992d9d55d45789b0ecd85ac00c24d098f70205d5b198da7c0adeee3fd859"
+    },
+    "val/edf.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/edf.json",
+      "sha256": "33c78c26869026c6ee76d662a84f7f773e1adeeba039c56693bf7b6797ccdf35"
+    },
+    "val/edf_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/edf_per_scenario.parquet",
+      "sha256": "4c347965480146b5c21be49492ba5b907fb878de757932da41030227845d62bc"
+    },
+    "val/llf.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/llf.json",
+      "sha256": "6cb98247469b4d1cfd1d9358c78d3720dcc918291d730939316012013aa73f55"
+    },
+    "val/llf_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/llf_per_scenario.parquet",
+      "sha256": "beb77444c58afa42f41dbc8a9ad67cf877f31ece5794d95ea6445e77c61f829b"
+    },
+    "val/price_llf.json": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/price_llf.json",
+      "sha256": "10ddca6bb0792a1071e9a4455fc6acd18bc9ad61a8939b5811eeefb68cfe68be"
+    },
+    "val/price_llf_per_scenario.parquet": {
+      "source": "32ac2af7119e2f9471dc9dd0a975f1ca45aaac98:results/val/price_llf_per_scenario.parquet",
+      "sha256": "9808c49cb80d6aafea5f94eeeff22012fe316c47724eb4f4bce84e570867fe01"
+    },
+    "runs/bc/main/seed0/config.yaml": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed0/config.yaml",
+      "sha256": "dd079bf70d83a440aa83e807a3ae00c456043ffa820152b9deff4fa2a19ef228"
+    },
+    "runs/bc/main/seed0/val_summary.json": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed0/val_summary.json",
+      "sha256": "c57bd0a75277cb55814c9fe9161201b786c02000ae4b60334cd7a36d298b05d6"
+    },
+    "runs/bc/main/seed0/val_per_scenario.parquet": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed0/val_per_scenario.parquet",
+      "sha256": "9fe9487badd287b4a81fcfaf28ddfa71a6aa6895beca18d63a647642d5f24266"
+    },
+    "runs/bc/main/seed1/config.yaml": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed1/config.yaml",
+      "sha256": "ad2272274375d9aaceee0f9d01a4650358df4ec1738de34d6e1a4f5e8be013d0"
+    },
+    "runs/bc/main/seed1/val_summary.json": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed1/val_summary.json",
+      "sha256": "372d0d89f87042c8a75f0ac2ce1356fb4980ea45a7b39cef0b78de63979bb324"
+    },
+    "runs/bc/main/seed1/val_per_scenario.parquet": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed1/val_per_scenario.parquet",
+      "sha256": "9259f586bc7af5926f63446e5a718121adb0866355a65ca7631d0a1959cb10c7"
+    },
+    "runs/bc/main/seed2/config.yaml": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed2/config.yaml",
+      "sha256": "99d883f77ff0331262c1ba696e55e70f0458515255ba5fcde3a002036172eb5a"
+    },
+    "runs/bc/main/seed2/val_summary.json": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed2/val_summary.json",
+      "sha256": "681de6b32e26bc2ffea32f904bb6201ddf8b350551a47f41f83654fe4cc4980f"
+    },
+    "runs/bc/main/seed2/val_per_scenario.parquet": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed2/val_per_scenario.parquet",
+      "sha256": "0e4b4038dd05ab37f263a2e64e3ac601d78552ba7df871fcf8420865dd07b97e"
+    },
+    "runs/bc/main/seed3/config.yaml": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed3/config.yaml",
+      "sha256": "7d676681a125e99cc060631f08b52c05d05ad5ab33a2d5fde1bfb63138615015"
+    },
+    "runs/bc/main/seed3/val_summary.json": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed3/val_summary.json",
+      "sha256": "98c727f4fb37a3246e346caa3105621bbce28ca4f6ce26d20b01e4bd326bd2a9"
+    },
+    "runs/bc/main/seed3/val_per_scenario.parquet": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed3/val_per_scenario.parquet",
+      "sha256": "f4fba7f4619b1155e6d6b5aa18fed32ae2519f813010992ce44147603f97842f"
+    },
+    "runs/bc/main/seed4/config.yaml": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed4/config.yaml",
+      "sha256": "200290fe15956d5fbdea70ef8900956301cf3011bc3930ebe969506481649d26"
+    },
+    "runs/bc/main/seed4/val_summary.json": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed4/val_summary.json",
+      "sha256": "9f78ae570e328f3e0295727b1d6aded12012fd7d05e0e3cc10818ae160328791"
+    },
+    "runs/bc/main/seed4/val_per_scenario.parquet": {
+      "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed4/val_per_scenario.parquet",
+      "sha256": "fc9ac82c1d90b348fca0a48f03d090f8913647f0a9a445e423c23464300d9e37"
+    },
+    "runs/masked_ppo/main/seed0/config.yaml": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed0/config.yaml",
+      "sha256": "388bf0111b5e4a2936c3f74cd8b85cafcdaa8383510640bf725356da4f86bd17"
+    },
+    "runs/masked_ppo/main/seed0/val_summary.json": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed0/val_summary.json",
+      "sha256": "2b1798c8f07b24b6d8c629fbe67a4574041526d484aa5d69b03769c3303f9bd5"
+    },
+    "runs/masked_ppo/main/seed0/val_per_scenario.parquet": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed0/val_per_scenario.parquet",
+      "sha256": "4164b19df7405ef025de29c820f344576ca2e103683a27149e8b4fb4f4c8f316"
+    },
+    "runs/masked_ppo/main/seed1/config.yaml": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed1/config.yaml",
+      "sha256": "495d4e0f74fad5fe732e491df30c4ab08eb8a620cd3eaecc4b93137237b6bad5"
+    },
+    "runs/masked_ppo/main/seed1/val_summary.json": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed1/val_summary.json",
+      "sha256": "b24002182c31f6b89c67b6f8f3926ca350627c0bc3e2111929d6b8ae22c4405a"
+    },
+    "runs/masked_ppo/main/seed1/val_per_scenario.parquet": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed1/val_per_scenario.parquet",
+      "sha256": "80d50981a23426f0edb840c2b81831c9ae6bdc1112ac7bf0c1f1e647de377e39"
+    },
+    "runs/masked_ppo/main/seed2/config.yaml": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed2/config.yaml",
+      "sha256": "98ca7c4a2bc89e4578e77dc87f7dfe5a767381d07bc62816297f07e374341999"
+    },
+    "runs/masked_ppo/main/seed2/val_summary.json": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed2/val_summary.json",
+      "sha256": "d82da653ad7d3c690839c46c9c22ba3c30ab99e66550ff78793cffaecebb6041"
+    },
+    "runs/masked_ppo/main/seed2/val_per_scenario.parquet": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed2/val_per_scenario.parquet",
+      "sha256": "4bb6d4394725ccd19957c9f58fffb5bdf4a2bed747cc72e42a031fbc5a8fb416"
+    },
+    "runs/masked_ppo/main/seed3/config.yaml": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed3/config.yaml",
+      "sha256": "8503ba761ef79cf9ab7c9bfc424494b0b2d20f78c37666f958738b4ca75812b2"
+    },
+    "runs/masked_ppo/main/seed3/val_summary.json": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed3/val_summary.json",
+      "sha256": "d0f80c718202ed022d15457aa987343ceded5a162e7696df66c6ed0d62a8564a"
+    },
+    "runs/masked_ppo/main/seed3/val_per_scenario.parquet": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed3/val_per_scenario.parquet",
+      "sha256": "1a08cb2fa007f547bdc173da2e083875fe9c171b272867794d661008d680ed76"
+    },
+    "runs/masked_ppo/main/seed4/config.yaml": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed4/config.yaml",
+      "sha256": "251d3bfd56275cc12f32fc625bd2411f9ab85c0888b4e51dcee45486ab2fc416"
+    },
+    "runs/masked_ppo/main/seed4/val_summary.json": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed4/val_summary.json",
+      "sha256": "7286c477d2b5dca442fa76d041a206113a9b87e83ca144a20b0abc34571a719f"
+    },
+    "runs/masked_ppo/main/seed4/val_per_scenario.parquet": {
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed4/val_per_scenario.parquet",
+      "sha256": "70cee6305bfc84c1ab5684ca830d2f75ee8aaaa82a16554a102bd0dccfea5739"
+    },
+    "runs/d3qn/main/seed0/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed0/config.yaml",
+      "sha256": "35c8d7bd2e49d5fe770975732f49ccd2c4ee94c9df7f52c6e840c8726b4f96c0"
+    },
+    "runs/d3qn/main/seed0/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed0/val_summary.json",
+      "sha256": "775ce913255d7e8ec0ab1572db61acb68447f355ba79e525b4c11aaa761bc1ec"
+    },
+    "runs/d3qn/main/seed0/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed0/val_per_scenario.parquet",
+      "sha256": "d81f646b611cf06f764ad7bf0d223d98bdfe60a10dacd486c53058a86c6ad4c1"
+    },
+    "runs/d3qn/main/seed1/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed1/config.yaml",
+      "sha256": "45e9f736bd81e465daeec26beffa59e1bf20776300685d754e5c721d7cfdae04"
+    },
+    "runs/d3qn/main/seed1/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed1/val_summary.json",
+      "sha256": "34795a26629c75b01ce84a449c675075dd6126ffe72aee7ba2f26fe5130cfa72"
+    },
+    "runs/d3qn/main/seed1/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed1/val_per_scenario.parquet",
+      "sha256": "dee00075353c353c9e53c601fb584d287badf011be4829278167a402083c53d0"
+    },
+    "runs/d3qn/main/seed2/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed2/config.yaml",
+      "sha256": "15e14fe31be37d3ef1b0f6e0bed86d0f226ef46a070dff217f2b71ab9dca350b"
+    },
+    "runs/d3qn/main/seed2/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed2/val_summary.json",
+      "sha256": "9e68b5c164c6190fd5de502e167e75468c5f22c458df12441592e99861e16938"
+    },
+    "runs/d3qn/main/seed2/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed2/val_per_scenario.parquet",
+      "sha256": "8029d332a8831f27e5c670702dabfc5ba88c5e5e1d30bc76c4e334915056a9e1"
+    },
+    "runs/d3qn/main/seed3/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed3/config.yaml",
+      "sha256": "e7dee405f850641528fe78ba52a4e453c1d7379561902b62da1430a979112e94"
+    },
+    "runs/d3qn/main/seed3/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed3/val_summary.json",
+      "sha256": "57d0ba707235dff81bb096a816b938870cd1a2d237ca9d0f6ab5d54aa65c6205"
+    },
+    "runs/d3qn/main/seed3/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed3/val_per_scenario.parquet",
+      "sha256": "b18cf53ee31879e70b568004bae58bfa26e9dd16aa243dd98fb5713552ab5d6e"
+    },
+    "runs/d3qn/main/seed4/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed4/config.yaml",
+      "sha256": "a555783357df1c8170868cc47dd1bf3cd2bfea110f794ca84fafdcda2e0d26f4"
+    },
+    "runs/d3qn/main/seed4/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed4/val_summary.json",
+      "sha256": "e05f011e45534af5bd09c2246eaf7904d01437690105944f41f0338c669b1977"
+    },
+    "runs/d3qn/main/seed4/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/d3qn/main/seed4/val_per_scenario.parquet",
+      "sha256": "2a20bdfa9cad21d68847c743ff069185eace38f8162de9ac69e58c720c51e3c5"
+    },
+    "runs/qrdqn/main/seed0/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed0/config.yaml",
+      "sha256": "df75951aef6ce0123989cf7ec383ace996a7ea2859705f84863e6a70b2a58b0e"
+    },
+    "runs/qrdqn/main/seed0/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed0/val_summary.json",
+      "sha256": "d29a7f06bf9d1a98d2575ac77672ac82265a6e17b7765f895e0c372cd7c3cfe6"
+    },
+    "runs/qrdqn/main/seed0/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed0/val_per_scenario.parquet",
+      "sha256": "27ae8e0c714869ceb3ead641522be04bbdab0664fd22df75faef2ba74380cae3"
+    },
+    "runs/qrdqn/main/seed1/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed1/config.yaml",
+      "sha256": "cb99f3800d293eadf5a59a3e88dcf8f948706baef5bba64265fd521db17be4aa"
+    },
+    "runs/qrdqn/main/seed1/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed1/val_summary.json",
+      "sha256": "a4ea39346d26b838f5b43556d58ff861df2f828ed14d44662cff9c03009f0e30"
+    },
+    "runs/qrdqn/main/seed1/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed1/val_per_scenario.parquet",
+      "sha256": "c74d578c5f3476a8a2c3afe5537473d73bfe2965f34c34fbfaf6a4080ed0265e"
+    },
+    "runs/qrdqn/main/seed2/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed2/config.yaml",
+      "sha256": "fe3e65107ee3042449a4de31d4ed7c39a4eaea8841d0e34c45cb8e4c24beada2"
+    },
+    "runs/qrdqn/main/seed2/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed2/val_summary.json",
+      "sha256": "7308f21106c3ca007194d55cc0047c1ee92476f0ebfeb820cc6c97db6f18afa4"
+    },
+    "runs/qrdqn/main/seed2/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed2/val_per_scenario.parquet",
+      "sha256": "6aa32da060d1d88a3aa12641d2e9d4d551eed1800b15c45983dfb4d93ed534c7"
+    },
+    "runs/qrdqn/main/seed3/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed3/config.yaml",
+      "sha256": "5cb8df1c4228affe7db4c458079d1f9e14f089773552c127fdb5597e44587c79"
+    },
+    "runs/qrdqn/main/seed3/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed3/val_summary.json",
+      "sha256": "a4d1414c3c143abb3b69ca4b95f54750a8530b1406d966b68a86b07d142755ec"
+    },
+    "runs/qrdqn/main/seed3/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed3/val_per_scenario.parquet",
+      "sha256": "465c4d5183312d36c475fd7a61e8ea7847f4fced7f53d0219304a4ef575fd6b7"
+    },
+    "runs/qrdqn/main/seed4/config.yaml": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed4/config.yaml",
+      "sha256": "bbf16b00bd69a88ec4de9da6028d18e070ba892a3efcb7c32ba671f61ac85489"
+    },
+    "runs/qrdqn/main/seed4/val_summary.json": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed4/val_summary.json",
+      "sha256": "6e06cfc39b727eb267c852f336a3b9a57614271bdffe3174049242384e673fe8"
+    },
+    "runs/qrdqn/main/seed4/val_per_scenario.parquet": {
+      "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed4/val_per_scenario.parquet",
+      "sha256": "315fcda01ad812e300af26462f16d028b67fb1734daf869bdc4dc1b60a4cfd97"
+    },
+    "runs/ppo/main/seed0/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed0/config.yaml",
+      "sha256": "008e75eb558caa1d6c0bd6c5301abcd63cb72cdc69d852648debe018a7dba172"
+    },
+    "runs/ppo/main/seed0/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed0/val_summary.json",
+      "sha256": "848c9666994a25b5db475d4d9f505ae444ba316215f5c7e2838ee072866d23a7"
+    },
+    "runs/ppo/main/seed0/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed0/val_per_scenario.parquet",
+      "sha256": "9e983eb81ce7936045690c4b718bf02b8548fd9a598e357aff98a3bf07bc1ae8"
+    },
+    "runs/ppo/main/seed1/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed1/config.yaml",
+      "sha256": "c9bcd6b762e0b0689faa16182924b3111011467a6557b1d51c3b356c7c2bc6b0"
+    },
+    "runs/ppo/main/seed1/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed1/val_summary.json",
+      "sha256": "24a06920e906a304a9237ec082c418491beb9d4a968d74db51b288a833a7f62f"
+    },
+    "runs/ppo/main/seed1/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed1/val_per_scenario.parquet",
+      "sha256": "afefadbdc629ab0d2b231f64246a23ae4fab120404c462218c892d9340c29c8f"
+    },
+    "runs/ppo/main/seed2/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed2/config.yaml",
+      "sha256": "f04a01c7c931590f7117dbf93f48840e6399f35af5eb266ede09b59331795932"
+    },
+    "runs/ppo/main/seed2/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed2/val_summary.json",
+      "sha256": "5dbc5ba944bfe2082867be5e587de24343c87d94a12ac24e002f79f0cc4319bd"
+    },
+    "runs/ppo/main/seed2/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed2/val_per_scenario.parquet",
+      "sha256": "d7eb703a240a7ced6e4b17fe79cb8fee1e2ebe713546a34b959d55b5f9a65126"
+    },
+    "runs/ppo/main/seed3/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed3/config.yaml",
+      "sha256": "dbaa89da08c70e81f4d568779288ed4f0e7a075d32638cda7d6fdc2a3a33fad4"
+    },
+    "runs/ppo/main/seed3/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed3/val_summary.json",
+      "sha256": "aa339f0b6e436eb75b9d223c3a5d9894283c189cd0a90011cefd95027ded93a7"
+    },
+    "runs/ppo/main/seed3/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed3/val_per_scenario.parquet",
+      "sha256": "2a843100caa6b750aa35acc8aec0d14cc8623e72bbd89858c4eacd4d822dcc61"
+    },
+    "runs/ppo/main/seed4/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed4/config.yaml",
+      "sha256": "04d1c17fa9f69ddcc2cf71601685debfffe5133ac699c54786e6e4306ae9ff06"
+    },
+    "runs/ppo/main/seed4/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed4/val_summary.json",
+      "sha256": "6b037d54b6ae5ad2fbfb4fe14127ed5711c7841d01b9decba1c685ae14165ac9"
+    },
+    "runs/ppo/main/seed4/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed4/val_per_scenario.parquet",
+      "sha256": "bdad0834c223865a6aa2e9b49ea210e9f04ede1b36ccff4e70c805a839a650c4"
+    },
+    "runs/sac/main/seed0/config.yaml": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed0/config.yaml",
+      "sha256": "5b7efa9c0656bfeb5c2508bebd68821e94d7981749cd4b9891945f97eee72e81"
+    },
+    "runs/sac/main/seed0/val_summary.json": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed0/val_summary.json",
+      "sha256": "66bda065c1aaf6ceb1a748deaea4d0ec6325390f1c84c5864db7adf6c3e3bba3"
+    },
+    "runs/sac/main/seed0/val_per_scenario.parquet": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed0/val_per_scenario.parquet",
+      "sha256": "50ca09d238c0d3a5d1d599fd1596c6d08b61d5254c1e9bda70dc596dab4709ba"
+    },
+    "runs/sac/main/seed1/config.yaml": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed1/config.yaml",
+      "sha256": "b82c7ba07bc8f8ba16ad9f76a741a213bd51fb9a5623f95dd99ab175eba433ca"
+    },
+    "runs/sac/main/seed1/val_summary.json": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed1/val_summary.json",
+      "sha256": "837d655254661ad8acc75039f85d4e3d603e1d2b46272abba5b472b5e7b7634c"
+    },
+    "runs/sac/main/seed1/val_per_scenario.parquet": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed1/val_per_scenario.parquet",
+      "sha256": "1e56ca1523d4e4c7e538f8ed9b1faa7821b9285febbdd600f713c297c2649827"
+    },
+    "runs/sac/main/seed2/config.yaml": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed2/config.yaml",
+      "sha256": "72cf0769d7468535593a1817887333c297c70bc374c136c1f7020ec4387388b7"
+    },
+    "runs/sac/main/seed2/val_summary.json": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed2/val_summary.json",
+      "sha256": "ad51db1647cbd33987eaec50992dddcc0dd29af896fd784164b784969187b99e"
+    },
+    "runs/sac/main/seed2/val_per_scenario.parquet": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed2/val_per_scenario.parquet",
+      "sha256": "0c63a22c053a125ec2667b7e28d471a4fef9f8a8fd095e78c071abf7fc7c998b"
+    },
+    "runs/sac/main/seed3/config.yaml": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed3/config.yaml",
+      "sha256": "82a216f93dad14366685c0fbd7c765ee1f5a4cc83ff8c6464170548513dd49f1"
+    },
+    "runs/sac/main/seed3/val_summary.json": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed3/val_summary.json",
+      "sha256": "f339d13e2a7282346e1c0cde0b635410ee803da5351f9353f01ee8f493e5569c"
+    },
+    "runs/sac/main/seed3/val_per_scenario.parquet": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed3/val_per_scenario.parquet",
+      "sha256": "ea94d80a685aa406808024b59a1d695d3660156b6305c6dd7aba1cc1edef97cc"
+    },
+    "runs/sac/main/seed4/config.yaml": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed4/config.yaml",
+      "sha256": "619307891bf3c57e874bad474e3d53a8f5f85d9e5f55305db483bc0236824974"
+    },
+    "runs/sac/main/seed4/val_summary.json": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed4/val_summary.json",
+      "sha256": "89377a7d726bc668dd2bb112d45834945b355bcf9dbbec6ea7dc0f9fb8d5a168"
+    },
+    "runs/sac/main/seed4/val_per_scenario.parquet": {
+      "source": "e662243895f13b2414c2c4794a84f509a730c2c9:results/runs/sac/main/seed4/val_per_scenario.parquet",
+      "sha256": "4598e2e2f831ae193300fa2cefee90b713079b4fc03bb53dc55343bd451c8401"
+    },
+    "runs/td3/main/seed0/config.yaml": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed0/config.yaml",
+      "sha256": "cd2c1d1d414e4f9f38e71542b4c6a947056ebbfa573bd807683b43ab46e9c166"
+    },
+    "runs/td3/main/seed0/val_summary.json": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed0/val_summary.json",
+      "sha256": "d860af808a5d2d75aa2b3f4dd8976754e89f1dab90cc03dbe42a9e7b36a374b7"
+    },
+    "runs/td3/main/seed0/val_per_scenario.parquet": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed0/val_per_scenario.parquet",
+      "sha256": "2f83ecc531945e9567b7f185146a1652de9652f542f85733d881a18a309ceaca"
+    },
+    "runs/td3/main/seed1/config.yaml": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed1/config.yaml",
+      "sha256": "86a48c640b7c815e40b0b1e5d261b6953d0fc96e45039a6b5771c860afc29791"
+    },
+    "runs/td3/main/seed1/val_summary.json": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed1/val_summary.json",
+      "sha256": "16d2e628ac4524dabd2a893114a3ed4b464e4d36b7a88aa8c0fba2c80c988b42"
+    },
+    "runs/td3/main/seed1/val_per_scenario.parquet": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed1/val_per_scenario.parquet",
+      "sha256": "7cf4f3cb8531c4e1e1cc015af8796d30d5e416b7f9668f6449e882ebffb74be1"
+    },
+    "runs/td3/main/seed2/config.yaml": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed2/config.yaml",
+      "sha256": "a22354cd3bc44b5740babad0b7b944b274b3ac8068ef310f3bd7ef7786a285f9"
+    },
+    "runs/td3/main/seed2/val_summary.json": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed2/val_summary.json",
+      "sha256": "c7a904167806d2e13b594adcfeae5caf865ea7318ebbe138d18d9a7a956a649e"
+    },
+    "runs/td3/main/seed2/val_per_scenario.parquet": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed2/val_per_scenario.parquet",
+      "sha256": "98cbdad5be4b15793ac68bb3d77d04a85ea89d267543985e20d204cfa9ea8d56"
+    },
+    "runs/td3/main/seed3/config.yaml": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed3/config.yaml",
+      "sha256": "dae998e042bd5b98818ff55fc7ec908bffa8d9d05b3d33dd0617e1f8ca171868"
+    },
+    "runs/td3/main/seed3/val_summary.json": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed3/val_summary.json",
+      "sha256": "b675a11fdb11785c8137724e0643c6f79280826054fc5d6c06cee94377f88835"
+    },
+    "runs/td3/main/seed3/val_per_scenario.parquet": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed3/val_per_scenario.parquet",
+      "sha256": "f52a5f73b3acce4e7d205ed30b3cf983b6f8625df3e20b06f888e605e7250edb"
+    },
+    "runs/td3/main/seed4/config.yaml": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed4/config.yaml",
+      "sha256": "df4794f1344cce59a8d31bd56b2d0eb571cedc5ea5ced7cab4d852ecbd03181c"
+    },
+    "runs/td3/main/seed4/val_summary.json": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed4/val_summary.json",
+      "sha256": "dd6bfa92368bb8c3da4e186348af016e94b2357119ea7f55caa54717bbe8c589"
+    },
+    "runs/td3/main/seed4/val_per_scenario.parquet": {
+      "source": "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa:results/runs/td3/main/seed4/val_per_scenario.parquet",
+      "sha256": "149323bb12d4cef1c3a36779b931cf79816f2bbe20d737b81d2652073ce3ef43"
+    }
+  }
+}
