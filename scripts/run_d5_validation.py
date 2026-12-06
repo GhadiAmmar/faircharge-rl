@@ -1,7 +1,6 @@
 """D5 analyses from the frozen validation release and saved official artifacts."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -16,6 +15,9 @@ import pandas as pd
 import yaml
 
 from compare import SCENARIO_KEY, collect, main_rows
+from oracle_gap_common import (
+    GAP_COLUMNS, GAP_DEFINITION, METRICS, align, digest, paired_gaps, seed_mean_gaps,
+)
 from faircharge.eval import plot_style
 from faircharge.rl import bc, train
 from faircharge.utils import io
@@ -44,15 +46,10 @@ UNAVAILABLE = {
 META = ROOT / "results/val/d5"
 TABLES = ROOT / "results/tables"
 FIGURES = ROOT / "results/figures"
-METRICS = ["cost_eur_day", "unmet_kwh", "jain"]
 
 
 def git_blob(ref, path):
     return subprocess.check_output(["git", "show", f"{ref}:{path}"], cwd=ROOT)
-
-
-def digest(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def read_json(path):
@@ -70,7 +67,7 @@ def save_plot(fig, name):
 
 def pinned_file(ref, name):
     data = (ROOT / name).read_bytes()
-    if not name.endswith((".parquet", ".npz")):
+    if name.endswith((".json", ".yaml", ".yml")):
         data = data.replace(b"\r\n", b"\n")
     if digest(data) != digest(git_blob(ref, name)):
         raise ValueError(f"Input differs from {ref}: {name}")
@@ -84,13 +81,6 @@ def manifest():
     if len(cases) != 450 or cases.duplicated().any() or obj["q"] != 0.516109375:
         raise ValueError("Expected exactly 450 fixed validation cases at calibrated thin_q")
     return obj["scenarios"], pd.MultiIndex.from_frame(cases.astype(str)), digest(data)
-
-
-def align(table, expected, source):
-    keys = pd.MultiIndex.from_frame(table[SCENARIO_KEY].astype(str))
-    if len(keys) != len(expected) or not keys.is_unique or set(keys) != set(expected):
-        raise ValueError(f"Validation cases differ from scenarios-v1: {source}")
-    return table.set_axis(keys).reindex(expected)
 
 
 def bc_curve(seed):
@@ -297,18 +287,12 @@ def oracle_gap():
     ref = frames["oracle", 0]
     paired = []
     for (method, seed), data in sorted(frames.items()):
-        delta = pd.DataFrame({"cost_gap_eur_day": data.cost_eur_day - ref.cost_eur_day,
-                              "unmet_gap_kwh_day": data.unmet_kwh - ref.unmet_kwh,
-                              "jain_shortfall": ref.jain - data.jain}, index=cases).reset_index()
-        delta.insert(0, "seed", seed if method not in deterministic_methods else None)
-        delta.insert(0, "method", method)
-        paired.append(delta)
+        paired.append(paired_gaps(data, ref, method, seed if method not in deterministic_methods else None))
     paired = pd.concat(paired, ignore_index=True)
     if len(paired) != len(cases) * len(expected_runs):
         raise ValueError("Unexpected number of paired validation rows")
-    gaps = ["cost_gap_eur_day", "unmet_gap_kwh_day", "jain_shortfall"]
-    per_seed = paired.groupby(["method", "seed"], dropna=False)[gaps].mean().reset_index()
-    summary = per_seed.groupby("method")[gaps].agg(["mean", "std"])
+    per_seed = seed_mean_gaps(paired)
+    summary = per_seed.groupby("method")[GAP_COLUMNS].agg(["mean", "std"])
     summary.columns = [f"{metric}_{stat}" for metric, stat in summary.columns]
     summary["n_runs"] = per_seed.groupby("method").size()
     paired.to_parquet(META / "oracle_gap_per_scenario.parquet", index=False)
@@ -335,8 +319,7 @@ def oracle_gap():
                           "oracle_return_audit": "results/val/d5/oracle_reward_decomposition.json",
                           "mpc_audit": "docs/d5-verification.md#mpc-audit",
                           "excluded": ["tuning runs", "oracle weight grid", "ablation runs"],
-                          "gap_definition": {"cost": "method minus oracle", "unmet": "method minus oracle",
-                                             "jain": "oracle minus method"},
+                            "gap_definition": GAP_DEFINITION,
                           "sources": sources})
     print(summary.round(4).to_string())
     print("Pending method artifacts:", ", ".join(unavailable))
