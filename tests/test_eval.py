@@ -446,7 +446,10 @@ def test_rules_cli_writes_results_and_guards_the_test_split(tmp_path, monkeypatc
         assert set(SUMMARY_KEYS) <= set(summary) and summary["algo"] == name and summary["split"] == "val"
         assert (tmp_path / "val" / f"{name}_per_scenario.parquet").exists()
     main(["--tune", "--data", "fixture", "--out", str(tmp_path)])
-    assert len(pd.read_csv(tmp_path / "tables" / "price_llf_tuning.csv")) == 4
+    from faircharge.eval.methods import eval_config
+
+    grid = eval_config()["price_llf"]["tune_grid_h"]
+    assert len(pd.read_csv(tmp_path / "tables" / "price_llf_tuning.csv")) == len(grid)
     with pytest.raises(SystemExit):
         main(["--split", "test", "--data", "fixture", "--out", str(tmp_path)])
 
@@ -551,3 +554,30 @@ def test_a_run_is_evaluated_in_the_environment_it_was_trained_with(tmp_path):
     n_pref = EVChargeEnv(cfg2, s2, p2, "train", action_mode="priority").observation_space.shape[0]
     n_default = EVChargeEnv(EnvConfig(), sessions, prices, "train", action_mode="priority").observation_space.shape[0]
     assert (n_pref, cfg2.pref_cond, cfg2.p_max_kw) == (n_default + 3, True, 35.0)
+
+
+# ----------------------------------------------------------------------------- C5: Pareto zoom and grid helpers
+def test_plot_pareto_zoom_merges_coincident_points(tmp_path):
+    from faircharge.eval.pareto import _merge_coincident
+
+    pts = pd.DataFrame({"method": ["oracle"] * 3 + ["pref_sac"] * 2 + ["mpc"],
+                        "cost_eur_day": [9.0, 9.0, 9.0, 10.0, 10.5, 8.0], "unmet_kwh": [0.0, 0.0, 0.0, 5.0, 1.0, 20.0],
+                        "jain": [1.0, 1.0, 1.0, 0.98, 0.99, 0.9], "note": ["", "wc1_wf0", "wc2_wf2", "wc2_wf0", "wc1_wf0", ""]})
+    pts["_nd"] = non_dominated(pts["cost_eur_day"], pts["unmet_kwh"])
+    merged = _merge_coincident(pts)
+    oracle = merged[merged["method"] == "oracle"]
+    assert len(oracle) == 1 and oracle["note"].iloc[0] == "(all weights)" and bool(oracle["_nd"].iloc[0])
+    path = plot_pareto(pts.drop(columns="_nd"), tmp_path / "z.png", zoom=["oracle", "pref_sac"])
+    assert path.stat().st_size > 1000
+
+
+def test_pareto_grid_names_match_d_files(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("pareto_grid", Path(__file__).parents[1] / "scripts" / "pareto_grid.py")
+    pg = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pg)
+    assert pg.point_name(0.5, 0.0) == "wc0.5_wf0" and pg.point_name(1.0, 2.0) == "wc1_wf2"
+    (tmp_path / "oracle.json").write_text("{}")
+    assert pg.oracle_file(tmp_path, 1.0, 0.5).name == "oracle.json"          # main weights: D's oracle.json
+    assert pg.oracle_file(tmp_path, 2.0, 0.0).name == "oracle_grid_wc2_wf0.json"
