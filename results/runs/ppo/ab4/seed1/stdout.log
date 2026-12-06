@@ -1,0 +1,20 @@
+[harness] ppo tag=ab4 seed=1 steps=300,000 action_mode=power data=real val=450 scenarios (data/scenarios_val.json) git=ebd0e6439261d895f3b92908c6eec0b89c6f4a5d-dirty
+[harness] run folder: C:\Users\laras\faircharge-d4\results\runs\ppo\ab4\seed1
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -87.646  unmet  243.15 kWh  cost   0.40 EUR  jain 0.291  (0.5 min)
+[eval] step   40,000  val_return   -86.512  unmet  239.76 kWh  cost   0.55 EUR  jain 0.336  (1.0 min)
+[eval] step   60,000  val_return   -85.009  unmet  236.55 kWh  cost   0.68 EUR  jain 0.373  (1.5 min)
+[eval] step   80,000  val_return   -83.396  unmet  231.66 kWh  cost   0.88 EUR  jain 0.399  (2.1 min)
+[eval] step  100,000  val_return   -81.965  unmet  228.44 kWh  cost   1.01 EUR  jain 0.425  (2.6 min)
+[eval] step  120,000  val_return   -80.034  unmet  222.54 kWh  cost   1.26 EUR  jain 0.460  (3.1 min)
+[eval] step  140,000  val_return   -79.148  unmet  219.62 kWh  cost   1.38 EUR  jain 0.478  (3.7 min)
+[eval] step  160,000  val_return   -77.519  unmet  214.37 kWh  cost   1.61 EUR  jain 0.512  (4.2 min)
+[eval] step  180,000  val_return   -76.934  unmet  212.43 kWh  cost   1.69 EUR  jain 0.519  (4.7 min)
+[eval] step  200,000  val_return   -75.692  unmet  209.04 kWh  cost   1.83 EUR  jain 0.541  (5.3 min)
+[eval] step  220,000  val_return   -75.393  unmet  207.98 kWh  cost   1.87 EUR  jain 0.551  (5.8 min)
+[eval] step  240,000  val_return   -72.630  unmet  199.57 kWh  cost   2.23 EUR  jain 0.592  (6.3 min)
+[eval] step  260,000  val_return   -69.739  unmet  189.34 kWh  cost   2.64 EUR  jain 0.633  (6.9 min)
+[eval] step  280,000  val_return   -68.199  unmet  183.99 kWh  cost   2.86 EUR  jain 0.646  (7.4 min)
+[eval] step  300,000  val_return   -68.549  unmet  184.93 kWh  cost   2.83 EUR  jain 0.643  (7.9 min)
+[eval] step  301,056  val_return   -68.755  unmet  185.83 kWh  cost   2.80 EUR  jain 0.642  (8.3 min)
+[done] best val_return -68.199 vs random meta/priority action -34.335 -> does NOT beat random

@@ -1,0 +1,20 @@
+[harness] ppo tag=ab4 seed=0 steps=300,000 action_mode=power data=real val=450 scenarios (data/scenarios_val.json) git=ebd0e6439261d895f3b92908c6eec0b89c6f4a5d-dirty
+[harness] run folder: C:\Users\laras\faircharge-d4\results\runs\ppo\ab4\seed0
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -88.672  unmet  245.53 kWh  cost   0.31 EUR  jain 0.268  (0.5 min)
+[eval] step   40,000  val_return   -87.769  unmet  243.21 kWh  cost   0.41 EUR  jain 0.286  (1.2 min)
+[eval] step   60,000  val_return   -87.282  unmet  241.79 kWh  cost   0.48 EUR  jain 0.299  (1.8 min)
+[eval] step   80,000  val_return   -86.597  unmet  239.16 kWh  cost   0.58 EUR  jain 0.326  (2.4 min)
+[eval] step  100,000  val_return   -85.658  unmet  235.72 kWh  cost   0.72 EUR  jain 0.340  (2.9 min)
+[eval] step  120,000  val_return   -84.425  unmet  232.68 kWh  cost   0.85 EUR  jain 0.379  (3.5 min)
+[eval] step  140,000  val_return   -83.898  unmet  230.15 kWh  cost   0.95 EUR  jain 0.393  (4.3 min)
+[eval] step  160,000  val_return   -82.990  unmet  227.06 kWh  cost   1.10 EUR  jain 0.410  (5.2 min)
+[eval] step  180,000  val_return   -81.953  unmet  223.98 kWh  cost   1.23 EUR  jain 0.426  (6.0 min)
+[eval] step  200,000  val_return   -81.901  unmet  224.17 kWh  cost   1.23 EUR  jain 0.430  (6.8 min)
+[eval] step  220,000  val_return   -80.984  unmet  221.31 kWh  cost   1.35 EUR  jain 0.451  (7.4 min)
+[eval] step  240,000  val_return   -80.595  unmet  220.17 kWh  cost   1.39 EUR  jain 0.462  (8.1 min)
+[eval] step  260,000  val_return   -80.398  unmet  220.50 kWh  cost   1.39 EUR  jain 0.466  (8.6 min)
+[eval] step  280,000  val_return   -79.329  unmet  218.04 kWh  cost   1.49 EUR  jain 0.486  (9.1 min)
+[eval] step  300,000  val_return   -77.673  unmet  211.84 kWh  cost   1.75 EUR  jain 0.511  (9.6 min)
+[eval] step  301,056  val_return   -77.542  unmet  211.15 kWh  cost   1.78 EUR  jain 0.514  (10.0 min)
+[done] best val_return -77.542 vs random meta/priority action -34.335 -> does NOT beat random

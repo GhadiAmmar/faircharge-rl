@@ -2,3 +2,5 @@
 # An empty file loads as None: treat it as an empty list.
 # Format (one line per method):
 # - {method: D3QN, algo: d3qn, owner: A, tag: main, action_mode: meta, seeds: [0, 1, 2, 3, 4]}
+- {method: D3QN, algo: d3qn, owner: A, tag: main, action_mode: meta, seeds: [0, 1, 2, 3, 4]}
+- {method: QR-DQN, algo: qrdqn, owner: A, tag: main, action_mode: meta, seeds: [0, 1, 2, 3, 4]}

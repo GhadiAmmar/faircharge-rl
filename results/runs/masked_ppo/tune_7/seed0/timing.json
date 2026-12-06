@@ -1,0 +1,49 @@
+{
+  "wallclock_seconds": 223.79832679999527,
+  "learn_seconds_including_periodic_validation": 177.99765450006817,
+  "training_seconds_excluding_validation": 78.32117060013115,
+  "validation_seconds": 143.72752579988446,
+  "validation_calls": [
+    {
+      "method": "masked_ppo",
+      "seconds": 19.374781999969855,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.57726170006208,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 20.10930659994483,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 20.32439570000861,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 20.290737899951637,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.837570899981074,
+      "during_learn": false
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.73223229998257,
+      "during_learn": false
+    },
+    {
+      "method": "random",
+      "seconds": 4.481238699983805,
+      "during_learn": false
+    }
+  ],
+  "cpu_threads": 2
+}
