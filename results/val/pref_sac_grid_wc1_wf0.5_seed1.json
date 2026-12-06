@@ -19,16 +19,17 @@
   "blocked": 0.21777777777777776,
   "peak_kw": 49.993592500686646,
   "return": -22.377293906919597,
-  "env_steps": 600000,
+  "env_steps": 520000,
   "expert_labels": 0,
-  "wallclock_min": 0.462,
+  "wallclock_min": 0.497,
   "evaluator": "eval.evaluate",
   "w_c": 1.0,
   "w_u": 6.0,
   "w_f": 0.5,
   "checkpoint": "/work/repo/results/runs/pref_sac/pref/seed1/best_model.zip",
-  "run_status": "stopped by the Kaggle time guard (11.3 h) after the 520k-step eval, planned 600k; val_summary written offline by c3_check/finalize_pref.py (EvalTracker.finish, no training)",
+  "run_status": "stopped_by_time_guard",
+  "steps_planned": 600000,
   "data_source": "real",
-  "git_hash": "e662243-dirty",
-  "code_note": "C5 working tree: c/c5-validation-pareto e662243 + TD3 files from c/c4-td3 6ef09c9 + uncommitted C5 changes"
+  "git_hash": "e73163a-dirty",
+  "code_note": "c/c5-validation-pareto e73163a + uncommitted fixes from the PR #20 review (env_steps from val_summary.json)"
 }

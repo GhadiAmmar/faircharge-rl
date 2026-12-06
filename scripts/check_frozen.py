@@ -16,7 +16,7 @@ import sys
 import traceback
 
 from faircharge.eval.methods import (env_config_of_run, load_entry_policy, load_frozen, load_run_config, run_folder,
-                                     scenarios_for)
+                                     run_is_usable, scenarios_for)
 from faircharge.utils import io
 
 
@@ -30,13 +30,19 @@ def check_entry(entry: dict, seed: int, sessions, prices, scenarios) -> str:
     trained_mode = load_run_config(run).get("action_mode")
     if trained_mode and trained_mode != entry["action_mode"]:
         raise ValueError(f"frozen action_mode {entry['action_mode']!r} but the run was trained with {trained_mode!r}")
+    status = str(load_run_config(run).get("status", "missing"))
+    # A run counts unless training failed: "done", or a time-guard stop with its summary written offline (the
+    # pref-SAC runs, 520k of 600k; scripts/finalize_stopped_run.py). C6's run_test.py uses the same rule.
+    if not run_is_usable(status):
+        raise ValueError(f"config.yaml status is {status!r}")
     policy, mode = load_entry_policy(entry, seed)
     cfg = env_config_of_run(run)
     env = EVChargeEnv(cfg, sessions, prices, "val", action_mode=mode, scenarios=scenarios)
     _, s = evaluate(policy, scenarios, cfg, mode, entry["method"], env=env)
     if s["peak_kw"] > cfg.p_max_kw + 1e-6:
         raise ValueError(f"peak {s['peak_kw']:.3f} kW above the station limit {cfg.p_max_kw} kW")
-    return f"return {s['return']:8.3f}  peak {s['peak_kw']:5.1f} kW"
+    note = "done" if status == "done" else "stopped (summary finalized offline)"
+    return f"return {s['return']:8.3f}  peak {s['peak_kw']:5.1f} kW  status: {note}"
 
 
 def main(argv=None) -> int:

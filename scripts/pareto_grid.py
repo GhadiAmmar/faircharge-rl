@@ -56,6 +56,10 @@ def score_seed(run: Path, sessions, prices, scenarios, data_source: str, val_dir
     run_cfg = load_run_config(run)
     seed = int(run.name.removeprefix("seed"))
     mode = run_cfg.get("action_mode", "priority")
+    trained = json.loads((run / "val_summary.json").read_text()) if (run / "val_summary.json").exists() else {}
+    # env steps actually trained: the run's own summary (a time-guard stop reached 520k of a planned 600k);
+    # config.yaml "steps" is only the plan
+    env_steps = trained.get("env_steps", run_cfg.get("steps"))
     policy = load_policy(run)
     env = EVChargeEnv(cfg, sessions, prices, "val", action_mode=mode, scenarios=scenarios)
     out = []
@@ -66,7 +70,8 @@ def score_seed(run: Path, sessions, prices, scenarios, data_source: str, val_dir
             tag = f"grid_{point_name(w_c, w_f)}"
             summary.update(algo="pref_sac", owner="C", tag=tag, seed=seed, split="val", evaluator="eval.evaluate",
                            w_c=w_c, w_u=w_u, w_f=w_f, checkpoint=str(run / "best_model.zip"),
-                           run_status=run_cfg.get("status"), env_steps=run_cfg.get("steps"), expert_labels=0,
+                           run_status=trained.get("status", run_cfg.get("status")), env_steps=env_steps,
+                           steps_planned=run_cfg.get("steps"), expert_labels=0,
                            wallclock_min=round((time.time() - start) / 60, 3), data_source=data_source,
                            git_hash=io.git_hash())
             write_result(val_dir, f"pref_sac_{tag}_seed{seed}", table, summary)

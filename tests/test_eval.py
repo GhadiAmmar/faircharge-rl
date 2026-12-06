@@ -581,3 +581,11 @@ def test_pareto_grid_names_match_d_files(tmp_path):
     (tmp_path / "oracle.json").write_text("{}")
     assert pg.oracle_file(tmp_path, 1.0, 0.5).name == "oracle.json"          # main weights: D's oracle.json
     assert pg.oracle_file(tmp_path, 2.0, 0.0).name == "oracle_grid_wc2_wf0.json"
+
+
+def test_run_is_usable_accepts_done_and_time_guard_stops():
+    from faircharge.eval.methods import run_is_usable
+
+    assert run_is_usable("done")
+    assert run_is_usable("stopped by the Kaggle time guard (11.3 h) after the 520k-step eval, planned 600k; ...")
+    assert not run_is_usable("failed: RuntimeError: boom") and not run_is_usable(None) and not run_is_usable("missing")
