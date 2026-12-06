@@ -34,12 +34,17 @@ Selection rule: highest `val_return` on 450 val scenarios; tie-break lower `unme
 
 Random priority baseline: val_return = -31.125.
 
-## Main runs (next)
+## Main runs (5 x 300k, eval_every 20k)
 
-```bash
-python -m faircharge.rl.train --algo ppo --tag main --seed 0 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
-python -m faircharge.rl.train --algo ppo --tag main --seed 1 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
-python -m faircharge.rl.train --algo ppo --tag main --seed 2 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
-python -m faircharge.rl.train --algo ppo --tag main --seed 3 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
-python -m faircharge.rl.train --algo ppo --tag main --seed 4 --config configs/algos/ppo.yaml --steps 300000 --eval-every 20000
-```
+Config: `configs/algos/ppo.yaml` (from `tune_3`). Requested 300000 steps; actual 301056 (`n_envs=8` x `n_steps=256` rollouts).
+
+| seed | best_val_return | unmet_kwh | best_env_step | beats_random | path |
+|---:|---:|---:|---:|---|---|
+| 0 | -22.910 | 4.04 | 140000 | yes | `results/runs/ppo/main/seed0/` |
+| 1 | **-22.492** | **2.36** | 200000 | yes | `results/runs/ppo/main/seed1/` |
+| 2 | -24.887 | 12.29 | 301056 | yes | `results/runs/ppo/main/seed2/` |
+| 3 | -22.964 | 3.44 | 260000 | yes | `results/runs/ppo/main/seed3/` |
+| 4 | -24.325 | 9.24 | 301056 | yes | `results/runs/ppo/main/seed4/` |
+
+Mean val_return **-23.516**, mean unmet **6.27 kWh**. Best seed: **1**.
+Random priority baseline: val_return = -31.125.
