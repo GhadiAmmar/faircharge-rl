@@ -12,7 +12,7 @@ gae_lambda: 0.95
 clip_range: 0.2
 ent_coef: 0.0
 log_std_init: 0.0
-vec_normalize: {obs: true, reward: true}
+vec_normalize: {obs: true, reward: true, slot_wise: true}
 
 # Search space (draw 8 configurations before tuning starts):
 # learning_rate: [1.0e-4, 3.0e-4]
