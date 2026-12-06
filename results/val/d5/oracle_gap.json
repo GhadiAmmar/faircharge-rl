@@ -2,18 +2,67 @@
   "scenario_release": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
   "manifest_sha256": "7d074fa5668b3d9d23705ea52496077e920f2df3147d851d390692e6a32ee935",
   "scenarios_per_run": 450,
-  "official_rows": 9900,
+  "official_rows": 12150,
+  "official_runs": 27,
+  "main_seeds": {
+    "bc": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "masked_ppo": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "d3qn": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "qrdqn": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "ppo": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
   "missing_methods": {
-    "afap": "No matching main/rules artifacts in the audited inputs",
-    "edf": "No matching main/rules artifacts in the audited inputs",
-    "llf": "No matching main/rules artifacts in the audited inputs",
-    "percar_ppo": "No matching main/rules artifacts in the audited inputs",
-    "ppo": "No matching main/rules artifacts in the audited inputs",
-    "pref_sac": "No matching main/rules artifacts in the audited inputs",
-    "price_llf": "No matching main/rules artifacts in the audited inputs",
-    "rr": "No matching main/rules artifacts in the audited inputs",
-    "sac": "No matching main/rules artifacts in the audited inputs",
-    "td3": "No matching main/rules artifacts in the audited inputs"
+    "afap": "No published fixed-validation rule results in the audited refs",
+    "edf": "No published fixed-validation rule results in the audited refs",
+    "llf": "No published fixed-validation rule results in the audited refs",
+    "percar_ppo": "B4 has no published main validation runs",
+    "pref_sac": "C5 has no published main validation runs",
+    "price_llf": "No published fixed-validation rule results in the audited refs",
+    "rr": "No published fixed-validation rule results in the audited refs",
+    "sac": "C3 published tuning evidence only",
+    "td3": "C4 published tuning evidence only"
+  },
+  "availability_audit_refs": {
+    "main": "93418d60ee91778f9b588f7dd95786cdfe4c6c4b",
+    "b4_percar_ppo": "b25e2018e7d910d815b688cd162a120970d5a020",
+    "c3_sac_tuning": "9d6e163ecddcde97618d89ea19e3c601b9168d54",
+    "c4_td3": "1f7b1fc3b14f37455eb2fe3c737ba87f377c47d0",
+    "c5_validation_pareto": "b25e2018e7d910d815b688cd162a120970d5a020"
+  },
+  "matched_ab4_reference": {
+    "commit": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65",
+    "path": "results/tables/ab4_matched_summary.csv",
+    "sha256": "8d9455eea3d5a19ec916d907faaa5e9cacb95a62e6a37a487b743eed37353af1"
   },
   "excluded": [
     "tuning runs",
@@ -28,7 +77,7 @@
   "sources": {
     "val/oracle.json": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/oracle.json",
-      "sha256": "bfda5a559807a46d7a138271651d3def8b5c627b6f44b3ab7b4301392495f41c"
+      "sha256": "a4768556d3173a63a3e6055d9a0a3a09316b48ebdcbdd9160fb45ad0fd812c96"
     },
     "val/oracle_per_scenario.parquet": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/oracle_per_scenario.parquet",
@@ -36,7 +85,7 @@
     },
     "val/mpc.json": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/mpc.json",
-      "sha256": "e5563c3e73086cb8dc211c679522188ce36a4190ea6b3130a92750bb44b5dffe"
+      "sha256": "16d6a7656fa675cd71ab7e26ea088e8ecc1de58b73e90a1061d1bf226cd689a5"
     },
     "val/mpc_per_scenario.parquet": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/val/mpc_per_scenario.parquet",
@@ -44,11 +93,11 @@
     },
     "runs/bc/main/seed0/config.yaml": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed0/config.yaml",
-      "sha256": "8b555e0f0f3ed45598af31763446d8e4b1c5eeb5493ffe0405d61dedd0607650"
+      "sha256": "dd079bf70d83a440aa83e807a3ae00c456043ffa820152b9deff4fa2a19ef228"
     },
     "runs/bc/main/seed0/val_summary.json": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed0/val_summary.json",
-      "sha256": "b14dc8d2e51827f00e28db122b4bb5063489306c97dbcbe81e90a34d2af9f09a"
+      "sha256": "c57bd0a75277cb55814c9fe9161201b786c02000ae4b60334cd7a36d298b05d6"
     },
     "runs/bc/main/seed0/val_per_scenario.parquet": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed0/val_per_scenario.parquet",
@@ -56,11 +105,11 @@
     },
     "runs/bc/main/seed1/config.yaml": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed1/config.yaml",
-      "sha256": "2af92fa41bd85ac60c2466c81bd3df819d6d4949fd38840b5a09f4cb224ada0e"
+      "sha256": "ad2272274375d9aaceee0f9d01a4650358df4ec1738de34d6e1a4f5e8be013d0"
     },
     "runs/bc/main/seed1/val_summary.json": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed1/val_summary.json",
-      "sha256": "29ebea2e1f22c5dc0f4c50a5e61dd050b531bcb769decdb5321759af48595774"
+      "sha256": "372d0d89f87042c8a75f0ac2ce1356fb4980ea45a7b39cef0b78de63979bb324"
     },
     "runs/bc/main/seed1/val_per_scenario.parquet": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed1/val_per_scenario.parquet",
@@ -68,11 +117,11 @@
     },
     "runs/bc/main/seed2/config.yaml": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed2/config.yaml",
-      "sha256": "311d23b5e84059c8b0670773799ebfc818bae4443e8fbcd584f0b1ae218f9c85"
+      "sha256": "99d883f77ff0331262c1ba696e55e70f0458515255ba5fcde3a002036172eb5a"
     },
     "runs/bc/main/seed2/val_summary.json": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed2/val_summary.json",
-      "sha256": "b59039743390ecc2a31e928f2a8502d241cf745b4bf362d9759dc3f3d9a802fd"
+      "sha256": "681de6b32e26bc2ffea32f904bb6201ddf8b350551a47f41f83654fe4cc4980f"
     },
     "runs/bc/main/seed2/val_per_scenario.parquet": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed2/val_per_scenario.parquet",
@@ -80,11 +129,11 @@
     },
     "runs/bc/main/seed3/config.yaml": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed3/config.yaml",
-      "sha256": "21a61c43afd0750542f7ea66f2b5b4087fdc6b5c909b00a35478de7086c20d73"
+      "sha256": "7d676681a125e99cc060631f08b52c05d05ad5ab33a2d5fde1bfb63138615015"
     },
     "runs/bc/main/seed3/val_summary.json": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed3/val_summary.json",
-      "sha256": "4045b0da9ca353ad6d019c3a13a8b3c6878de17c2e7d9e89362056fe28ac8264"
+      "sha256": "98c727f4fb37a3246e346caa3105621bbce28ca4f6ce26d20b01e4bd326bd2a9"
     },
     "runs/bc/main/seed3/val_per_scenario.parquet": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed3/val_per_scenario.parquet",
@@ -92,74 +141,74 @@
     },
     "runs/bc/main/seed4/config.yaml": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed4/config.yaml",
-      "sha256": "0fe123b610187bd72f28d212cfa3613c0bf1e868c1ad85ebdda296d8d32243ee"
+      "sha256": "200290fe15956d5fbdea70ef8900956301cf3011bc3930ebe969506481649d26"
     },
     "runs/bc/main/seed4/val_summary.json": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed4/val_summary.json",
-      "sha256": "b745bce9c5a17fb6a34bd0979a1eae0235dcff2867d8754163a6f1d751760613"
+      "sha256": "9f78ae570e328f3e0295727b1d6aded12012fd7d05e0e3cc10818ae160328791"
     },
     "runs/bc/main/seed4/val_per_scenario.parquet": {
       "source": "a316faaf03e73d2a13a4f85d6429a11e5eedda33:results/runs/bc/main/seed4/val_per_scenario.parquet",
       "sha256": "fc9ac82c1d90b348fca0a48f03d090f8913647f0a9a445e423c23464300d9e37"
     },
     "runs/masked_ppo/main/seed0/config.yaml": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed0\\config.yaml",
-      "sha256": "7b8da54b12d8b7fbb1b516e8b50a44a2c134fa77b76904f9dc11f5dd3808b4ba"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed0/config.yaml",
+      "sha256": "388bf0111b5e4a2936c3f74cd8b85cafcdaa8383510640bf725356da4f86bd17"
     },
     "runs/masked_ppo/main/seed0/val_summary.json": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed0\\val_summary.json",
-      "sha256": "6a58d6d26d81f01056b44392695cf3231dec6e71c67420068207482aeadd1e34"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed0/val_summary.json",
+      "sha256": "2b1798c8f07b24b6d8c629fbe67a4574041526d484aa5d69b03769c3303f9bd5"
     },
     "runs/masked_ppo/main/seed0/val_per_scenario.parquet": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed0\\val_per_scenario.parquet",
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed0/val_per_scenario.parquet",
       "sha256": "4164b19df7405ef025de29c820f344576ca2e103683a27149e8b4fb4f4c8f316"
     },
     "runs/masked_ppo/main/seed1/config.yaml": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed1\\config.yaml",
-      "sha256": "da57eee42c8e936e4c78c28798369a00f49ced77fe7a9ea5545ebdcde191fb3f"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed1/config.yaml",
+      "sha256": "495d4e0f74fad5fe732e491df30c4ab08eb8a620cd3eaecc4b93137237b6bad5"
     },
     "runs/masked_ppo/main/seed1/val_summary.json": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed1\\val_summary.json",
-      "sha256": "3823ce50eee2c131decb00d00deb4a6926a03353b5646674d3827837fe63a29c"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed1/val_summary.json",
+      "sha256": "b24002182c31f6b89c67b6f8f3926ca350627c0bc3e2111929d6b8ae22c4405a"
     },
     "runs/masked_ppo/main/seed1/val_per_scenario.parquet": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed1\\val_per_scenario.parquet",
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed1/val_per_scenario.parquet",
       "sha256": "80d50981a23426f0edb840c2b81831c9ae6bdc1112ac7bf0c1f1e647de377e39"
     },
     "runs/masked_ppo/main/seed2/config.yaml": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed2\\config.yaml",
-      "sha256": "45f4452a3e2b06b4885b76c6ce589b9a9172a8de4fc73c4c3ac6e075d433d448"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed2/config.yaml",
+      "sha256": "98ca7c4a2bc89e4578e77dc87f7dfe5a767381d07bc62816297f07e374341999"
     },
     "runs/masked_ppo/main/seed2/val_summary.json": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed2\\val_summary.json",
-      "sha256": "a8397fd508dfa59df24cffe459e425c834a7604e2b1dfa673463fc4ede01f7e6"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed2/val_summary.json",
+      "sha256": "d82da653ad7d3c690839c46c9c22ba3c30ab99e66550ff78793cffaecebb6041"
     },
     "runs/masked_ppo/main/seed2/val_per_scenario.parquet": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed2\\val_per_scenario.parquet",
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed2/val_per_scenario.parquet",
       "sha256": "4bb6d4394725ccd19957c9f58fffb5bdf4a2bed747cc72e42a031fbc5a8fb416"
     },
     "runs/masked_ppo/main/seed3/config.yaml": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed3\\config.yaml",
-      "sha256": "c6f206e6333371bcff3fccf6f4cc2249fa952ce4ed08b37b7c5703bd3101f049"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed3/config.yaml",
+      "sha256": "8503ba761ef79cf9ab7c9bfc424494b0b2d20f78c37666f958738b4ca75812b2"
     },
     "runs/masked_ppo/main/seed3/val_summary.json": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed3\\val_summary.json",
-      "sha256": "bca1f0bae20cbe33b59dfaa16de1e8630b9c4fe131cc795f8ebe70cb5c9620a1"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed3/val_summary.json",
+      "sha256": "d0f80c718202ed022d15457aa987343ceded5a162e7696df66c6ed0d62a8564a"
     },
     "runs/masked_ppo/main/seed3/val_per_scenario.parquet": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed3\\val_per_scenario.parquet",
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed3/val_per_scenario.parquet",
       "sha256": "1a08cb2fa007f547bdc173da2e083875fe9c171b272867794d661008d680ed76"
     },
     "runs/masked_ppo/main/seed4/config.yaml": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed4\\config.yaml",
-      "sha256": "a24792be2fc7125fae795885d9a75c978c6163f82ab67c9e2e06f50ee5f5ea5a"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed4/config.yaml",
+      "sha256": "251d3bfd56275cc12f32fc625bd2411f9ab85c0888b4e51dcee45486ab2fc416"
     },
     "runs/masked_ppo/main/seed4/val_summary.json": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed4\\val_summary.json",
-      "sha256": "8a02935c84a6f384326cb01c9afc5b5dea0044933946c43b8d53ca6e21fe5137"
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed4/val_summary.json",
+      "sha256": "7286c477d2b5dca442fa76d041a206113a9b87e83ca144a20b0abc34571a719f"
     },
     "runs/masked_ppo/main/seed4/val_per_scenario.parquet": {
-      "source": "C:\\Users\\laras\\faircharge-d4\\results\\runs\\masked_ppo\\main\\seed4\\val_per_scenario.parquet",
+      "source": "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65:results/runs/masked_ppo/main/seed4/val_per_scenario.parquet",
       "sha256": "70cee6305bfc84c1ab5684ca830d2f75ee8aaaa82a16554a102bd0dccfea5739"
     },
     "runs/d3qn/main/seed0/config.yaml": {
@@ -281,6 +330,66 @@
     "runs/qrdqn/main/seed4/val_per_scenario.parquet": {
       "source": "bc3f3659d0af446bd3178abb14eb52abef2b2276:results/runs/qrdqn/main/seed4/val_per_scenario.parquet",
       "sha256": "315fcda01ad812e300af26462f16d028b67fb1734daf869bdc4dc1b60a4cfd97"
+    },
+    "runs/ppo/main/seed0/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed0/config.yaml",
+      "sha256": "008e75eb558caa1d6c0bd6c5301abcd63cb72cdc69d852648debe018a7dba172"
+    },
+    "runs/ppo/main/seed0/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed0/val_summary.json",
+      "sha256": "848c9666994a25b5db475d4d9f505ae444ba316215f5c7e2838ee072866d23a7"
+    },
+    "runs/ppo/main/seed0/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed0/val_per_scenario.parquet",
+      "sha256": "9e983eb81ce7936045690c4b718bf02b8548fd9a598e357aff98a3bf07bc1ae8"
+    },
+    "runs/ppo/main/seed1/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed1/config.yaml",
+      "sha256": "c9bcd6b762e0b0689faa16182924b3111011467a6557b1d51c3b356c7c2bc6b0"
+    },
+    "runs/ppo/main/seed1/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed1/val_summary.json",
+      "sha256": "24a06920e906a304a9237ec082c418491beb9d4a968d74db51b288a833a7f62f"
+    },
+    "runs/ppo/main/seed1/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed1/val_per_scenario.parquet",
+      "sha256": "afefadbdc629ab0d2b231f64246a23ae4fab120404c462218c892d9340c29c8f"
+    },
+    "runs/ppo/main/seed2/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed2/config.yaml",
+      "sha256": "f04a01c7c931590f7117dbf93f48840e6399f35af5eb266ede09b59331795932"
+    },
+    "runs/ppo/main/seed2/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed2/val_summary.json",
+      "sha256": "5dbc5ba944bfe2082867be5e587de24343c87d94a12ac24e002f79f0cc4319bd"
+    },
+    "runs/ppo/main/seed2/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed2/val_per_scenario.parquet",
+      "sha256": "d7eb703a240a7ced6e4b17fe79cb8fee1e2ebe713546a34b959d55b5f9a65126"
+    },
+    "runs/ppo/main/seed3/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed3/config.yaml",
+      "sha256": "dbaa89da08c70e81f4d568779288ed4f0e7a075d32638cda7d6fdc2a3a33fad4"
+    },
+    "runs/ppo/main/seed3/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed3/val_summary.json",
+      "sha256": "aa339f0b6e436eb75b9d223c3a5d9894283c189cd0a90011cefd95027ded93a7"
+    },
+    "runs/ppo/main/seed3/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed3/val_per_scenario.parquet",
+      "sha256": "2a843100caa6b750aa35acc8aec0d14cc8623e72bbd89858c4eacd4d822dcc61"
+    },
+    "runs/ppo/main/seed4/config.yaml": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed4/config.yaml",
+      "sha256": "04d1c17fa9f69ddcc2cf71601685debfffe5133ac699c54786e6e4306ae9ff06"
+    },
+    "runs/ppo/main/seed4/val_summary.json": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed4/val_summary.json",
+      "sha256": "6b037d54b6ae5ad2fbfb4fe14127ed5711c7841d01b9decba1c685ae14165ac9"
+    },
+    "runs/ppo/main/seed4/val_per_scenario.parquet": {
+      "source": "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb:results/runs/ppo/main/seed4/val_per_scenario.parquet",
+      "sha256": "bdad0834c223865a6aa2e9b49ea210e9f04ede1b36ccff4e70c805a839a650c4"
     }
   }
 }

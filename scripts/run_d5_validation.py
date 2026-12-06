@@ -25,7 +25,22 @@ ROOT = io.REPO_ROOT
 D3 = "a316faaf03e73d2a13a4f85d6429a11e5eedda33"
 B2 = "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5"
 A5 = "bc3f3659d0af446bd3178abb14eb52abef2b2276"
+B3 = "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb"
+D4 = "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65"
 D4_RESULTS = ROOT.parent / "faircharge-d4" / "results"
+MAIN_RUNS = {"bc": D3, "masked_ppo": D4, "d3qn": A5, "qrdqn": A5, "ppo": B3}
+AB4_SUMMARY = "results/tables/ab4_matched_summary.csv"
+UNAVAILABLE = {
+    "afap": "No published fixed-validation rule results in the audited refs",
+    "edf": "No published fixed-validation rule results in the audited refs",
+    "llf": "No published fixed-validation rule results in the audited refs",
+    "price_llf": "No published fixed-validation rule results in the audited refs",
+    "rr": "No published fixed-validation rule results in the audited refs",
+    "percar_ppo": "B4 has no published main validation runs",
+    "pref_sac": "C5 has no published main validation runs",
+    "sac": "C3 published tuning evidence only",
+    "td3": "C4 published tuning evidence only",
+}
 META = ROOT / "results/val/d5"
 TABLES = ROOT / "results/tables"
 FIGURES = ROOT / "results/figures"
@@ -221,24 +236,18 @@ def gap_inputs(staging):
         target = staging / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
-        if target.name.endswith(("_per_scenario.parquet", "val_summary.json", "config.yaml", "oracle.json", "mpc.json")):
-            sources[path] = {"source": source, "sha256": digest(content)}
+        sources[path] = {"source": source, "sha256": digest(content)}
 
     for method in ("oracle", "mpc"):
         for ext in (".json", "_per_scenario.parquet"):
             path = f"val/{method}{ext}"
-            add(path, (ROOT / "results" / path).read_bytes(), f"{D3}:results/{path}")
-    for method in ("bc", "masked_ppo", "d3qn", "qrdqn"):
+            add(path, git_blob(D3, f"results/{path}"), f"{D3}:results/{path}")
+    for method, commit in MAIN_RUNS.items():
         for seed in range(5):
             folder = f"runs/{method}/main/seed{seed}"
             for name in ("config.yaml", "val_summary.json", "val_per_scenario.parquet"):
                 path = f"{folder}/{name}"
-                if method in ("d3qn", "qrdqn"):
-                    add(path, git_blob(A5, f"results/{path}"), f"{A5}:results/{path}")
-                else:
-                    base = D4_RESULTS if method == "masked_ppo" else ROOT / "results"
-                    source = str(base / path) if method == "masked_ppo" else f"{D3}:results/{path}"
-                    add(path, (base / path).read_bytes(), source)
+                add(path, git_blob(commit, f"results/{path}"), f"{commit}:results/{path}")
     return sources
 
 
@@ -249,8 +258,12 @@ def oracle_gap():
         sources = gap_inputs(staging)
         collected = collect(staging, "val")
         rows = main_rows(collected)
-        if len(rows) != 22 or rows.duplicated(["key", "seed"]).any() or collected.attrs["skipped"]:
-            raise ValueError(f"Missing or rejected validation artifacts: {collected.attrs['skipped']}")
+        expected_runs = {("oracle", 0), ("mpc", 0)}
+        expected_runs.update((method, seed) for method in MAIN_RUNS for seed in range(5))
+        run_keys = set(rows[["key", "seed"]].itertuples(index=False, name=None))
+        if run_keys != expected_runs or len(rows) != len(expected_runs) or collected.attrs["skipped"]:
+            raise ValueError(f"Missing, duplicated or rejected validation runs: {collected.attrs['skipped']}")
+        ppo_config = yaml.safe_load(git_blob(B3, "configs/algos/ppo_tune/tune_3.yaml"))
         frames = {}
         for row in rows.to_dict("records"):
             method, seed, path = row["key"], row["seed"], Path(row["_table"])
@@ -259,12 +272,18 @@ def oracle_gap():
                 config = io.load_yaml(path.with_name("config.yaml"))
                 env = config["env_cfg"]
                 if (config["data_source"] != "real" or config["status"] != "done"
+                        or config["tag"] != "main" or config["seed"] != seed
                         or (env["w_c"], env["w_u"], env["w_f"], env["thin_q"])
                         != (1.0, 6.0, 0.5, 0.516109375)):
                     raise ValueError(f"Default-weight validation protocol mismatch: {method} seed {seed}")
+                if method == "ppo" and (config["algo_cfg"] != ppo_config
+                                        or config["steps"] != 300_000 or row["env_steps"] != 301_056):
+                    raise ValueError(f"PPO configuration or step accounting differs: seed {seed}")
             data = align(table, cases, f"{method}/{seed}")[METRICS]
             if not np.isfinite(data.to_numpy()).all():
                 raise ValueError(f"Nonfinite metric: {method}/{seed}")
+            np.testing.assert_allclose(data.mean().to_numpy(), [row[name] for name in METRICS],
+                                       atol=1e-9, rtol=1e-9, err_msg=f"{method}/{seed} metrics")
             frames[method, seed] = data
 
     ref = frames["oracle", 0]
@@ -277,6 +296,8 @@ def oracle_gap():
         delta.insert(0, "method", method)
         paired.append(delta)
     paired = pd.concat(paired, ignore_index=True)
+    if len(paired) != 12_150:
+        raise ValueError("Expected 12,150 scenario pairs from 27 validation runs")
     gaps = ["cost_gap_eur_day", "unmet_gap_kwh_day", "jain_shortfall"]
     per_seed = paired.groupby(["method", "seed"], dropna=False)[gaps].mean().reset_index()
     summary = per_seed.groupby("method")[gaps].agg(["mean", "std"])
@@ -288,8 +309,18 @@ def oracle_gap():
     unavailable = sorted(set(plot_style.LABELS) - set(paired.method))
     record("oracle_gap", {"scenario_release": B2, "manifest_sha256": manifest_hash,
                           "scenarios_per_run": len(cases), "official_rows": len(paired),
-                          "missing_methods": {m: "No matching main/rules artifacts in the audited inputs"
-                                              for m in unavailable},
+                          "official_runs": len(per_seed),
+                          "main_seeds": {method: list(range(5)) for method in MAIN_RUNS},
+                          "missing_methods": {m: UNAVAILABLE[m] for m in unavailable},
+                          "availability_audit_refs": {
+                              "main": "93418d60ee91778f9b588f7dd95786cdfe4c6c4b",
+                              "b4_percar_ppo": "b25e2018e7d910d815b688cd162a120970d5a020",
+                              "c3_sac_tuning": "9d6e163ecddcde97618d89ea19e3c601b9168d54",
+                              "c4_td3": "1f7b1fc3b14f37455eb2fe3c737ba87f377c47d0",
+                              "c5_validation_pareto": "b25e2018e7d910d815b688cd162a120970d5a020"},
+                          "matched_ab4_reference": {
+                              "commit": D4, "path": AB4_SUMMARY,
+                              "sha256": digest(git_blob(D4, AB4_SUMMARY))},
                           "excluded": ["tuning runs", "oracle weight grid", "ablation runs"],
                           "gap_definition": {"cost": "method minus oracle", "unmet": "method minus oracle",
                                              "jain": "oracle minus method"},
