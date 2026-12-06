@@ -69,23 +69,87 @@ def test_reload_is_deterministic_and_gives_a_valid_action(run):
 
 
 def test_shared_encoder_is_permutation_equivariant():
-    """Swapping two occupied-style slot blocks swaps the matching priority outputs."""
+    """Swapping occupied slots permutes priorities; budget and critic context stay fixed."""
     from faircharge.rl.percar_policy import PercarMlpExtractor
 
     torch = pytest.importorskip("torch")
     enc = PercarMlpExtractor(encoder_hidden=32)
     enc.eval()
     obs = torch.zeros(1, 121)
-    # Distinct features in slots 0 and 1 (7 dims each).
+    # Distinct occupied features in slots 0 and 1 (7 dims each).
     obs[0, 0:7] = torch.tensor([1.0, 0.5, 0.2, 0.1, 0.3, 0.4, 0.6])
     obs[0, 7:14] = torch.tensor([1.0, 0.9, 0.8, 0.7, 0.1, 0.2, 0.3])
     obs[0, 112:121] = 0.5
     with torch.no_grad():
         mean = enc.forward_actor(obs)
+        ctx = enc.forward_critic(obs)
         swapped = obs.clone()
         swapped[0, 0:7] = obs[0, 7:14]
         swapped[0, 7:14] = obs[0, 0:7]
         mean_s = enc.forward_actor(swapped)
-    assert torch.allclose(mean[0, 0], mean_s[0, 0])  # budget ignores slot order
+        ctx_s = enc.forward_critic(swapped)
+    assert torch.allclose(mean[0, 0], mean_s[0, 0])  # budget from c ignores slot order
+    assert torch.allclose(ctx, ctx_s)  # occupied pooled context is permutation-invariant
     assert torch.allclose(mean[0, 1], mean_s[0, 2])
     assert torch.allclose(mean[0, 2], mean_s[0, 1])
+
+
+def test_occupied_pooled_context_feeds_all_heads_and_excludes_empty_slots():
+    """Playbook: c = masked_mean(h_j | occupied) || g; ψ([h_j,c]), β(c), V features = c."""
+    from faircharge.rl.percar_policy import PercarMlpExtractor
+
+    torch = pytest.importorskip("torch")
+    enc = PercarMlpExtractor(encoder_hidden=32)
+    enc.eval()
+    obs = torch.zeros(1, 121)
+    obs[0, 0:7] = torch.tensor([1.0, 0.5, 0.2, 0.1, 0.3, 0.4, 0.6])  # occupied
+    obs[0, 7:14] = torch.tensor([0.0, 0.9, 0.8, 0.7, 0.1, 0.2, 0.3])  # empty
+    obs[0, 112:121] = torch.linspace(0.1, 0.9, 9)
+    with torch.no_grad():
+        h, context, occ = enc._encode(obs)
+        actor = enc.forward_actor(obs)
+        critic = enc.forward_critic(obs)
+    assert occ[0, 0, 0] == 1.0 and occ[0, 1, 0] == 0.0
+    assert torch.allclose(context, critic)
+    assert torch.allclose(context[0, -9:], obs[0, 112:121])
+    # Empty slot must not contribute to the pooled half of c.
+    assert torch.allclose(context[0, :32], h[0, 0])
+    # β(c) and ψ([h_j, c]) both depend on occupied context (not empty-slot mean).
+    c_exp = context.unsqueeze(1).expand(-1, 16, -1)
+    with torch.no_grad():
+        pri = enc.priority_head(torch.cat([h, c_exp], dim=-1)).squeeze(-1)
+        bud = enc.budget_head(context)
+    assert torch.allclose(actor[0, 0], bud[0, 0])
+    assert torch.allclose(actor[0, 1:], pri[0])
+    # Perturbing an empty slot leaves c (and therefore β / critic) unchanged.
+    obs_empty_touch = obs.clone()
+    obs_empty_touch[0, 8] = 0.42
+    with torch.no_grad():
+        _h2, context2, _ = enc._encode(obs_empty_touch)
+        actor2 = enc.forward_actor(obs_empty_touch)
+    assert torch.allclose(context, context2)
+    assert torch.allclose(actor[0, 0], actor2[0, 0])
+
+
+def test_log_std_is_in_optimizer_and_updates():
+    """Live Gaussian log_std must be an optimizer Parameter that receives gradients."""
+    torch = pytest.importorskip("torch")
+    from faircharge.env.ev_env import EVChargeEnv
+    from faircharge.env.fixtures import fixture_dataset
+    from faircharge.rl.percar_policy import make_percar_policy
+    from faircharge.utils.config import EnvConfig
+    from stable_baselines3 import PPO
+    from stable_baselines3.common.vec_env import DummyVecEnv
+
+    sessions, prices = fixture_dataset()
+
+    def _make():
+        return EVChargeEnv(EnvConfig(), sessions, prices, "train", action_mode="priority")
+
+    policy_cls = make_percar_policy(encoder_hidden=32, log_std_init=0.0)
+    model = PPO(policy_cls, DummyVecEnv([_make]), n_steps=64, batch_size=32, n_epochs=1, seed=0)
+    assert any(p is model.policy.log_std for g in model.policy.optimizer.param_groups for p in g["params"])
+    before = model.policy.log_std.detach().clone()
+    model.learn(total_timesteps=256)
+    after = model.policy.log_std.detach()
+    assert not torch.allclose(before, after), "log_std should move when it is in the optimizer"
