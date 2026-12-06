@@ -1,0 +1,19 @@
+[harness] ppo tag=ab3 seed=2 steps=300,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=3d4bb13f1911747a1bc6c2c9817b5e4714584ac3
+[harness] run folder: C:\Users\msi\Desktop\Reinforcement Learning Project\faircharge-rl\results\runs\ppo\ab3\seed2
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -58.839  unmet  129.34 kWh  cost   5.16 EUR  jain 0.680  (0.9 min)
+[eval] step   40,000  val_return   -39.613  unmet   61.46 kWh  cost   7.82 EUR  jain 0.851  (2.3 min)
+[eval] step   60,000  val_return   -35.717  unmet   48.70 kWh  cost   8.39 EUR  jain 0.882  (2.8 min)
+[eval] step   80,000  val_return   -34.715  unmet   44.97 kWh  cost   8.53 EUR  jain 0.892  (3.5 min)
+[eval] step  100,000  val_return   -32.972  unmet   38.32 kWh  cost   8.86 EUR  jain 0.916  (5.3 min)
+[eval] step  120,000  val_return   -29.873  unmet   28.02 kWh  cost   9.35 EUR  jain 0.946  (6.9 min)
+[eval] step  140,000  val_return   -29.368  unmet   26.20 kWh  cost   9.44 EUR  jain 0.946  (9.2 min)
+[eval] step  160,000  val_return   -26.777  unmet   17.73 kWh  cost   9.90 EUR  jain 0.967  (11.0 min)
+[eval] step  180,000  val_return   -26.941  unmet   17.89 kWh  cost   9.87 EUR  jain 0.963  (13.0 min)
+[eval] step  200,000  val_return   -25.662  unmet   13.65 kWh  cost  10.09 EUR  jain 0.974  (13.9 min)
+[eval] step  220,000  val_return   -25.636  unmet   13.49 kWh  cost  10.11 EUR  jain 0.973  (14.7 min)
+[eval] step  240,000  val_return   -25.549  unmet   13.25 kWh  cost  10.06 EUR  jain 0.973  (15.5 min)
+[eval] step  260,000  val_return   -26.239  unmet   15.40 kWh  cost   9.88 EUR  jain 0.965  (17.0 min)
+[eval] step  280,000  val_return   -25.431  unmet   12.57 kWh  cost  10.00 EUR  jain 0.969  (18.5 min)
+[eval] step  300,000  val_return   -25.081  unmet   11.52 kWh  cost  10.02 EUR  jain 0.969  (20.6 min)
+[eval] step  301,056  val_return   -25.196  unmet   11.86 kWh  cost  10.01 EUR  jain 0.970  (21.6 min)

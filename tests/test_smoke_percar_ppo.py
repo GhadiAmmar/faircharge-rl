@@ -24,7 +24,7 @@ SMALL = {
     "clip_range": 0.2,
     "ent_coef": 0.0,
     "log_std_init": 0.0,
-    "vec_normalize": {"obs": True, "reward": True},
+    "vec_normalize": {"obs": True, "reward": True, "slot_wise": True},
 }
 
 
@@ -129,6 +129,66 @@ def test_occupied_pooled_context_feeds_all_heads_and_excludes_empty_slots():
         actor2 = enc.forward_actor(obs_empty_touch)
     assert torch.allclose(context, context2)
     assert torch.allclose(actor[0, 0], actor2[0, 0])
+
+
+def test_slot_wise_norm_is_permutation_equivariant():
+    """Flat per-index norm breaks equivariance; shared slot-feature stats preserve it."""
+    from faircharge.rl.common import FrozenObsNorm, SlotSharedRunningMeanStd
+
+    rms = SlotSharedRunningMeanStd()
+    # Asymmetric raw traffic: many samples with high values only in slot 0.
+    batch = np.zeros((64, 121), dtype=np.float64)
+    batch[:, 0:7] = np.linspace(0.0, 2.0, 64)[:, None]
+    batch[:, 7:14] = 0.1
+    batch[:, 112:121] = 0.5
+    rms.update(batch)
+    # Shared stats => identical mean/var for feature k across every slot.
+    for k in range(7):
+        assert abs(rms.mean[k] - rms.mean[7 + k]) < 1e-12
+        assert abs(rms.var[k] - rms.var[7 + k]) < 1e-12
+    norm = FrozenObsNorm(rms.mean, rms.var)
+    obs = np.zeros(121, dtype=np.float32)
+    obs[0:7] = [1.0, 0.5, 0.2, 0.1, 0.3, 0.4, 0.6]
+    obs[7:14] = [1.0, 0.9, 0.8, 0.7, 0.1, 0.2, 0.3]
+    obs[112:121] = 0.5
+    swapped = obs.copy()
+    swapped[0:7], swapped[7:14] = obs[7:14].copy(), obs[0:7].copy()
+    n, ns = norm(obs), norm(swapped)
+    np.testing.assert_allclose(n[0:7], ns[7:14], atol=1e-6)
+    np.testing.assert_allclose(n[7:14], ns[0:7], atol=1e-6)
+    np.testing.assert_allclose(n[112:121], ns[112:121], atol=1e-6)
+
+
+def test_normalized_policy_permutation_equivariant():
+    """Full eval path: slot-wise FrozenObsNorm then PercarMlpExtractor stays equivariant."""
+    from faircharge.rl.common import FrozenObsNorm, SlotSharedRunningMeanStd
+    from faircharge.rl.percar_policy import PercarMlpExtractor
+
+    torch = pytest.importorskip("torch")
+    rms = SlotSharedRunningMeanStd()
+    batch = np.random.default_rng(0).normal(size=(128, 121))
+    # Mark slots 0/1 occupied often so encoder sees realistic flags.
+    batch[:, 0] = 1.0
+    batch[:, 7] = 1.0
+    rms.update(batch)
+    norm = FrozenObsNorm(rms.mean, rms.var)
+    enc = PercarMlpExtractor(encoder_hidden=32)
+    enc.eval()
+    obs = np.zeros(121, dtype=np.float32)
+    obs[0:7] = [1.0, 0.5, 0.2, 0.1, 0.3, 0.4, 0.6]
+    obs[7:14] = [1.0, 0.9, 0.8, 0.7, 0.1, 0.2, 0.3]
+    obs[112:121] = 0.5
+    swapped = obs.copy()
+    swapped[0:7], swapped[7:14] = obs[7:14].copy(), obs[0:7].copy()
+    with torch.no_grad():
+        mean = enc.forward_actor(torch.as_tensor(norm(obs)).unsqueeze(0))
+        mean_s = enc.forward_actor(torch.as_tensor(norm(swapped)).unsqueeze(0))
+        ctx = enc.forward_critic(torch.as_tensor(norm(obs)).unsqueeze(0))
+        ctx_s = enc.forward_critic(torch.as_tensor(norm(swapped)).unsqueeze(0))
+    assert torch.allclose(mean[0, 0], mean_s[0, 0], atol=1e-5)
+    assert torch.allclose(ctx, ctx_s, atol=1e-5)
+    assert torch.allclose(mean[0, 1], mean_s[0, 2], atol=1e-5)
+    assert torch.allclose(mean[0, 2], mean_s[0, 1], atol=1e-5)
 
 
 def test_log_std_is_in_optimizer_and_updates():
