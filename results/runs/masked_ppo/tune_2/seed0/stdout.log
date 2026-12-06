@@ -1,0 +1,10 @@
+[harness] masked_ppo tag=tune_2 seed=0 steps=100,000 action_mode=meta data=real val=450 scenarios (data/scenarios_val.json) git=374964a099bec546acb3907624a0d778aaef3e39-dirty
+[harness] run folder: C:\Users\laras\faircharge-d4\results\runs\masked_ppo\tune_2\seed0
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -22.267  unmet    1.11 kWh  cost  10.67 EUR  jain 0.998  (0.6 min)
+[eval] step   40,000  val_return   -22.306  unmet    1.27 kWh  cost  10.67 EUR  jain 0.998  (1.2 min)
+[eval] step   60,000  val_return   -22.291  unmet    1.22 kWh  cost  10.67 EUR  jain 0.998  (1.7 min)
+[eval] step   80,000  val_return   -22.533  unmet    2.00 kWh  cost  10.61 EUR  jain 0.996  (2.3 min)
+[eval] step  100,000  val_return   -22.508  unmet    2.08 kWh  cost  10.60 EUR  jain 0.996  (2.9 min)
+[eval] step  100,352  val_return   -22.352  unmet    1.55 kWh  cost  10.63 EUR  jain 0.997  (3.3 min)
+[done] best val_return -22.267 vs random meta/priority action -27.048 -> beats random

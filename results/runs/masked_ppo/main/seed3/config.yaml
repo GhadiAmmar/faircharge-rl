@@ -1,0 +1,54 @@
+algo: masked_ppo
+tag: main
+seed: 3
+steps: 300000
+eval_every: 20000
+action_mode: meta
+config_file: configs\algos\masked_ppo_tuned.yaml
+algo_cfg:
+  algo: masked_ppo
+  action_mode: meta
+  net_arch:
+  - 128
+  - 128
+  learning_rate: 0.0003
+  n_steps: 512
+  batch_size: 256
+  n_epochs: 10
+  ent_coef: 0.0
+  n_envs: 1
+env_cfg:
+  n_ports: 16
+  rate_kw: 7.0
+  p_max_kw: 50.0
+  dt_h: 0.25
+  steps_per_day: 96
+  e_norm_kwh: 20
+  t_norm_h: 12
+  w_c: 1.0
+  w_u: 6.0
+  w_f: 0.5
+  gamma: 0.99
+  sort_slots_by: laxity
+  price_lookahead_h: 4
+  urgency_shield: false
+  pref_cond: false
+  overload_penalty: 0.0
+  thin_q: 0.516109375
+env_overrides: {}
+data_source: real
+val_scenarios: data/scenarios_val.json
+n_val_scenarios: 450
+git_hash: 374964a099bec546acb3907624a0d778aaef3e39-dirty
+versions:
+  python: 3.11.9
+  numpy: 2.4.6
+  pandas: 3.1.2
+  gymnasium: 1.4.0
+  torch: 2.15.0+cpu
+  stable_baselines3: 2.9.2
+  sb3_contrib: 2.9.2
+command: python -m faircharge.rl.train --tag main --seed 3
+started: '2026-12-05T21:19:15+00:00'
+status: done
+wallclock_min: 9.46
