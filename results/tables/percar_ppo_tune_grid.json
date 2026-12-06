@@ -1,0 +1,82 @@
+{
+  "draw_seed": 20261206,
+  "tune_steps": 100000,
+  "tune_seed": 0,
+  "eval_every": 20000,
+  "n_envs": 8,
+  "selection": "best validation return; tie-break lower unmet kWh",
+  "configs": [
+    {
+      "id": 0,
+      "tag": "tune_0",
+      "learning_rate": 0.0001,
+      "encoder_hidden": 32,
+      "n_steps": 512,
+      "ent_coef": 0.0,
+      "path": "configs/algos/percar_ppo_tune/tune_0.yaml"
+    },
+    {
+      "id": 1,
+      "tag": "tune_1",
+      "learning_rate": 0.0003,
+      "encoder_hidden": 64,
+      "n_steps": 256,
+      "ent_coef": 0.0,
+      "path": "configs/algos/percar_ppo_tune/tune_1.yaml"
+    },
+    {
+      "id": 2,
+      "tag": "tune_2",
+      "learning_rate": 0.0001,
+      "encoder_hidden": 64,
+      "n_steps": 256,
+      "ent_coef": 0.0,
+      "path": "configs/algos/percar_ppo_tune/tune_2.yaml"
+    },
+    {
+      "id": 3,
+      "tag": "tune_3",
+      "learning_rate": 0.0003,
+      "encoder_hidden": 32,
+      "n_steps": 512,
+      "ent_coef": 0.0,
+      "path": "configs/algos/percar_ppo_tune/tune_3.yaml"
+    },
+    {
+      "id": 4,
+      "tag": "tune_4",
+      "learning_rate": 0.0001,
+      "encoder_hidden": 64,
+      "n_steps": 256,
+      "ent_coef": 0.005,
+      "path": "configs/algos/percar_ppo_tune/tune_4.yaml"
+    },
+    {
+      "id": 5,
+      "tag": "tune_5",
+      "learning_rate": 0.0003,
+      "encoder_hidden": 32,
+      "n_steps": 256,
+      "ent_coef": 0.0,
+      "path": "configs/algos/percar_ppo_tune/tune_5.yaml"
+    },
+    {
+      "id": 6,
+      "tag": "tune_6",
+      "learning_rate": 0.0003,
+      "encoder_hidden": 32,
+      "n_steps": 512,
+      "ent_coef": 0.005,
+      "path": "configs/algos/percar_ppo_tune/tune_6.yaml"
+    },
+    {
+      "id": 7,
+      "tag": "tune_7",
+      "learning_rate": 0.0001,
+      "encoder_hidden": 64,
+      "n_steps": 512,
+      "ent_coef": 0.0,
+      "path": "configs/algos/percar_ppo_tune/tune_7.yaml"
+    }
+  ]
+}
