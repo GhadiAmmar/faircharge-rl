@@ -17,3 +17,5 @@ vec_normalize: {obs: true, reward: true}
 # encoder_hidden: [32, 64]
 # n_steps: [256, 512]
 # ent_coef: [0, 0.005]
+# Drawn configs (seed 20261206): configs/algos/percar_ppo_tune/tune_{0..7}.yaml
+# Table: results/tables/percar_ppo_tune.md

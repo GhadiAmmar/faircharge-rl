@@ -117,8 +117,8 @@ def sb3_kwargs(model_cls, algo_cfg: dict, env_cfg: EnvConfig) -> tuple[dict, lis
     """Maps a configs/algos/*.yaml dict to SB3 constructor kwargs. Returns (kwargs, ignored keys)."""
     accepted = set(inspect.signature(model_cls.__init__).parameters)
     harness_keys = {"algo", "action_mode", "n_envs", "vec_normalize", "net_arch", "n_quantiles",
-                    "log_std_init", "action_noise_sigma", "env", "eval_every", "base_config", "seeds",
-                    "steps", "weight_grid", "pref_cond"}
+                    "log_std_init", "encoder_hidden", "action_noise_sigma", "env", "eval_every",
+                    "base_config", "seeds", "steps", "weight_grid", "pref_cond"}
     kwargs, ignored = {"gamma": env_cfg.gamma}, []
     policy_kwargs = {}
     if "net_arch" in algo_cfg:
