@@ -28,7 +28,12 @@ A5 = "bc3f3659d0af446bd3178abb14eb52abef2b2276"
 B3 = "9dca214b9ff51ba21d06abcee5a49e245bbd7cbb"
 D4 = "5572b1fa8c1322cd7945fb7eb55f26acc12f8f65"
 D4_RESULTS = ROOT.parent / "faircharge-d4" / "results"
-MAIN_RUNS = {"bc": D3, "masked_ppo": D4, "d3qn": A5, "qrdqn": A5, "ppo": B3}
+C4 = "6ef09c9668a86dcd639756ca875ecde2fbf5a2fa"
+C5 = "e662243895f13b2414c2c4794a84f509a730c2c9"
+MAIN_RUNS = {
+    "bc": D3, "masked_ppo": D4, "d3qn": A5, "qrdqn": A5, "ppo": B3,
+    "sac": C5, "td3": C4,
+}
 AB4_SUMMARY = "results/tables/ab4_matched_summary.csv"
 UNAVAILABLE = {
     "afap": "No published fixed-validation rule results in the audited refs",
@@ -37,9 +42,7 @@ UNAVAILABLE = {
     "price_llf": "No published fixed-validation rule results in the audited refs",
     "rr": "No published fixed-validation rule results in the audited refs",
     "percar_ppo": "B4 has no published main validation runs",
-    "pref_sac": "C5 has no published main validation runs",
-    "sac": "C3 published tuning evidence only",
-    "td3": "C4 published tuning evidence only",
+    "pref_sac": "Provisional 520k of 600k runs; C's 19:00 Beirut confirmation pending",
 }
 META = ROOT / "results/val/d5"
 TABLES = ROOT / "results/tables"
@@ -279,6 +282,10 @@ def oracle_gap():
                 if method == "ppo" and (config["algo_cfg"] != ppo_config
                                         or config["steps"] != 300_000 or row["env_steps"] != 301_056):
                     raise ValueError(f"PPO configuration or step accounting differs: seed {seed}")
+                if method in ("sac", "td3") and (
+                    config["action_mode"], config["steps"], row["env_steps"]
+                ) != ("priority", 300_000, 300_000):
+                    raise ValueError(f"Expected a 300k priority-mode main run: {method} seed {seed}")
             data = align(table, cases, f"{method}/{seed}")[METRICS]
             if not np.isfinite(data.to_numpy()).all():
                 raise ValueError(f"Nonfinite metric: {method}/{seed}")
@@ -296,8 +303,8 @@ def oracle_gap():
         delta.insert(0, "method", method)
         paired.append(delta)
     paired = pd.concat(paired, ignore_index=True)
-    if len(paired) != 12_150:
-        raise ValueError("Expected 12,150 scenario pairs from 27 validation runs")
+    if len(paired) != len(cases) * len(expected_runs):
+        raise ValueError("Unexpected number of paired validation rows")
     gaps = ["cost_gap_eur_day", "unmet_gap_kwh_day", "jain_shortfall"]
     per_seed = paired.groupby(["method", "seed"], dropna=False)[gaps].mean().reset_index()
     summary = per_seed.groupby("method")[gaps].agg(["mean", "std"])
@@ -313,14 +320,15 @@ def oracle_gap():
                           "main_seeds": {method: list(range(5)) for method in MAIN_RUNS},
                           "missing_methods": {m: UNAVAILABLE[m] for m in unavailable},
                           "availability_audit_refs": {
-                              "main": "93418d60ee91778f9b588f7dd95786cdfe4c6c4b",
+                              "main": "0483083c30ada249d5aa673a2b8adab8095f19c9",
                               "b4_percar_ppo": "b25e2018e7d910d815b688cd162a120970d5a020",
-                              "c3_sac_tuning": "9d6e163ecddcde97618d89ea19e3c601b9168d54",
-                              "c4_td3": "1f7b1fc3b14f37455eb2fe3c737ba87f377c47d0",
-                              "c5_validation_pareto": "b25e2018e7d910d815b688cd162a120970d5a020"},
+                              "c4_td3": C4, "c5_validation_pareto": C5},
+                          "provisional_methods": {"pref_sac": {
+                              "commit": C5, "status": "Excluded pending C's 19:00 Beirut confirmation"}},
                           "matched_ab4_reference": {
                               "commit": D4, "path": AB4_SUMMARY,
                               "sha256": digest(git_blob(D4, AB4_SUMMARY))},
+                          "oracle_return_audit": "results/val/d5/oracle_reward_decomposition.json",
                           "excluded": ["tuning runs", "oracle weight grid", "ablation runs"],
                           "gap_definition": {"cost": "method minus oracle", "unmet": "method minus oracle",
                                              "jain": "oracle minus method"},
