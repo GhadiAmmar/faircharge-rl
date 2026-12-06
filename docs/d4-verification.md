@@ -44,7 +44,18 @@ are raw-arm evidence. No overloads occurred in the 129,600 selected-checkpoint
 validation decisions, so shaped and original-objective returns coincide for
 these checkpoints. Training-time overload telemetry is unavailable.
 
-The matched allocator comparison awaits Member B's main checkpoint and normalizer
-pairs and corresponding validation artifacts for seeds 0 through 2. The uniform
-power comparator is a sanity check. The paired AB4 results will use the original
-reward for both arms.
+## Matched AB4 comparison
+
+The allocator checkpoint and normalizer pairs came from B3 follow-up PR #16
+at `9dca214b9ff51ba21d06abcee5a49e245bbd7cbb`. Both arms were reloaded and
+evaluated with the original objective and fixed validation cases for seeds 0
+through 2. The replay reproduced each arm's saved validation metrics. The
+[paired table](../results/tables/ab4_matched_summary.csv) reports means and
+sample standard deviations, with raw-minus-allocator differences.
+[Per-seed scores](../results/tables/ab4_matched_per_seed.csv),
+[curves](../results/figures/ab4_matched_curves.png), and
+[provenance](../results/val/ab4/ab4_matched_provenance.json) are included.
+The selected checkpoints from both arms had zero validation overloads.
+The raw-power policies delivered much less energy and had more unmet demand.
+Training-time overload counts are unavailable. The uniform power comparator
+remains a sanity check.
