@@ -1,0 +1,141 @@
+{
+  "split": "val",
+  "code_commit": "344cc7848499fd0169a7d29081a08c2e3698dfe7",
+  "data_commit": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
+  "thin_q": 0.516109375,
+  "weights": [
+    1.0,
+    6.0,
+    0.5
+  ],
+  "input_sha256": {
+    "data/sessions.parquet": "63cbf39af5682fbdf769a8bae752bb4f019ca36a2a05aea84ab6239ee2d94bd0",
+    "data/prices.parquet": "4eb77f9b662860cd2219420e5d296fb3b3586f270dcb73416a0f5db6689d654e",
+    "data/scenarios_val.json": "7d074fa5668b3d9d23705ea52496077e920f2df3147d851d390692e6a32ee935",
+    "configs/data.yaml": "aa7a8df7b8e9a3c9942f963fad28bd657fb3eaeefc9eb14a60bb92a316a9c674"
+  },
+  "wallclock_seconds": 661.8447935000295,
+  "n_rows": 4500,
+  "summary": [
+    {
+      "method": "mpc",
+      "w_c": 1.0,
+      "w_u": 6.0,
+      "w_f": 0.5,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.15630626497,
+      "unmet_kwh": 21.200366126701,
+      "jain": 0.929098204431,
+      "min_served": 0.24094432807,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 0.5,
+      "w_u": 6.0,
+      "w_f": 0.0,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690645956,
+      "unmet_kwh": 2.9667e-08,
+      "jain": 1.0,
+      "min_served": 0.999999998561,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 0.5,
+      "w_u": 6.0,
+      "w_f": 0.5,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690645736,
+      "unmet_kwh": 3.6019e-08,
+      "jain": 1.0,
+      "min_served": 0.99999999805,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 0.5,
+      "w_u": 6.0,
+      "w_f": 2.0,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690645579,
+      "unmet_kwh": 4.0635e-08,
+      "jain": 1.0,
+      "min_served": 0.999999997952,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 1.0,
+      "w_u": 6.0,
+      "w_f": 0.0,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690646047,
+      "unmet_kwh": 2.6976e-08,
+      "jain": 1.0,
+      "min_served": 0.999999998538,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 1.0,
+      "w_u": 6.0,
+      "w_f": 0.5,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690645757,
+      "unmet_kwh": 3.6483e-08,
+      "jain": 1.0,
+      "min_served": 0.99999999814,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 1.0,
+      "w_u": 6.0,
+      "w_f": 2.0,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690645688,
+      "unmet_kwh": 3.7825e-08,
+      "jain": 1.0,
+      "min_served": 0.999999997884,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 2.0,
+      "w_u": 6.0,
+      "w_f": 0.0,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690646117,
+      "unmet_kwh": 2.58e-08,
+      "jain": 1.0,
+      "min_served": 0.999999998625,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 2.0,
+      "w_u": 6.0,
+      "w_f": 0.5,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690645673,
+      "unmet_kwh": 3.8364e-08,
+      "jain": 1.0,
+      "min_served": 0.999999997866,
+      "peak_kw": 50.0
+    },
+    {
+      "method": "oracle",
+      "w_c": 2.0,
+      "w_u": 6.0,
+      "w_f": 2.0,
+      "n_scenarios": 450,
+      "cost_eur_day": 9.890690645664,
+      "unmet_kwh": 3.828e-08,
+      "jain": 1.0,
+      "min_served": 0.999999997903,
+      "peak_kw": 50.0
+    }
+  ]
+}
