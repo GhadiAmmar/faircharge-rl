@@ -36,8 +36,9 @@ METRICS = ("cost_eur_day", "cost_per_kwh", "unmet_kwh", "delivered_pct", "served
            "jain", "gini", "min_served", "blocked", "peak_kw", "return")
 SCENARIO_KEY = ["day", "thin_seed", "price_day"]
 PAIRED_METRICS = ("return", "unmet_kwh", "cost_eur_day", "jain")
-MAIN_TAGS = ("main", "rules")          # plus MPC and the oracle, whatever tag D gives them
+MAIN_TAGS = ("main", "rules", "pref")  # pref: pref-SAC at the main weights; plus MPC and the oracle, whatever tag D gives them
 REFERENCE_METHODS = ("mpc", "oracle")   # matched by algo name: D must save them as algo "mpc" and "oracle"
+ZOOM_OUT = ("mpc", "bc")                # left out of the Pareto zoom panel (far from the crowded corner)
 
 
 # ----------------------------------------------------------------------------- reading
@@ -215,7 +216,9 @@ def run(results: Path, split: str, tags=MAIN_TAGS, allow_fixture: bool = False) 
     paired = paired_table(rows)
     paired.to_csv(tables / f"paired_{split}.csv", index=False)
     points = pareto_points(df, rows)
-    fig = plot_pareto(points, figures / f"pareto_{split}.png", f"Cost vs. unmet energy ({split})") if len(points) else None
+    zoom = [m for m in points["method"].unique() if m not in ZOOM_OUT] if len(points) else None
+    fig = plot_pareto(points, figures / f"pareto_{split}.png", f"Cost vs. unmet energy ({split})",
+                      zoom=zoom) if len(points) else None
     stress = stress_table(results, split, allow_fixture)
     if len(stress):
         stress.to_csv(tables / f"stress_{split}.csv", index=False)

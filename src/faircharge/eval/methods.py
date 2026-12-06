@@ -51,6 +51,19 @@ def load_run_config(run_dir) -> dict:
     return yaml.safe_load(path.read_text()) or {} if path.exists() else {}
 
 
+def run_is_usable(status) -> bool:
+    """Whether a run's config.yaml status lets it into the test run and the tables (C5, C6).
+
+    "done" (the harness finished), or a run stopped by a time guard whose val_summary.json was written afterwards by
+    scripts/finalize_stopped_run.py: its status starts "stopped by" in config.yaml and is "stopped_by_time_guard" in
+    val_summary.json and the grid files (the pref-SAC runs, 520k of 600k); both spellings count.
+    A failed, missing or still-running run is not usable.
+    """
+    status = str(status or "")
+    # config.yaml spells it "stopped by the Kaggle time guard ...", val_summary.json "stopped_by_time_guard"
+    return status == "done" or status.replace("_", " ").startswith("stopped by")
+
+
 def env_config_of_run(run_dir):
     """EnvConfig the run was TRAINED with (config.yaml: env_cfg), else the repo's default one.
 

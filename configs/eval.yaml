@@ -9,8 +9,8 @@ budget:
 # Price-aware LLF (Playbook 2.5): "urgent" = laxity under this many hours when the price is above the day's median.
 # Tuned on validation only: python -m faircharge.baselines.rules --tune; copy the chosen value here.
 price_llf:
-  laxity_limit_h: 1.0
-  tune_grid_h: [0.5, 1.0, 1.5, 2.0]
+  laxity_limit_h: 6.0
+  tune_grid_h: [0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0]
 
 # Stress transforms (Playbook 2.6; eval/stress.py). The playbook names the stresses but not their size:
 # these numbers are our choice and are listed in the report (section V).

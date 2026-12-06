@@ -4,3 +4,6 @@
 # - {method: D3QN, algo: d3qn, owner: A, tag: main, action_mode: meta, seeds: [0, 1, 2, 3, 4]}
 - {method: D3QN, algo: d3qn, owner: A, tag: main, action_mode: meta, seeds: [0, 1, 2, 3, 4]}
 - {method: QR-DQN, algo: qrdqn, owner: A, tag: main, action_mode: meta, seeds: [0, 1, 2, 3, 4]}
+- {method: SAC, algo: sac, owner: C, tag: main, action_mode: priority, seeds: [0, 1, 2, 3, 4]}
+- {method: TD3, algo: td3, owner: C, tag: main, action_mode: priority, seeds: [0, 1, 2, 3, 4]}
+- {method: Pref-SAC, algo: pref_sac, owner: C, tag: pref, action_mode: priority, seeds: [0, 1, 2]}
