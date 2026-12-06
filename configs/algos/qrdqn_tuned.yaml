@@ -1,0 +1,23 @@
+# Chosen by `python -m faircharge.rl.tune table --algo qrdqn`: tune_5 (val_return -26.777, unmet 20.06 kWh; table results/tables/tune_qrdqn.csv). Do not edit by hand.
+algo: qrdqn
+action_mode: meta
+net_arch:
+- 256
+- 256
+n_quantiles: 50
+learning_rate: 5.0e-05
+buffer_size: 200000
+batch_size: 256
+gamma: 0.99
+learning_starts: 5000
+train_freq: 1
+gradient_steps: 1
+target_update_interval: 1000
+max_grad_norm: 10
+exploration:
+  eps_start: 1.0
+  eps_end: 0.05
+  fraction: 0.4
+vec_normalize:
+  obs: true
+  reward: false

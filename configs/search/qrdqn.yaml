@@ -1,0 +1,7 @@
+# Owner: A. QR-DQN search space (Playbook 6, "Your two algorithms"; equal-budget rule 2.6).
+# python -m faircharge.rl.tune draw --algo qrdqn   draws 8 of these combinations (seed 0) BEFORE any tuning run.
+# Each key replaces the same key of configs/algos/qrdqn.yaml; "a.b" sets key b inside dict a.
+learning_rate: [5.0e-5, 1.0e-4, 3.0e-4]
+n_quantiles: [25, 50]
+target_update_interval: [1000, 5000]
+exploration.fraction: [0.2, 0.4]

@@ -1,0 +1,9 @@
+[harness] sac tag=tune_4 seed=0 steps=100,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=c6024115a0ef5776e51cb7b1980545d38d7c30c0-dirty
+[harness] run folder: /kaggle/working/faircharge-rl/results/runs/sac/tune_4/seed0
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -23.248  unmet    5.39 kWh  cost  10.50 EUR  jain 0.991  (18.4 min)
+[eval] step   40,000  val_return   -24.119  unmet    7.53 kWh  cost  10.25 EUR  jain 0.988  (42.6 min)
+[eval] step   60,000  val_return   -23.691  unmet    6.66 kWh  cost  10.31 EUR  jain 0.990  (66.8 min)
+[eval] step   80,000  val_return   -22.661  unmet    3.13 kWh  cost  10.56 EUR  jain 0.996  (89.5 min)
+[eval] step  100,000  val_return   -23.873  unmet    7.66 kWh  cost  10.27 EUR  jain 0.989  (109.4 min)
+[done] best val_return -22.661 vs random meta/priority action -31.125 -> beats random

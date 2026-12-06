@@ -1,5 +1,7 @@
 # D2 synthetic verification
 
+All measurements in this document are synthetic engineering checks. The official D2 validation evidence is in [results/val/d2/](val/d2/), including the [summary](val/d2/d2-validation-summary.json) and [per-scenario results](val/d2/d2-validation-per-scenario.parquet). The official training-only expert archive is [data/expert/oracle_train.npz](../data/expert/oracle_train.npz), with its [input and archive provenance](val/d2/d2-expert-provenance.json).
+
 ## Setup
 
 - Branch `d/d2-oracle-val-bc-data`, tested with the uncommitted D2 converter and paired replay changes on D1 commit `f1dc3caf9f1e3d5060d86e2663607a0bbbc20a2f`.
@@ -34,7 +36,7 @@ All applied actions met the station, port, remaining-need, and empty-slot constr
 - Paired replay: `3 passed in 0.99s`.
 - Existing converter, LP, oracle replay, and MPC regressions: `16 passed in 1.04s`.
 
-These are synthetic verification results. Official validation and expert dataset generation remain pending. No held-out scenarios were accessed. Both public signature confirmations and Member A's provisional MPC price access remain open.
+These results measure the conversion gap on synthetic fixtures. No held-out scenarios were accessed. The test run used the solver and MPC interfaces in place at the time.
 
 ## Synthetic validation and weight-grid smoke test
 
@@ -73,7 +75,7 @@ The minimum served ratio was recomputed from delivered/requested kWh and checked
 - Grid and minimum-service checks: `4 passed in 1.62s`.
 - Existing LP, MPC, replay, converter, and shared evaluator regressions: `52 passed in 4.38s`.
 
-The same runner can accept Member B's official validation inputs when available. The table is verification evidence for the synthetic fixtures, with official validation and expert dataset generation still pending.
+The table records verification on synthetic fixtures. The official run used Member B's fixed validation scenarios, with its results stored at the links above.
 
 ## Synthetic expert archive smoke test
 
@@ -103,13 +105,12 @@ All 192 pairs matched the independent replay, including 149 empty-station steps 
 - Expert generator and archive checks: `11 passed in 1.02s`.
 - Existing D1 and D2 regressions: `23 passed in 2.15s`.
 
-D3 can load the four arrays and reuse the validated loader and whole-day split on synthetic data. The official archive `data/expert/oracle_train.npz` was not created. It requires 150 eligible training days from Member B's official inputs, for 14,400 labels. D3's internal split uses the expert training archive, with Member B's official validation scenarios reserved for downstream policy evaluation. No held-out scenarios were accessed.
+This smoke run produced only the two-day synthetic archive. The separately published official archive contains 14,400 labels from 150 eligible training days. D3's internal split uses that training archive, with Member B's official validation scenarios reserved for downstream policy evaluation. No held-out scenarios were accessed.
 
 ## D2 submission review
 
 - D2-only changes were reviewed against verified D1 commit `f1dc3caf9f1e3d5060d86e2663607a0bbbc20a2f`. The eight candidate files contain Member D's baseline code, regression tests, and this evidence. No synthetic archives, held-out data, credentials, local settings, or teammate implementation changes are included.
 - Post-fix full repository suite using the local `.venv` and `python -B -m pytest -q -rs -p no:cacheprovider`: `108 passed, 13 skipped, 1 warning in 7.30s`. Nine skips were existing placeholders and four were gated on optional Torch or Stable-Baselines3 dependencies. The warning was Gymnasium's Box-action recommendation. The tracked diff passed `git diff --check`, and the new files had no trailing whitespace.
-- The validation runner can consume explicit inputs from Member B and can reuse the fixed scenario list for the default oracle/MPC comparison and all nine oracle points. The expert generator can consume explicit training scenarios and validates the archive on reload. Still pending are default-weight official validation, the official nine-point grid and handoff to C, the 150-training-day archive, and the official paired conversion comparison for unmet kWh and Jain. None can be reported as an official result from the fixture data.
+- The official handoff includes default-weight oracle/MPC validation, the nine-point oracle grid, and the 150-day expert archive. The paired conversion gap reported here covers synthetic fixtures only.
 - The previously reproduced `ZeroDivisionError` in paired conversion is fixed. Paired conversion, validation, and expert collection share the positive-request filter for the LP. The paired replay maps zero power and unmet demand back to zero-request rows and retains those cars in the episode metrics with served ratio `1.0`. Regressions for mixed and all-zero requests each completed both 96-step replays and had zero conversion gaps. The prior synthetic conversion and validation results were reproduced. The focused paired replay, validation, expert archive, and converter suite returned `25 passed in 2.24s`.
 - D3 diagnostic: 149 of 192 synthetic expert observations, or 77.6%, had an empty station. This is a property of the smoke fixtures. During D3, record the empty/occupied distribution by day group and compare overall label error with occupied-step label error as diagnostics. Retain all rows and the agreed whole-day split and validation protocol.
-- Submission plan: commit and push the verified synthetic D2 checkpoint after approval. Open the D2 PR after the official D2 experiments are complete. The D3 synthetic development and branch plan can proceed once the checkpoint is secured.
