@@ -1,0 +1,17 @@
+# Chosen by `python -m faircharge.rl.tune table --algo td3`: tune_4 (val_return -22.549, unmet 2.59 kWh; table results/tables/tune_td3.csv). Do not edit by hand.
+algo: td3
+action_mode: priority
+net_arch:
+- 256
+- 256
+buffer_size: 300000
+batch_size: 256
+learning_rate: 0.0001
+tau: 0.005
+learning_starts: 5000
+train_freq: 1
+gradient_steps: 1
+action_noise_sigma: 0.1
+policy_delay: 3
+target_policy_noise: 0.2
+target_noise_clip: 0.5

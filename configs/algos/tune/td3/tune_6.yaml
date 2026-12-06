@@ -1,0 +1,18 @@
+# tune_6: drawn with seed 0 from configs/search/td3.yaml (python -m faircharge.rl.tune draw --algo td3). Do not edit.
+# drawn: {"learning_rate": 0.0001, "action_noise_sigma": 0.05, "policy_delay": 2, "batch_size": 256}
+algo: td3
+action_mode: priority
+net_arch:
+- 256
+- 256
+buffer_size: 300000
+batch_size: 256
+learning_rate: 0.0001
+tau: 0.005
+learning_starts: 5000
+train_freq: 1
+gradient_steps: 1
+action_noise_sigma: 0.05
+policy_delay: 2
+target_policy_noise: 0.2
+target_noise_clip: 0.5
