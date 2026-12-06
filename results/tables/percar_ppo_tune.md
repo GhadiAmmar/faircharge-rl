@@ -36,6 +36,15 @@ Random priority baseline: val_return = -31.125.
 
 ## Main runs (5 x 300k, eval_every 20k)
 
-Config: `configs/algos/percar_ppo.yaml` (from `tune_2`). Requested 300000 steps.
+Config: `configs/algos/percar_ppo.yaml` (from `tune_2`). Requested 300000 steps; actual 301056 (`n_envs=8` x `n_steps=256` rollouts).
 
-(pending)
+| seed | best_val_return | unmet_kwh | best_env_step | beats_random | path |
+|---:|---:|---:|---:|---|---|
+| 0 | -22.228 | 0.94 | 301056 | yes | `results/runs/percar_ppo/main/seed0/` |
+| 1 | -22.234 | 0.95 | 200000 | yes | `results/runs/percar_ppo/main/seed1/` |
+| 2 | -22.315 | 1.32 | 260000 | yes | `results/runs/percar_ppo/main/seed2/` |
+| 3 | **-22.200** | **1.01** | 220000 | yes | `results/runs/percar_ppo/main/seed3/` |
+| 4 | -22.581 | 2.01 | 120000 | yes | `results/runs/percar_ppo/main/seed4/` |
+
+Mean val_return **-22.312**, mean unmet **1.25 kWh**. Best seed: **3**.
+Random priority baseline: val_return = -31.125.
