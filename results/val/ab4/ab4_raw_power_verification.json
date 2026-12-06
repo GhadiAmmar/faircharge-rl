@@ -1,0 +1,77 @@
+{
+  "scope": "AB4 raw power only. Matched B3 main checkpoint pairs unavailable.",
+  "baseline_refs_checked": [
+    "bc3f3659",
+    "aab24f1",
+    "b25e201"
+  ],
+  "scenario_release": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
+  "manifest_sha256": "6063aadb8a3baf95a9ef2aa833b93044cde7baa4498bb1e4ef0b1e0c8842e206",
+  "thin_q": 0.516109375,
+  "requested_steps": 300000,
+  "actual_steps": 301056,
+  "ppo_config_commit": "aab24f19bf56d48f18be3c0e4b99486c1d9effd6",
+  "rollout_steps": 2048,
+  "validation_cases": 450,
+  "overload_definition": "After port/need bounds, before station clipping. Penalty = -excess kW / 50.",
+  "common_return_definition": "Shaped validation return minus the signed overload term.",
+  "seed0_note": "Reused the previous verified full replay. Its recorded distribution quantiles are rounded; per-scenario requested energy was not saved.",
+  "inputs": [
+    {
+      "seed": 0,
+      "best_checkpoint_step": 301056,
+      "normalizer_observation_count": 301064.0001,
+      "normalizer_return_count": 301056.0001,
+      "input_sha256": {
+        "ab4_provenance.json": "961aeda16226e8e5ef5c4b526a23afa8b5e8a4cdc034490596ff8309502e56a6",
+        "best_model.zip": "cf503ae2913d628560d6f674b50b983330e5da547abc0246039ed01fbc16b217",
+        "config.yaml": "7ef67f356c0646b39159fada650425072870e3a5abc63dc00f85cc463da71288",
+        "curves.csv": "365f8fd015c42a3177659608cb55d93a09e8769154f3aa4edb8d75d2f9d3579f",
+        "stdout.log": "91025ade03ed0fce0ba83563eefa044ee54596e041178b57adda78403dbda541",
+        "val_per_scenario.parquet": "e059c2fef54a0005d3329a313a27541969fff3bcb4f658020f4027571c8406b0",
+        "val_summary.json": "8d56ce05b018e3d1a5745c6f10ffdabc414434a6c0d04eb9219a95d2c3667512",
+        "vecnormalize.pkl": "e896a14baafb2ca1a3a704e5b93d50773d748b097d9005ee0996ad2f90bf7d8b"
+      }
+    },
+    {
+      "seed": 1,
+      "best_checkpoint_step": 280000,
+      "normalizer_observation_count": 280008.0001,
+      "normalizer_return_count": 280000.0001,
+      "input_sha256": {
+        "ab4_provenance.json": "c87ba6acd2a4a5bc9d7d72598a15e8e6f0e7f324c6ddd83f8b690eb66e89365b",
+        "best_model.zip": "4be89a320916092023ef44f38563cc10a34c5b8b3ce8dcc9f627e98c2d293f80",
+        "config.yaml": "d722293a50955d885526ed5fbe14def12d314b2d21f5e06bdeae1ab8052f1f4b",
+        "curves.csv": "6d75ca8796e71ee6625d2201da995a5d9ef158e7a643d9c8b9ef24dcec1027a9",
+        "stdout.log": "393170c05ae24bac09399b172fea547133c0dd1b387883b6029fe37148403ffc",
+        "val_per_scenario.parquet": "6ae275521ec6b1642ebf5bc9d7af64c355ad2b6451f8730fa2e4ebb9f16c634f",
+        "val_summary.json": "b7a594843cf635a511cfa35e6284c9bf1ac8f2bb1a40e00a4ff9ccc8e88bfa3e",
+        "vecnormalize.pkl": "51995e9d0228459987ef3b3bd98dd304c03194786bbfda141632cda3340d3d20"
+      }
+    },
+    {
+      "seed": 2,
+      "best_checkpoint_step": 301056,
+      "normalizer_observation_count": 301064.0001,
+      "normalizer_return_count": 301056.0001,
+      "input_sha256": {
+        "ab4_provenance.json": "961aeda16226e8e5ef5c4b526a23afa8b5e8a4cdc034490596ff8309502e56a6",
+        "best_model.zip": "64494dea62f7e43cf0edcbd6729cf1bf19089aee48510fee043e535298d6eab2",
+        "config.yaml": "022de2a49c70875eb5f990e89f56fe156c380415c863e087b351c7c67ab08c0a",
+        "curves.csv": "6ef8d1beafc6741f27ff7c55001cafe2189cea146fb91d2adb51f5e5fbb27dcb",
+        "stdout.log": "e3063f0efd2a544f2304a589f1beab8abaff842c27ca83ff3af8a5a65a567f27",
+        "val_per_scenario.parquet": "44b529793554f7fe97b47e2016d73e10b957e17003ac569b490ec46aac9cd626",
+        "val_summary.json": "02ff6a0f86697523c37fc2e4961562c7b87485676eb34c85d9d24eba6c87fffd",
+        "vecnormalize.pkl": "e3e8b6ebfa26367c95a316ff72dfa180f70cd4584f21cd3a1c5cf7c044fb63f3"
+      }
+    }
+  ],
+  "output_sha256": {
+    "results\\tables\\ab4_raw_power_seeds.csv": "1be2e89e7e9ea0f9d40b77bcd601c82dbba427af86509907ba22c7c3c55f4176",
+    "results\\tables\\ab4_raw_power_summary.csv": "770fcfc7409c0279fde189c46f77f7d20f92bd74ccc5d5131adef634b9f8418c",
+    "results\\tables\\ab4_raw_power_diagnostics.csv": "a5a151aed32666e6121c904141854c8fb4667656334af4d0011693626fda72a0",
+    "results\\tables\\ab4_raw_power_curves.csv": "932d4b41f3ab54529e7edee2f9ed0a8fda61f867db59ebbc2801409e5295c35a",
+    "results\\figures\\ab4_raw_power_curves.png": "8e22a709a2827f34839481c47348d50d0644ef4cf69c0300696f44a6820def18",
+    "results\\val\\ab4\\ab4_raw_power_diagnostics_per_scenario.parquet": "f785e1780ec562673125ff893ce474a9ba41bcf373212dfa2a4c3be64a39e8a2"
+  }
+}

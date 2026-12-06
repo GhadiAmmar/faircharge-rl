@@ -1,0 +1,99 @@
+{
+  "wallclock_seconds": 573.5701724000974,
+  "learn_seconds_including_periodic_validation": 527.6369878000114,
+  "training_seconds_excluding_validation": 222.13742240006104,
+  "validation_seconds": 349.69983910012525,
+  "validation_calls": [
+    {
+      "method": "masked_ppo",
+      "seconds": 19.580150199937634,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.81716949993279,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.64004860003479,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 28.09265470004175,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.827709099976346,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.863501299987547,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.84175459994003,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.75429469998926,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.84868659998756,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.821232700021937,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.902194500085898,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.83221390005201,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.909348299959674,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.931219600024633,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.837387099978514,
+      "during_learn": true
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.733357800054364,
+      "during_learn": false
+    },
+    {
+      "method": "masked_ppo",
+      "seconds": 19.96146050002426,
+      "during_learn": false
+    },
+    {
+      "method": "random",
+      "seconds": 4.505455400096253,
+      "during_learn": false
+    }
+  ],
+  "cpu_threads": 2
+}
