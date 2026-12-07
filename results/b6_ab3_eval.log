@@ -1,0 +1,7 @@
+﻿[b6-ab3] data=real; 460 test scenarios from data/scenarios_test.json
+[b6-ab3] ppo          seed0  return   -20.943  unmet    5.90  jain 0.983  (0.361 min)
+[b6-ab3] ppo          seed1  return   -21.447  unmet    8.34  jain 0.982  (0.331 min)
+[b6-ab3] ppo          seed2  return   -21.704  unmet    8.45  jain 0.969  (0.334 min)
+[b6-ab3] percar_ppo   seed0  return   -19.543  unmet    1.49  jain 0.997  (0.359 min)
+[b6-ab3] percar_ppo   seed1  return   -19.434  unmet    0.74  jain 0.998  (0.362 min)
+[b6-ab3] percar_ppo   seed2  return   -19.497  unmet    0.70  jain 0.997  (0.35 min)
