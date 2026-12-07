@@ -17,8 +17,12 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from pathlib import Path
+
+import yaml
+
 from faircharge.env.obs import N_SLOTS, OBS_DIM, SLOT_DIM
-from faircharge.rl.common import load_sb3, train_sb3
+from faircharge.rl.common import load_frozen_norm, train_sb3
 from faircharge.rl.registry import register_loader, register_trainer
 
 N_GLOBAL = OBS_DIM - N_SLOTS * SLOT_DIM  # 9
@@ -133,7 +137,31 @@ def train(cfg, env_fns, run_dir):
 
 @register_loader("percar_ppo")
 def load(run_dir):
+    """Load with a fresh policy class so 3.14 cloudpickle in the zip is not unpickled.
+
+    C verified: custom_objects policy_class + schedule stubs load on 3.10/3.13 and
+    reproduce val returns on 3.13 across all 450 scenarios (no retrain).
+    """
     from stable_baselines3 import PPO
 
-    # Custom policy is stored in the zip; SB3 reloads the class from the cloudpickle.
-    return load_sb3(PPO, run_dir)
+    run_dir = Path(run_dir)
+    cfg = yaml.safe_load((run_dir / "config.yaml").read_text()) or {}
+    algo_cfg = cfg.get("algo_cfg") or {}
+    clip = float(algo_cfg.get("clip_range", 0.2))
+    model = PPO.load(
+        str(run_dir / "best_model.zip"),
+        device="cpu",
+        custom_objects={
+            "policy_class": make_percar_policy(**_policy_kwargs(algo_cfg)),
+            "lr_schedule": lambda _: 0.0,
+            "clip_range": lambda _: clip,
+        },
+    )
+    norm = load_frozen_norm(run_dir / "vecnormalize.pkl")
+
+    def policy(obs, env=None):
+        x = norm(obs) if norm else np.asarray(obs, dtype=np.float32)
+        action, _ = model.predict(x, deterministic=True)
+        return int(action) if np.ndim(action) == 0 else action
+
+    return policy
