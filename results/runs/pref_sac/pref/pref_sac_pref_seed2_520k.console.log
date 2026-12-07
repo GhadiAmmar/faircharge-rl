@@ -1,0 +1,38 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796508589.631521      70 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796508594.418852      70 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[harness] pref_sac tag=pref seed=2 steps=600,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=9d6e163ecddcde97618d89ea19e3c601b9168d54-dirty
+[harness] run folder: /kaggle/working/faircharge-rl/results/runs/pref_sac/pref/seed2
+[pref_sac] base sac_tuned: {'net_arch': [256, 256], 'buffer_size': 300000, 'batch_size': 512, 'learning_rate': 0.0001, 'tau': 0.005, 'ent_coef': 'auto', 'learning_starts': 5000, 'train_freq': 1, 'gradient_steps': 1, 'target_entropy': -8.5}
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -23.628  unmet    6.80 kWh  cost  10.38 EUR  jain 0.991  (20.9 min)
+[eval] step   40,000  val_return   -25.290  unmet   12.85 kWh  cost   9.96 EUR  jain 0.975  (48.3 min)
+[eval] step   60,000  val_return   -22.907  unmet    3.82 kWh  cost  10.52 EUR  jain 0.994  (75.7 min)
+[eval] step   80,000  val_return   -23.972  unmet    8.28 kWh  cost  10.27 EUR  jain 0.987  (103.2 min)
+[eval] step  100,000  val_return   -23.031  unmet    4.44 kWh  cost  10.48 EUR  jain 0.993  (130.9 min)
+[eval] step  120,000  val_return   -22.930  unmet    3.98 kWh  cost  10.49 EUR  jain 0.994  (158.6 min)
+[eval] step  140,000  val_return   -23.299  unmet    5.59 kWh  cost  10.41 EUR  jain 0.992  (186.4 min)
+[eval] step  160,000  val_return   -23.451  unmet    5.78 kWh  cost  10.36 EUR  jain 0.989  (214.2 min)
+[eval] step  180,000  val_return   -22.629  unmet    3.03 kWh  cost  10.55 EUR  jain 0.996  (242.0 min)
+[eval] step  200,000  val_return   -22.955  unmet    4.22 kWh  cost  10.46 EUR  jain 0.993  (269.9 min)
+[eval] step  220,000  val_return   -22.665  unmet    3.08 kWh  cost  10.55 EUR  jain 0.996  (297.6 min)
+[eval] step  240,000  val_return   -22.820  unmet    3.67 kWh  cost  10.51 EUR  jain 0.995  (325.4 min)
+[eval] step  260,000  val_return   -22.930  unmet    4.06 kWh  cost  10.47 EUR  jain 0.994  (353.1 min)
+[eval] step  280,000  val_return   -23.187  unmet    4.81 kWh  cost  10.41 EUR  jain 0.993  (380.8 min)
+[eval] step  300,000  val_return   -22.604  unmet    2.73 kWh  cost  10.57 EUR  jain 0.996  (408.4 min)
+[eval] step  320,000  val_return   -22.686  unmet    3.20 kWh  cost  10.54 EUR  jain 0.996  (431.4 min)
+[eval] step  340,000  val_return   -22.560  unmet    2.73 kWh  cost  10.57 EUR  jain 0.996  (454.1 min)
+[eval] step  360,000  val_return   -22.721  unmet    3.40 kWh  cost  10.52 EUR  jain 0.995  (477.2 min)
+[eval] step  380,000  val_return   -22.676  unmet    3.13 kWh  cost  10.54 EUR  jain 0.995  (499.7 min)
+[eval] step  400,000  val_return   -22.766  unmet    3.41 kWh  cost  10.51 EUR  jain 0.995  (522.5 min)
+[eval] step  420,000  val_return   -22.658  unmet    2.96 kWh  cost  10.55 EUR  jain 0.995  (545.5 min)
+[eval] step  440,000  val_return   -22.505  unmet    2.36 kWh  cost  10.60 EUR  jain 0.997  (568.7 min)
+[eval] step  460,000  val_return   -22.522  unmet    2.51 kWh  cost  10.59 EUR  jain 0.997  (590.6 min)
+[eval] step  480,000  val_return   -22.514  unmet    2.44 kWh  cost  10.59 EUR  jain 0.996  (614.4 min)
+[eval] step  500,000  val_return   -22.851  unmet    3.85 kWh  cost  10.52 EUR  jain 0.994  (637.1 min)
+[eval] step  520,000  val_return   -22.656  unmet    3.11 kWh  cost  10.57 EUR  jain 0.995  (661.0 min)

@@ -255,6 +255,40 @@ def test_evaluate_sets_the_reward_weights_at_every_reset(data):
     assert run_with((2.0, 6.0, 0.0)) == {(2.0, 6.0, 0.0)}       # a Pareto grid point
 
 
+def test_evaluate_car_logs_do_not_change_the_numbers(data):
+    """C6 stores per-car logs: one log per day, tagged with its scenario, and the same table and summary."""
+    sessions, prices, scenarios = data
+    env = EVChargeEnv(CFG, sessions, prices, "train", action_mode="priority", scenarios=scenarios)
+    logs = []
+    t1, s1 = evaluate(rules.llf, scenarios, CFG, "priority", "llf", env=env, car_logs=logs)
+    t2, s2 = run_rule(data, "llf")
+    pd.testing.assert_frame_equal(t1, t2)
+    same_summary(s1, s2)
+    assert len(logs) == len(scenarios)
+    for log, scenario in zip(logs, scenarios):
+        assert {"req_kwh", "delivered_kwh", "blocked"} <= set(log.columns)
+        assert (log["day"] == scenario["day"]).all() and (log["thin_seed"] == scenario["thin_seed"]).all()
+
+
+def test_run_test_refuses_a_second_run_without_a_reason(tmp_path):
+    import importlib.util
+    import json
+
+    from faircharge.utils import io
+
+    spec = importlib.util.spec_from_file_location("run_test", io.REPO_ROOT / "scripts" / "run_test.py")
+    run_test = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run_test)
+    record = {"code_commit": "abc", "started_utc": "t0", "status": "running"}
+    run_test.take_lock(tmp_path, dict(record), None)
+    with pytest.raises(SystemExit, match="REFUSED"):
+        run_test.take_lock(tmp_path, {**record, "started_utc": "t1"}, None)
+    run_test.take_lock(tmp_path, {**record, "started_utc": "t2"}, "bug fixed in def456")
+    assert (tmp_path / "test_run_previous_1.json").exists()
+    assert "bug fixed in def456" in (tmp_path / "reruns.md").read_text()
+    assert json.loads((tmp_path / "test_run.json").read_text())["rerun"]["n"] == 1
+
+
 def test_rules_respect_the_station_limit_and_llf_leaves_least_unmet(data):
     summaries = {name: run_rule(data, name)[1] for name in RULES}
     assert all(s["peak_kw"] <= CFG.p_max_kw + 1e-6 for s in summaries.values())
@@ -468,22 +502,22 @@ def test_stress_script_runs_rules_and_guards_the_test_split(tmp_path, monkeypatc
         script.main(["--split", "val", "--data", "fixture", "--results", str(tmp_path)])   # nothing selected
 
 
-def fake_result(results, algo, tag, seed, cost, unmet, jain_, ret, scen_shift):
+def fake_result(results, algo, tag, seed, cost, unmet, jain_, ret, scen_shift, split="val"):
     """A summary and per-scenario table in the files' format (numbers are made up for the test)."""
     table = pd.DataFrame({"day": ["d1", "d1", "d2", "d2"], "thin_seed": [0, 1, 0, 1], "price_day": "p",
                           "return": np.array([ret, ret + 1, ret - 1, ret + 2]) + scen_shift,
                           "unmet_kwh": [unmet] * 4, "cost_eur_day": [cost] * 4, "jain": [jain_] * 4})
     summary = {k: None for k in SUMMARY_KEYS} | {"method": algo.upper(), "algo": algo, "tag": tag, "seed": seed,
-                                                 "split": "val", "cost_eur_day": cost, "unmet_kwh": unmet,
+                                                 "split": split, "cost_eur_day": cost, "unmet_kwh": unmet,
                                                  "jain": jain_, "return": ret}
     if algo in ("llf", "mpc"):
-        write_result(results / "val", algo, table, summary)
+        write_result(results / split, algo, table, summary)
     else:
         run = results / "runs" / algo / tag / f"seed{seed}"
         run.mkdir(parents=True, exist_ok=True)
-        table.to_parquet(run / "val_per_scenario.parquet")
+        table.to_parquet(run / f"{split}_per_scenario.parquet")
         summary["evaluator"] = "eval.evaluate"
-        (run / "val_summary.json").write_text(json.dumps(summary))
+        (run / f"{split}_summary.json").write_text(json.dumps(summary))
 
 
 def test_compare_builds_tables_pareto_and_paired_tests(tmp_path):
@@ -506,6 +540,23 @@ def test_compare_builds_tables_pareto_and_paired_tests(tmp_path):
     assert set(zip(paired["a"], paired["b"])) == {("sac", "llf"), ("sac", "mpc")}
     assert set(paired["metric"]) == set(compare.PAIRED_METRICS) and (paired["n"] == 4).all()
     assert (tmp_path / "figures" / "pareto_val.png").exists()
+
+
+def test_compare_test_split_picks_family_representatives_on_val(tmp_path):
+    """On test, each family's representative is the one best on validation, even if another wins on test."""
+    compare = load_script("compare")
+    for split in ("val", "test"):
+        fake_result(tmp_path, "llf", "rules", None, 20.0, 1.0, 0.99, -10.0, 0.0, split)
+        fake_result(tmp_path, "mpc", "mpc", None, 19.0, 0.5, 0.99, -9.0, 0.0, split)
+    for seed, shift in enumerate((0.0, 0.2, 0.4)):
+        fake_result(tmp_path, "sac", "main", seed, 21.0, 2.0, 0.95, -8.0, shift, "val")     # SAC best on val
+        fake_result(tmp_path, "td3", "main", seed, 22.0, 3.0, 0.90, -12.0, shift, "val")
+        fake_result(tmp_path, "sac", "main", seed, 21.0, 2.0, 0.95, -12.0, shift, "test")
+        fake_result(tmp_path, "td3", "main", seed, 22.0, 3.0, 0.90, -8.0, shift, "test")    # TD3 best on test
+    out = compare.run(tmp_path, "test")
+    assert set(out["paired"]["a"]) == {"sac"}
+    md = (tmp_path / "tables" / "main_test.md").read_text()
+    assert "0.950" in md and "0.95 " not in md      # Jain with 3 decimals
 
 
 def test_compare_skips_fixture_runs_and_quick_rollout_summaries(tmp_path):

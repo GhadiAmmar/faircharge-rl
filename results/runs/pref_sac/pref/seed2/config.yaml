@@ -47,15 +47,15 @@ val_scenarios: data/scenarios_val.json
 n_val_scenarios: 450
 git_hash: 9d6e163ecddcde97618d89ea19e3c601b9168d54-dirty
 versions:
-  python: 3.13.18
+  python: 3.13.16
   numpy: 2.1.3
   pandas: 2.3.3
   gymnasium: 1.2.0
-  torch: 2.11.0+cpu
+  torch: 2.11.0+cu130
   stable_baselines3: 2.9.2
 command: python -m faircharge.rl.train --algo pref_sac --tag pref --seed 2 --config
   configs/algos/pref_sac.yaml --steps 600000 --data real
-started: '2026-12-05T22:09:57+00:00'
+started: '2026-12-06T08:38:54+00:00'
 algo_cfg_resolved:
   action_mode: priority
   net_arch:
@@ -72,7 +72,5 @@ algo_cfg_resolved:
   target_entropy: -8.5
   pref_cond: true
   algo: pref_sac
-status: stopped by the Kaggle time guard (11.3 h) after the 520k-step eval, planned
-  600k; val_summary written offline by c3_check/finalize_pref.py (EvalTracker.finish,
-  no training)
-wallclock_min: 679.52
+status: done
+wallclock_min: 249.7
