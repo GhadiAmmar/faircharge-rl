@@ -4,13 +4,16 @@ Owner: A (task A8). Contracts: Team Playbook v2.1, Sections 2.3, 2.6 and 3.
 
     python scripts/a8_analysis.py price-ratio   # IV-B weight rule: daily maximum-to-mean price ratio per split
     python scripts/a8_analysis.py stress        # VI-C: stress tests of every method that has results (table T5)
+    python scripts/a8_analysis.py reward-terms  # VI-C: which reward term a stress changes (cost, unmet, fairness)
 
 Reads only committed files: data/prices.parquet, results/frozen_for_test.yaml, the unstressed test summaries
-written by C6 (results/test/{rule}.json, results/runs/{algo}/{tag}/seed{s}/test_summary.json) and the stress
-results written by scripts/stress_test.py (results/test/stress/{stress}/{stem}.json). Nothing is run, re-scored,
-tuned or selected here.
+written by C6 (results/test/{rule}.json, results/runs/{algo}/{tag}/seed{s}/test_summary.json and the matching
+*_per_scenario.parquet) and the stress results written by scripts/stress_test.py
+(results/test/stress/{stress}/{stem}.json and {stem}_per_scenario.parquet). Nothing is run, re-scored, tuned or
+selected here.
 
-Outputs: results/tables/price_ratio.{csv,md}; results/tables/stress_all.{csv,md} and stress_all.tex (T5).
+Outputs: results/tables/price_ratio.{csv,md}; results/tables/stress_all.{csv,md} and stress_all.tex (T5);
+results/tables/stress_reward_terms.{csv,md}.
 Rerun `stress` whenever another member commits stress results: methods without results show as "--".
 """
 from __future__ import annotations
@@ -23,9 +26,9 @@ import numpy as np
 import pandas as pd
 
 from faircharge.eval import plot_style
-from faircharge.eval.methods import load_frozen, run_folder
+from faircharge.eval.methods import load_frozen, repo_config, run_folder
 from faircharge.eval.stats import bootstrap_ci
-from faircharge.eval.stress import STRESS_NAMES
+from faircharge.eval.stress import STRESS_DEFAULTS, STRESS_NAMES
 from faircharge.utils import io
 
 RESULTS = io.REPO_ROOT / "results"
@@ -177,11 +180,104 @@ def _write_tex(t: pd.DataFrame, methods: list[dict]) -> None:
     (TABLES / "stress_all.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+# ----------------------------------------------------------------------------- VI-C: reward terms of a stress
+# Stresses that keep the prices, so each day's C_ref is known from data/prices.parquet (price_spikes changes them).
+TERM_STRESSES = ("arrivals_x1.5", "limit_35kw", "perfect_departures", "noisy_departures")
+SCENARIO_KEY = ["day", "thin_seed", "price_day"]
+ROUNDING = 1e-4      # the saved per-scenario metrics are rounded: the remainder is +-3e-6 when J_t = 1 all day
+
+
+def _scenario_pairs(m: dict, stress: str) -> list[tuple[Path, Path]]:
+    """(stressed, unstressed) per-scenario test files per seed of one method, for the files that exist."""
+    if m["kind"] == "rule":
+        f = STRESS_DIR / stress / f"{m['key']}_per_scenario.parquet"
+        base = RESULTS / "test" / f"{m['key']}_per_scenario.parquet"
+        return [(f, base)] if f.exists() and base.exists() else []
+    e, pairs = m["entry"], []
+    for seed in e.get("seeds", [0]):
+        f = STRESS_DIR / stress / f"{e['algo']}_{e['tag']}_seed{seed}_per_scenario.parquet"
+        base = run_folder(e, seed, RESULTS / "runs") / "test_per_scenario.parquet"
+        if f.exists() and base.exists():
+            pairs.append((f, base))
+    return pairs
+
+
+def reward_terms() -> pd.DataFrame:
+    """Splits each stress's change in return into the cost, unmet-energy and fairness terms of the reward.
+
+    Per scenario, return = cost term + unmet term + fairness term + overload term. The overload term is 0: it exists
+    only in the power action mode, which no frozen method uses, and round-robin (the one rule in power mode) never
+    asks for more than the station limit (baselines/rules.py, equal_share). The cost term is -w_c * cost / C_ref
+    with C_ref = day mean price * P_bar * dt (P_bar = 35 kW under limit_35kw), the unmet term is
+    -w_u * unmet / E_norm, and the fairness term -w_f * sum_t (1 - J_t) is what remains. Check: the remainder must
+    lie in [-w_f * T, 0] in every scenario.
+    """
+    cfg = repo_config()
+    p = pd.read_parquet(io.REPO_ROOT / "data" / "prices.parquet")
+    mean_price = p.groupby(p["price_day"].astype(str))["eur_per_kwh"].mean()
+    fair_floor = -cfg.w_f * cfg.steps_per_day
+    rows, worst = [], -np.inf
+    for m in _methods():
+        if m["kind"] == "learned" and m["entry"].get("action_mode") == "power":
+            continue                                  # would need the overload term, which is not saved
+        for st in TERM_STRESSES:
+            pairs = _scenario_pairs(m, st)
+            if not pairs:
+                continue
+            p_bar = {"base": cfg.p_max_kw,
+                     "stress": float(STRESS_DEFAULTS["station_limit_kw"]) if st == "limit_35kw" else cfg.p_max_kw}
+            per_seed = []
+            for f, base in pairs:
+                terms = {}
+                for which, path in (("stress", f), ("base", base)):
+                    d = pd.read_parquet(path).astype({k: str for k in SCENARIO_KEY}).set_index(SCENARIO_KEY)
+                    day_mean = d.index.get_level_values("price_day").map(mean_price).to_numpy(float)
+                    c_ref = day_mean * p_bar[which] * cfg.dt_h
+                    if np.isnan(c_ref).any():
+                        raise ValueError(f"{path}: price day missing from data/prices.parquet")
+                    cost = -cfg.w_c * d["cost_eur_day"].to_numpy(float) / c_ref
+                    unmet = -cfg.w_u * d["unmet_kwh"].to_numpy(float) / cfg.e_norm_kwh
+                    fair = d["return"].to_numpy(float) - cost - unmet
+                    if fair.max() > ROUNDING or fair.min() < fair_floor - ROUNDING:
+                        raise ValueError(f"{path}: fairness remainder outside [{fair_floor:g}, 0]; the split is wrong")
+                    worst = max(worst, float(fair.max()))
+                    terms[which] = pd.DataFrame({"return": d["return"].to_numpy(float), "cost": cost,
+                                                 "unmet": unmet, "fair": fair}, index=d.index)
+                s, b = terms["stress"].align(terms["base"], join="inner", axis=0)
+                if len(s) != len(terms["stress"]):
+                    raise ValueError(f"{f}: scenarios differ from the unstressed test run")
+                per_seed.append((s - b).mean())
+            dm = pd.DataFrame(per_seed).mean()
+            rows.append({"stress": st, "key": m["key"], "method": m["method"], "owner": m["owner"],
+                         "n_seeds": len(pairs), "d_return": dm["return"], "d_cost_term": dm["cost"],
+                         "d_unmet_term": dm["unmet"], "d_fair_term": dm["fair"]})
+    t = pd.DataFrame(rows)
+    TABLES.mkdir(parents=True, exist_ok=True)
+    t.to_csv(TABLES / "stress_reward_terms.csv", index=False)
+    lines = ["| stress | method | seeds | Δ return | Δ cost term | Δ unmet term | Δ fairness term |",
+             "|---|---|---|---|---|---|---|"]
+    for _, r in t.iterrows():
+        lines.append(f"| {r['stress']} | {r['method']} | {int(r['n_seeds'])} | {r['d_return']:+.2f} | "
+                     f"{r['d_cost_term']:+.2f} | {r['d_unmet_term']:+.2f} | {r['d_fair_term']:+.2f} |")
+    lines += ["", "Change in the day's return (stressed minus unstressed test run of the same checkpoint on the same "
+              "460 test scenarios; mean over seeds), split into the reward terms: cost -w_c c/C_ref, unmet energy "
+              "-w_u u/E_norm, and fairness -w_f sum_t (1 - J_t) as the remainder (the overload term is 0: only "
+              "round-robin uses the power mode, and it never asks for more than the limit). Price spikes are left "
+              "out because they change C_ref. Check: the fairness "
+              f"remainder lies in [{fair_floor:g}, 0] in every scenario of every file, up to rounding "
+              f"(largest {worst:.1e})."]
+    (TABLES / "stress_reward_terms.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"[a8] reward terms for {t['key'].nunique() if len(t) else 0} methods; largest fairness remainder "
+          f"{worst:.1e} (0 up to rounding)")
+    print(f"[a8] wrote {TABLES / 'stress_reward_terms.csv'} and .md")
+    return t
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["price-ratio", "stress"])
+    ap.add_argument("what", choices=["price-ratio", "stress", "reward-terms"])
     args = ap.parse_args(argv)
-    {"price-ratio": price_ratio, "stress": stress}[args.what]()
+    {"price-ratio": price_ratio, "stress": stress, "reward-terms": reward_terms}[args.what]()
 
 
 if __name__ == "__main__":
