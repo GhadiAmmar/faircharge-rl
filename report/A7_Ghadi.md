@@ -71,7 +71,7 @@ Value-based deep RL has been applied to charging at very different scales. Zhang
 
 [configs/algos/d3qn_tuned.yaml, qrdqn_tuned.yaml; configs/search/d3qn.yaml, qrdqn.yaml; results/tables/tune_d3qn.md, tune_qrdqn.md]
 
-Both value-based agents act on the meta action of Section IV-B: every 15 minutes they pick one of 16 rule–budget pairs or a pause. Seventeen discrete actions keep the maximisation over actions exact, and the policy stays readable, for example "LLF at 50% in the evening price peak". A pure rule is one of the choices: playing LLF at full budget at every step reproduces the LLF baseline exactly (checked on a real training day: identical powers at every step and the same return).
+Both value-based agents act on the meta action of Section IV-B: every 15 minutes they pick one of 16 rule–budget pairs or a pause. Seventeen discrete actions keep the maximisation over actions exact, and the policy stays readable, for example "LLF at 50% in the evening price peak". A pure rule is one of the choices: playing LLF at full budget at every step reproduces the LLF baseline exactly: in a manual check on one training day, both gave identical powers at every step and the same return.
 
 **D3QN.** We implemented D3QN in PyTorch: a shared MLP trunk with the dueling head of (3), the Double DQN target of (2) with n = 3, the Huber loss, Adam, and gradient-norm clipping at 10. Transitions go to a replay buffer of 200,000; learning starts after 5,000 steps with one gradient step of 256 samples per environment step. Exploration is ε-greedy, with ε decayed linearly from 1.0 to 0.05 over the first 40% of training. Observations are normalised with a running mean and variance that is frozen for evaluation and saved with the checkpoint.
 
@@ -111,7 +111,7 @@ Caption: Validation learning curves of D3QN and QR-DQN (mean and 95% bootstrap b
 **Figure (F4): `results/figures/F4_rule_choice_d3qn.png`** (full width).
 Caption: Rule-choice map of D3QN on validation: share of steps (with at least one car present) on which each rule–budget pair is chosen, (a) by hour of day and (b) by price quartile within the day (5 seeds × 450 scenarios).
 
-**What D3QN learned.** The rule-choice map shows a mixed policy rather than one rule: LLF is chosen on 28.5% of the steps with cars present, EDF on 25.7%, largest need first on 23.0% and least served first on 21.4%. Two patterns are clear. The budget follows the price: the full budget is chosen on 35.5% of the steps in the cheapest price quartile and on 26.6% in the most expensive, where the 50% budget rises from 16.0% to 28.7%. And urgency rules take over late in the day: LLF at 50% budget covers up to 23% of the steps around 20:00, as the evening price peak ends, and in the last hour LLF at full budget and least served first dominate as every remaining car must leave at midnight. Mixing rules where LLF alone would do better suggests that the learned action values of the rules are too close to separate within 300,000 steps.
+**What D3QN learned.** The rule-choice map shows a mixed policy rather than one rule: LLF is chosen on 28.5% of the steps with cars present, EDF on 25.7%, largest need first on 23.0% and least served first on 21.4%. Two patterns are clear. The budget follows the price: the full budget is chosen on 35.5% of the steps in the cheapest price quartile and on 26.6% in the most expensive, where the 50% budget rises from 16.0% to 28.7%. And urgency rules take over late in the day: LLF at 50% budget covers up to 23% of the steps around 20:00, as the evening price peak ends, and in the last hour LLF at 75–100% budget and least served first (mostly at 25% and 75% budget) dominate as every remaining car must leave at midnight. Mixing rules where LLF alone would do better suggests that the learned action values of the rules are too close to separate within 300,000 steps.
 
 **QR-DQN's quantiles.** On the test days the predicted median ranks the days well: at 12:00 it correlates with the realised return to midnight at 0.89–0.91. The predicted spread, however, is far too narrow: the 10–90% band contains only 13–15% of the realised returns instead of the nominal 78%, and the predictions are optimistic overnight and in the morning (mean bias +3.84 between 00:00 and 06:00 and +4.35 between 06:00 and 12:00). The quantiles carry information about the mean outcome of a day, but they are not a calibrated risk measure; a possible cause, which we did not test, is the one-step targets combined with the training budget. (Optional figure: `results/figures/A6_qrdqn_quantiles_test.png`.)
 
@@ -128,6 +128,7 @@ Value-based RL on a discrete meta action was easy to train and easy to read: D3Q
 - The meta action offers only 4 rules × 4 budgets: it cannot express per-car decisions such as holding back one car while charging another, which the priority action can.
 - QR-DQN (sb3-contrib) uses one-step targets while our D3QN uses three-step targets, so the two differ in more than the distributional head.
 - Every seed's best checkpoint came between 220,000 and 300,000 steps, so neither method had clearly converged within the equal step budget.
+- The chosen D3QN configuration (tune_4) reached its best validation score at its first evaluation, after 20,000 of its 100,000 tuning steps (tune_d3qn.md). With one seed per configuration, the pick may partly reflect noise in the validation scores; its five main runs still improved until 240,000–300,000 steps.
 - Validation numbers use the best checkpoint of each seed, selected on the same validation scenarios, so they are optimistic; the test numbers are not.
 - No unsafe behaviour is possible: the allocator kept the peak at or below 50 kW in every evaluation (peak_kw in main_test). The weakness is under-serving rather than exploitation: D3QN trades unmet energy for small cost savings although the reward penalises that trade, which points to a learning shortfall, not a reward loophole.
 
@@ -135,7 +136,7 @@ Value-based RL on a discrete meta action was easy to train and easy to read: D3Q
 
 | Method | Key hyperparameters (chosen on validation) | Env steps | Wall-clock | Hardware |
 |---|---|---|---|---|
-| D3QN | own PyTorch, Double DQN + dueling head, 3-step targets; MLP 128-128; Adam lr 5e-5; Huber loss; grad clip 10; buffer 200k; batch 256; learning starts 5k; hard target update every 2k steps; ε 1.0→0.05 over 40% of steps; γ 0.99; running observation normalisation | tuning 8 × 100k; main 5 × 300k; AB1 3 × 300k | tuning 13.5–18.6 min per config; main ≈ 41.7 min per seed (5 seeds in parallel) | Windows laptop, CPU only [CPU model: TODO] |
+| D3QN | own PyTorch, Double DQN + dueling head, 3-step targets; MLP 128-128; Adam lr 5e-5; Huber loss; grad clip 10; buffer 200k; batch 256; learning starts 5k; hard target update every 2k steps; ε 1.0→0.05 over 40% of steps; γ 0.99; running observation normalisation | tuning 8 × 100k; main 5 × 300k; AB1 3 × 300k | tuning 13.5–18.6 min per config; main ≈ 41.7 min per seed (5 seeds in parallel) | Windows laptop, Intel Core i7-13650HX (20 threads), CPU only |
 | QR-DQN | sb3-contrib QRDQN, 50 quantiles, 1-step targets; MLP 256-256; lr 5e-5; target update every 1k steps; buffer 200k; batch 256; learning starts 5k; ε 1.0→0.05 over 40%; γ 0.99; VecNormalize on observations only | tuning 8 × 100k; main 5 × 300k | tuning 28.5–40.8 min per config; main ≈ 153 min per seed (5 seeds in parallel, 4 threads each, partly on battery) | same laptop |
 
 Tuning tables: results/tables/tune_d3qn.md, tune_qrdqn.md.
@@ -163,7 +164,7 @@ Ghadi Ammar (Member A): built the environment, safe allocator, reward and traini
 
 ### AI tools
 
-[TODO: wording to be confirmed by Ghadi] An AI assistant was used to review code, write analysis scripts, draft text and check reported numbers against the committed result files; all code was run and all text and numbers were checked by the author.
+An AI assistant (Claude, Anthropic) was used to review code, write analysis scripts, draft text and check reported numbers against the committed result files; all code was run and all text and numbers were checked by the author.
 
 ### References used (Playbook Section 11 numbers)
 
