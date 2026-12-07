@@ -1,0 +1,604 @@
+{
+  "release_commit": "5e36774a8a0eb9b4b1a7de260b8c9a371f4c9786",
+  "evaluation_code_commit": "9a828844838b6efda86a67d56dc7de6f5a63599a",
+  "scenarios": 460,
+  "scenario_manifest_sha256": "f332af5b85e395924b2471bd6fb6d76586ebefc85782d6f07b997747643e2229",
+  "scenario_key_sha256": "4df4d101d569e7ecb7680eb6ba348ddd19ff6de5117d76d448a65e0613aef47e",
+  "settings": {
+    "arrival_factor": 1.5,
+    "station_limit_kw": 35.0,
+    "price_spike": {
+      "n_spikes": 2,
+      "width_steps": 4,
+      "factor": 3.0,
+      "earliest_step": 24,
+      "latest_step": 88
+    },
+    "departure_noise_steps": 4
+  },
+  "stress_seed": 0,
+  "source_sha256": {
+    "data/scenarios_test.json": "f332af5b85e395924b2471bd6fb6d76586ebefc85782d6f07b997747643e2229",
+    "data/sessions.parquet": "63cbf39af5682fbdf769a8bae752bb4f019ca36a2a05aea84ab6239ee2d94bd0",
+    "data/prices.parquet": "4eb77f9b662860cd2219420e5d296fb3b3586f270dcb73416a0f5db6689d654e",
+    "results/frozen_for_test.yaml": "57922b49fe7fd71de9e176edaa75de2a7f765402fbb4b83a7269f1591c570298",
+    "configs/eval.yaml": "2c342171694614300117b0feaf298b8c218c879d09aa091c075f599ad5e539a8",
+    "scripts/stress_test.py": "0d31cbfa0e4b7e0bf5ba19cd5b72d0fdcb534c0d6438eb98c58a9a38de798a3e",
+    "src/faircharge/eval/stress.py": "e119d5e41b04078776b1aa136699fea628c7bcbf884fcb0542fb4d865e51d819",
+    "src/faircharge/eval/evaluate.py": "bee7503ad62043ec77eb26a65126e4c667329a485210adf78edf71570bbde081",
+    "src/faircharge/eval/metrics.py": "b936b405ad70d376130027b8efacb95e7015356087c673a0e13a3e3a890df510",
+    "src/faircharge/env/ev_env.py": "8756cd8f466029e224805edaddb26ef2e53cf481228839592500e85240c3f084",
+    "src/faircharge/env/allocator.py": "0fabc3f97f55674484e1966016bd1d716a5fce8f4b69828a1d363b7041802eda",
+    "src/faircharge/rl/bc.py": "a69de94667c445d330669bcfe1db86df09cfd2d7bbe28c2191947589bf15a9c1",
+    "src/faircharge/rl/masked_ppo.py": "5ca18f578dddda543d775ce34dd7ae5083ba4b2310f889a9cc1c51cea6d09c46",
+    "results/test/test_run.json": "7084597b40d3ac487a73ee5d35cd371b39f5ff6112334d3307850711e47ec957",
+    "results/runs/masked_ppo/main/seed0/config.yaml": "388bf0111b5e4a2936c3f74cd8b85cafcdaa8383510640bf725356da4f86bd17",
+    "results/runs/masked_ppo/main/seed0/best_model.zip": "ef50557410bd4b6f8fc8dc799c5dcdd21b1237e20f91a1f21005b5efa434b7b0",
+    "results/runs/masked_ppo/main/seed0/test_summary.json": "d8c9b8078bab662c4c5f159317d1f4a2f3e04f31560ffabfedae120210cac66e",
+    "results/runs/masked_ppo/main/seed0/test_per_scenario.parquet": "40a3d4d9801d2d42a8282728d922096f715474aba8350d733f576d74a426dcca",
+    "results/runs/masked_ppo/main/seed1/config.yaml": "495d4e0f74fad5fe732e491df30c4ab08eb8a620cd3eaecc4b93137237b6bad5",
+    "results/runs/masked_ppo/main/seed1/best_model.zip": "1583e15290d030472e05b1eb79e72190d2857ae525f4a75f3da01167dec24497",
+    "results/runs/masked_ppo/main/seed1/test_summary.json": "469ebec10ae75dd9456cdb603fe4220ed487e517bc61865847a8108e80a266b4",
+    "results/runs/masked_ppo/main/seed1/test_per_scenario.parquet": "596c88abff661eda0f61df84e17a315a1137d4944711901eef4b7dab29e9f431",
+    "results/runs/masked_ppo/main/seed2/config.yaml": "98ca7c4a2bc89e4578e77dc87f7dfe5a767381d07bc62816297f07e374341999",
+    "results/runs/masked_ppo/main/seed2/best_model.zip": "41c9b960bb0af9c19dff5892445d8ea0909e080b89172789ff0e0942b8c8cae5",
+    "results/runs/masked_ppo/main/seed2/test_summary.json": "558ed42881c37650cb43261fbc06f98bcc226bf69c50e62bba3ce151cac5b6d3",
+    "results/runs/masked_ppo/main/seed2/test_per_scenario.parquet": "d98ddd8d700f9dfb2e1c0c42d98806cca8a37b1c5083592ad9aaea53d1182b36",
+    "results/runs/masked_ppo/main/seed3/config.yaml": "8503ba761ef79cf9ab7c9bfc424494b0b2d20f78c37666f958738b4ca75812b2",
+    "results/runs/masked_ppo/main/seed3/best_model.zip": "1476a91e100f833b203df8244affe858648a7da4a32aa379bd78159433469e62",
+    "results/runs/masked_ppo/main/seed3/test_summary.json": "c16fb865b89fe4b3df38c2f23d1e4b9419d24859b02b1468370228c6cd1a4d01",
+    "results/runs/masked_ppo/main/seed3/test_per_scenario.parquet": "0979afd0c6824522b4cc7b56f95c88c2eb658c3bbf3588a310e6f687fbe09ecf",
+    "results/runs/masked_ppo/main/seed4/config.yaml": "251d3bfd56275cc12f32fc625bd2411f9ab85c0888b4e51dcee45486ab2fc416",
+    "results/runs/masked_ppo/main/seed4/best_model.zip": "d93de2697811be2d713fc53d5daebbdcc934d44e623336ed913c45ed02ce9a65",
+    "results/runs/masked_ppo/main/seed4/test_summary.json": "2356ebb24d19fcd46b03c1b73784a259d05c7c7aac583114a06939d066ca1a03",
+    "results/runs/masked_ppo/main/seed4/test_per_scenario.parquet": "1366812a856cc35bc7e0cffed7787550dedaab68f1e050783c084632518fcc6d",
+    "results/runs/bc/main/seed0/config.yaml": "dd079bf70d83a440aa83e807a3ae00c456043ffa820152b9deff4fa2a19ef228",
+    "results/runs/bc/main/seed0/best_model.zip": "4b53cb1581169e5c143febd9a7550bdcb93088bb2f383eeb2c0452182a53b0b6",
+    "results/runs/bc/main/seed0/test_summary.json": "d75ad26f6a7254e742a79042ddbfa971a0139961947c5fae63e868ea591727dc",
+    "results/runs/bc/main/seed0/test_per_scenario.parquet": "56295bfb57e3b338412b0a8b67ba444c39108a5ff2193138b94d406e95cf0f9a",
+    "results/runs/bc/main/seed1/config.yaml": "ad2272274375d9aaceee0f9d01a4650358df4ec1738de34d6e1a4f5e8be013d0",
+    "results/runs/bc/main/seed1/best_model.zip": "ba0d9b08d8c79e0854e8a3b33d4625cc00bcf9e2460e4d2f38bcc2849a33fcd9",
+    "results/runs/bc/main/seed1/test_summary.json": "46bcf149b0cd76bd0f9740601d552ea324e246694e402521bf729f1f45af1493",
+    "results/runs/bc/main/seed1/test_per_scenario.parquet": "e693905f123f250f7903bccfdd14ae2b10a3af4a40e44f40b8258144bb048f79",
+    "results/runs/bc/main/seed2/config.yaml": "99d883f77ff0331262c1ba696e55e70f0458515255ba5fcde3a002036172eb5a",
+    "results/runs/bc/main/seed2/best_model.zip": "a3b0c42f1eb6e3977157c798ff696e02e46c6f7017c102b279984a6f347fd5b1",
+    "results/runs/bc/main/seed2/test_summary.json": "01ea1c2b42fcdba3852e6d6bb08f3eec2beda7ab737e57013be4e80e76265fc1",
+    "results/runs/bc/main/seed2/test_per_scenario.parquet": "e3562b1d11ec9cbe2569ca2ff803bf1cb832ab63e9e6dd360793e17d0b46b43a",
+    "results/runs/bc/main/seed3/config.yaml": "7d676681a125e99cc060631f08b52c05d05ad5ab33a2d5fde1bfb63138615015",
+    "results/runs/bc/main/seed3/best_model.zip": "581839353fdeb616a4ede41a5d79dd4bcd87bc115bd01e32b27602555413f3df",
+    "results/runs/bc/main/seed3/test_summary.json": "947c0530b4ae9193a056ec4c387f68f1df476ffdbd5b6ff8198af33949801600",
+    "results/runs/bc/main/seed3/test_per_scenario.parquet": "f791814e10496a40de41575875b7659ecdf03ad0f24966819d9e234e1436fcf6",
+    "results/runs/bc/main/seed4/config.yaml": "200290fe15956d5fbdea70ef8900956301cf3011bc3930ebe969506481649d26",
+    "results/runs/bc/main/seed4/best_model.zip": "1c95018195a36ecbee89d4f9fb9b7e4d90b8cfccde37d7d7055fab7dd8a92f81",
+    "results/runs/bc/main/seed4/test_summary.json": "b4bec6952777a283fae13482fa72fdadd8edd69c9e9ab7c26c384b292f4c92ae",
+    "results/runs/bc/main/seed4/test_per_scenario.parquet": "6de1081001d24ae2fd8b81cac87470f87fc1125a4b94172f608b288a975c82ee"
+  },
+  "transforms": {
+    "arrivals_x1.5": {
+      "sessions_fingerprint": "5b8814020b699a6777d3e84232aacc13959da4db6b3459fc944e4e23cf26b73f",
+      "prices_fingerprint": "9679f0b6179f1d8a95cfbae640383ee58d9f7616abbe59c2ac98938427e3dc93",
+      "configuration_changes": {},
+      "session_count": 16925
+    },
+    "limit_35kw": {
+      "sessions_fingerprint": "81b5d697763af78de132424060e9b68c1392f58dce99dc3d831759b68639451e",
+      "prices_fingerprint": "9679f0b6179f1d8a95cfbae640383ee58d9f7616abbe59c2ac98938427e3dc93",
+      "configuration_changes": {
+        "p_max_kw": 35.0
+      },
+      "session_count": 11278
+    },
+    "price_spikes": {
+      "sessions_fingerprint": "81b5d697763af78de132424060e9b68c1392f58dce99dc3d831759b68639451e",
+      "prices_fingerprint": "740fd83df648ab6b5adf28180593fd55614c0cd7e929843a65976ea2324360e1",
+      "configuration_changes": {},
+      "session_count": 11278
+    },
+    "perfect_departures": {
+      "sessions_fingerprint": "c5467a8c2eb1a48a10ab4f7f4dbc6dce12e608b8ca62873283ad3fbbe6e25c4a",
+      "prices_fingerprint": "9679f0b6179f1d8a95cfbae640383ee58d9f7616abbe59c2ac98938427e3dc93",
+      "configuration_changes": {},
+      "session_count": 11278
+    },
+    "noisy_departures": {
+      "sessions_fingerprint": "7b9fd542ceaf3ed9424c0602ec25e1d2123532b8432f54dccb2a544d0b0833fa",
+      "prices_fingerprint": "9679f0b6179f1d8a95cfbae640383ee58d9f7616abbe59c2ac98938427e3dc93",
+      "configuration_changes": {},
+      "session_count": 11278
+    }
+  },
+  "jobs_expected": 50,
+  "status": "done",
+  "jobs_completed": 50,
+  "wallclock_seconds": 185.3427886999998,
+  "workers": 5,
+  "threads_per_worker": 1,
+  "runs": [
+    {
+      "stress": "arrivals_x1.5",
+      "seconds": 167.60970970000199,
+      "station_limit_kw": 50.0,
+      "jobs": [
+        {
+          "stem": "masked_ppo_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        }
+      ],
+      "arguments": [
+        "--split",
+        "test",
+        "--allow-test",
+        "--data",
+        "real",
+        "--seed",
+        "0",
+        "--owner",
+        "D",
+        "--algos",
+        "bc",
+        "masked_ppo",
+        "--frozen",
+        "C:\\Users\\laras\\faircharge-rl\\results\\frozen_for_test.yaml",
+        "--stress",
+        "arrivals_x1.5"
+      ]
+    },
+    {
+      "stress": "limit_35kw",
+      "seconds": 163.21959170000628,
+      "station_limit_kw": 35.0,
+      "jobs": [
+        {
+          "stem": "masked_ppo_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 35.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        }
+      ],
+      "arguments": [
+        "--split",
+        "test",
+        "--allow-test",
+        "--data",
+        "real",
+        "--seed",
+        "0",
+        "--owner",
+        "D",
+        "--algos",
+        "bc",
+        "masked_ppo",
+        "--frozen",
+        "C:\\Users\\laras\\faircharge-rl\\results\\frozen_for_test.yaml",
+        "--stress",
+        "limit_35kw"
+      ]
+    },
+    {
+      "stress": "price_spikes",
+      "seconds": 163.1488085000019,
+      "station_limit_kw": 50.0,
+      "jobs": [
+        {
+          "stem": "masked_ppo_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        }
+      ],
+      "arguments": [
+        "--split",
+        "test",
+        "--allow-test",
+        "--data",
+        "real",
+        "--seed",
+        "0",
+        "--owner",
+        "D",
+        "--algos",
+        "bc",
+        "masked_ppo",
+        "--frozen",
+        "C:\\Users\\laras\\faircharge-rl\\results\\frozen_for_test.yaml",
+        "--stress",
+        "price_spikes"
+      ]
+    },
+    {
+      "stress": "perfect_departures",
+      "seconds": 164.17530239999178,
+      "station_limit_kw": 50.0,
+      "jobs": [
+        {
+          "stem": "masked_ppo_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        }
+      ],
+      "arguments": [
+        "--split",
+        "test",
+        "--allow-test",
+        "--data",
+        "real",
+        "--seed",
+        "0",
+        "--owner",
+        "D",
+        "--algos",
+        "bc",
+        "masked_ppo",
+        "--frozen",
+        "C:\\Users\\laras\\faircharge-rl\\results\\frozen_for_test.yaml",
+        "--stress",
+        "perfect_departures"
+      ]
+    },
+    {
+      "stress": "noisy_departures",
+      "seconds": 164.09994709999592,
+      "station_limit_kw": 50.0,
+      "jobs": [
+        {
+          "stem": "masked_ppo_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "masked_ppo_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed0",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed1",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed2",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed3",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        },
+        {
+          "stem": "bc_main_seed4",
+          "steps": 44160,
+          "peak_station_kw": 50.0,
+          "peak_port_kw": 7.0,
+          "minimum_kw": 0.0
+        }
+      ],
+      "arguments": [
+        "--split",
+        "test",
+        "--allow-test",
+        "--data",
+        "real",
+        "--seed",
+        "0",
+        "--owner",
+        "D",
+        "--algos",
+        "bc",
+        "masked_ppo",
+        "--frozen",
+        "C:\\Users\\laras\\faircharge-rl\\results\\frozen_for_test.yaml",
+        "--stress",
+        "noisy_departures"
+      ]
+    }
+  ],
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "torch": "2.15.0+cpu",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2",
+    "scikit-learn": "1.9.1"
+  },
+  "launcher_sha256": "a83068f0e6918ddb12d47fab2ec63b3fba22d78c240bee198fb34015fa567c17"
+}
