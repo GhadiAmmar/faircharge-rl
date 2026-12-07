@@ -79,14 +79,25 @@ def _per_day(tables: list[pd.DataFrame], cols) -> pd.DataFrame:
 
 
 def _diff_ci(a, b, n_boot: int = 10_000, seed: int = 0) -> tuple[float, float, float]:
+    """Bootstrap CI of mean(a − b) for equal-length, already seed-aligned arrays."""
     a, b = np.asarray(a, float), np.asarray(b, float)
-    n = min(len(a), len(b))
-    if n == 0:
+    if len(a) != len(b) or len(a) == 0:
         return float("nan"), float("nan"), float("nan")
-    d = a[:n] - b[:n]
+    d = a - b
+    n = len(d)
     rng = np.random.default_rng(seed)
     boots = [float(np.mean(d[rng.integers(0, n, n)])) for _ in range(n_boot)]
     return float(np.mean(d)), float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
+
+
+def _file_sha256(path: Path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def test_rows(ref: str = "llf") -> None:
@@ -174,8 +185,10 @@ def test_rows(ref: str = "llf") -> None:
         "\nMean and 95% bootstrap CI over seeds; val = best checkpoint of each seed on the 450 validation "
         "scenarios (selected on validation, so optimistic), test = the same checkpoint on the "
         "460 test scenarios across 46 days (C6). Rank by mean test return in results/tables/main_test.csv. "
-        "Raghad confirmed Per-car PPO main seed3's LLF-equivalent test outcomes are genuine; "
-        "all five seeds are retained.\n"
+        "Per-car PPO main seed3: Raghad's validation-only dispatch check found raw actions differed from "
+        "LLF while applied charging powers matched on all validation steps; the published C6 test parquet "
+        "is byte-identical to LLF. Outcomes are genuine; all five seeds are retained "
+        "(see docs/b6-verification.md).\n"
     )
     _write(t, "\n".join(lines) + "\n" + note, "test_B")
 
@@ -261,31 +274,58 @@ def ab3(algo: str = "ppo") -> None:
             f"need {algo}/main and {algo}/ab3 test_summary.json "
             "(run scripts/b6_eval_ab3_test.py after C6)"
         )
-    sm = pd.DataFrame([json.loads((d / "test_summary.json").read_text()) for d in main_runs])
-    sa = pd.DataFrame([json.loads((d / "test_summary.json").read_text()) for d in ab_runs])
-    pm, pa = _scenario_means(main_runs), _scenario_means(ab_runs)
+    main_by_seed = {int(d.name[4:]): d for d in main_runs}
+    ab_by_seed = {int(d.name[4:]): d for d in ab_runs}
+    matched_seeds = sorted(set(main_by_seed) & set(ab_by_seed))
+    if not matched_seeds:
+        raise SystemExit(f"{algo}: no overlapping main/ab3 seeds with test_summary.json")
+    matched_main = [main_by_seed[s] for s in matched_seeds]
+    matched_ab = [ab_by_seed[s] for s in matched_seeds]
+
+    sm = pd.DataFrame([
+        {**json.loads((d / "test_summary.json").read_text()), "seed": int(d.name[4:])} for d in main_runs
+    ]).sort_values("seed")
+    sa = pd.DataFrame([
+        {**json.loads((d / "test_summary.json").read_text()), "seed": int(d.name[4:])} for d in ab_runs
+    ]).sort_values("seed")
+    sm_m = sm.set_index("seed").loc[matched_seeds]
+    sa_m = sa.set_index("seed").loc[matched_seeds]
+
+    # Scenario paired test uses only matched seeds so both sides average the same seed IDs.
+    pm, pa = _scenario_means(matched_main), _scenario_means(matched_ab)
     pm, pa = pm.align(pa, join="inner", axis=0)
+    usable_pairs = int(len(pm))
+
     out = []
     for m in AB3_METRICS:
         if m not in sm.columns or m not in sa.columns:
             continue
         mm, mlo, mhi = bootstrap_ci(sm[m].to_numpy())
         am, alo, ahi = bootstrap_ci(sa[m].to_numpy())
-        d, dlo, dhi = _diff_ci(sa[m].to_numpy(), sm[m].to_numpy())
+        d, dlo, dhi = _diff_ci(sa_m[m].to_numpy(), sm_m[m].to_numpy())
         if m in pa.columns and m in pm.columns:
             w = paired_wilcoxon(pa[m].to_numpy(), pm[m].to_numpy())
             paired_n, paired_p = w["n"], w["p_value"]
         else:
             paired_n, paired_p = 0, float("nan")
         out.append({
-            "algo": algo, "metric": m, "main": mm, "main_lo": mlo, "main_hi": mhi,
-            "ab3": am, "ab3_lo": alo, "ab3_hi": ahi, "diff_ab3_minus_main": d,
-            "diff_lo": dlo, "diff_hi": dhi, "paired_n": paired_n, "paired_p": paired_p,
+            "algo": algo, "metric": m,
+            "main": mm, "main_lo": mlo, "main_hi": mhi, "n_main_seeds": len(main_runs),
+            "ab3": am, "ab3_lo": alo, "ab3_hi": ahi, "n_ab3_seeds": len(ab_runs),
+            "matched_seeds": ",".join(map(str, matched_seeds)),
+            "n_matched_seeds": len(matched_seeds),
+            "main_matched": float(sm_m[m].mean()),
+            "ab3_matched": float(sa_m[m].mean()),
+            "diff_ab3_minus_main": d, "diff_lo": dlo, "diff_hi": dhi,
+            "paired_n": paired_n, "paired_p": paired_p, "usable_scenario_pairs": usable_pairs,
         })
     t = pd.DataFrame(out)
     head = [
-        "metric", f"main, laxity ({len(main_runs)} seeds)", f"AB3, arrival ({len(ab_runs)} seeds)",
-        "AB3 - main [95% CI]", "paired p (scenarios)",
+        "metric",
+        f"main, laxity ({len(main_runs)} seeds)",
+        f"AB3, arrival ({len(ab_runs)} seeds)",
+        f"AB3 − main matched seeds {matched_seeds[0]}–{matched_seeds[-1]} [95% CI]",
+        f"paired p ({usable_pairs} scenarios)",
     ]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for _, r in t.iterrows():
@@ -297,14 +337,77 @@ def ab3(algo: str = "ppo") -> None:
             f"{r['paired_p']:.2g}",
         ]) + " |")
     note = (
-        f"\n{plot_style.label(algo)}, same tuned config, 460 test scenarios across 46 days (C6 main; "
-        "B6 post-C6 AB3 eval). Seed-level means with 95% percentile-bootstrap CIs. Paired p: Wilcoxon "
-        f"signed-rank on per-scenario means averaged over seeds ({int(t['paired_n'].iloc[0]) if len(t) else 0} "
-        "scenarios). Hypothesis: sorting by laxity should help flat PPO more than Per-car PPO. "
-        "AB3 was not in the C6 freeze list; test scores come from scripts/b6_eval_ab3_test.py.\n"
+        f"\n{plot_style.label(algo)}, same tuned config, 460 test scenarios across 46 days "
+        f"(C6 main; B6 post-C6 AB3 eval). Absolute columns are seed-level means with 95% bootstrap CIs "
+        f"over all available seeds (main={len(main_runs)}, AB3={len(ab_runs)}). The delta column is a "
+        f"**matched-seed** comparison on seeds {{{', '.join(map(str, matched_seeds))}}} only "
+        f"(n={len(matched_seeds)}); it is mean(AB3_s − main_s) over those seeds, so it need not equal "
+        f"the difference of the two absolute columns. Paired p: Wilcoxon on per-scenario means averaged "
+        f"over the same matched seeds ({usable_pairs} usable scenario pairs). "
+        "Hypothesis: sorting by laxity should help flat PPO more than Per-car PPO. "
+        "AB3 was not in the C6 freeze list; test scores come from scripts/b6_eval_ab3_test.py. "
+        "Provenance: results/b6/ab3_test_provenance.json.\n"
     )
     stem = f"ab3_test_{algo}" if algo != "ppo" else "ab3_test"
     _write(t, "\n".join(lines) + "\n" + note, stem)
+
+
+def write_ab3_provenance() -> None:
+    """Record AB3 test-eval sources, matched seeds, and usable scenario-pair counts."""
+    out_dir = RESULTS / "b6"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sources = []
+    usable = {}
+    for algo in OWN:
+        main_runs = [d for d in _seed_dirs(algo, "main") if (d / "test_summary.json").exists()]
+        ab_runs = [d for d in _seed_dirs(algo, "ab3") if (d / "test_summary.json").exists()]
+        main_by = {int(d.name[4:]): d for d in main_runs}
+        ab_by = {int(d.name[4:]): d for d in ab_runs}
+        matched = sorted(set(main_by) & set(ab_by))
+        if matched:
+            pm, pa = _scenario_means([main_by[s] for s in matched]), _scenario_means([ab_by[s] for s in matched])
+            pm, pa = pm.align(pa, join="inner", axis=0)
+            usable[algo] = {
+                "matched_seeds": matched,
+                "n_matched_seeds": len(matched),
+                "usable_scenario_pairs": int(len(pm)),
+                "n_main_seeds_displayed": len(main_runs),
+                "n_ab3_seeds_displayed": len(ab_runs),
+            }
+        for tag, runs in (("main", main_runs), ("ab3", ab_runs)):
+            for d in runs:
+                seed = int(d.name[4:])
+                summ, tab = d / "test_summary.json", d / "test_per_scenario.parquet"
+                sources.append({
+                    "algo": algo, "tag": tag, "seed": seed,
+                    "summary": summ.relative_to(io.REPO_ROOT).as_posix(),
+                    "summary_sha256": _file_sha256(summ),
+                    "table": tab.relative_to(io.REPO_ROOT).as_posix() if tab.exists() else None,
+                    "table_sha256": _file_sha256(tab) if tab.exists() else None,
+                    "origin": "C6" if tag == "main" else "B6 post-C6 AB3 eval (not in frozen_for_test.yaml)",
+                })
+    payload = {
+        "task": "B6",
+        "split": "test",
+        "scenario_count": 460,
+        "days": 46,
+        "protocol_note": (
+            "AB3 ablation checkpoints were trained in B5 and were not listed in "
+            "results/frozen_for_test.yaml, so C6's single official test run did not score them. "
+            "scripts/b6_eval_ab3_test.py scores those existing checkpoints on the same held-out "
+            "scenarios after C6. It does not retrain, retune, or rewrite any C6 main/freeze artifact. "
+            "Acceptance under the test-once protocol is pending Raghad (Member C) confirmation."
+        ),
+        "delta_definition": "matched-seed mean(AB3_s - main_s) for overlapping seeds only",
+        "usable_pairs": usable,
+        "sources": sources,
+        "analysis_script": "scripts/b6_analysis.py",
+        "eval_script": "scripts/b6_eval_ab3_test.py",
+        "git_hash": io.git_hash(),
+    }
+    path = out_dir / "ab3_test_provenance.json"
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"[b6] wrote {path}")
 
 
 def ab3_all() -> None:
@@ -317,6 +420,7 @@ def ab3_all() -> None:
             print(f"[b6] {exc}")
     if frames:
         _write(pd.concat(frames, ignore_index=True), None, "ab3_test_all")
+    write_ab3_provenance()
 
 
 def figures() -> None:
@@ -404,6 +508,7 @@ def main(argv=None) -> None:
         stress()
     if args.cmd == "ab3":
         ab3(args.algo)
+        write_ab3_provenance()
     elif args.cmd == "all":
         ab3_all()
     if args.cmd in ("figures", "all"):

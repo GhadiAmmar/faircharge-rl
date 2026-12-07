@@ -11,8 +11,10 @@ Use [Table test_B](../results/tables/test_B.md) for the main comparison,
 average across five seeds and ranked eleventh of sixteen methods. Per-car PPO
 returned −19.40 and ranked first. Unmet energy was 4.51 kilowatt-hours per day
 for PPO and 0.57 for Per-car. On paired test days, Per-car beat flat PPO by a
-median return of about +1.09. Raghad confirmed that Per-car seed 3’s near-LLF
-outcomes are genuine, so all five seeds stay in the aggregates.”
+median return of about +1.09. Raghad’s validation-only check found seed 3’s
+raw actions differed from LLF while applied powers matched; the published
+test file matches LLF exactly. Outcomes are genuine, so all five seeds stay
+in the aggregates.”
 
 ### 1:00–2:00 · Architecture and AB3
 

@@ -21,4 +21,4 @@ Paired Per-car PPO minus flat PPO on the same test days:
 | cost_eur_day | +0.186 | 3e-14 |
 | jain | +0.005 | 8e-09 |
 
-Mean and 95% bootstrap CI over seeds; val = best checkpoint of each seed on the 450 validation scenarios (selected on validation, so optimistic), test = the same checkpoint on the 460 test scenarios across 46 days (C6). Rank by mean test return in results/tables/main_test.csv. Raghad confirmed Per-car PPO main seed3's LLF-equivalent test outcomes are genuine; all five seeds are retained.
+Mean and 95% bootstrap CI over seeds; val = best checkpoint of each seed on the 450 validation scenarios (selected on validation, so optimistic), test = the same checkpoint on the 460 test scenarios across 46 days (C6). Rank by mean test return in results/tables/main_test.csv. Per-car PPO main seed3: Raghad's validation-only dispatch check found raw actions differed from LLF while applied charging powers matched on all validation steps; the published C6 test parquet is byte-identical to LLF. Outcomes are genuine; all five seeds are retained (see docs/b6-verification.md).

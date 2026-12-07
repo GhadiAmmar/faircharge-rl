@@ -1,0 +1,197 @@
+{
+  "task": "B6",
+  "split": "test",
+  "scenario_count": 460,
+  "days": 46,
+  "protocol_note": "AB3 ablation checkpoints were trained in B5 and were not listed in results/frozen_for_test.yaml, so C6's single official test run did not score them. scripts/b6_eval_ab3_test.py scores those existing checkpoints on the same held-out scenarios after C6. It does not retrain, retune, or rewrite any C6 main/freeze artifact. Acceptance under the test-once protocol is pending Raghad (Member C) confirmation.",
+  "delta_definition": "matched-seed mean(AB3_s - main_s) for overlapping seeds only",
+  "usable_pairs": {
+    "ppo": {
+      "matched_seeds": [
+        0,
+        1,
+        2
+      ],
+      "n_matched_seeds": 3,
+      "usable_scenario_pairs": 460,
+      "n_main_seeds_displayed": 5,
+      "n_ab3_seeds_displayed": 3
+    },
+    "percar_ppo": {
+      "matched_seeds": [
+        0,
+        1,
+        2
+      ],
+      "n_matched_seeds": 3,
+      "usable_scenario_pairs": 460,
+      "n_main_seeds_displayed": 5,
+      "n_ab3_seeds_displayed": 3
+    }
+  },
+  "sources": [
+    {
+      "algo": "ppo",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/ppo/main/seed0/test_summary.json",
+      "summary_sha256": "a7f7698651930ad69fbd90e1e6f4988477cabe62b6829c6e84a96985c489677b",
+      "table": "results/runs/ppo/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "d21bd5045610345b7338124dc918292e70260942463ea0f3e0a4e9f77141a49a",
+      "origin": "C6"
+    },
+    {
+      "algo": "ppo",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/ppo/main/seed1/test_summary.json",
+      "summary_sha256": "bcfaead2869db7511c47ce6f88dac52d79f8f55e096ee41f59fd72349498c00a",
+      "table": "results/runs/ppo/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "0345c0a3499a594da807e460dfde5f474e357aa54c5d588ca3d78a7347150566",
+      "origin": "C6"
+    },
+    {
+      "algo": "ppo",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/ppo/main/seed2/test_summary.json",
+      "summary_sha256": "88f801ee47ab1e5b34efd4f844d642f18f130572e66572a73936e50071357b7a",
+      "table": "results/runs/ppo/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "9931b925849d6dfb7c08d3f196e75261d3ebbd65ec289cc18dc2f31a1be67689",
+      "origin": "C6"
+    },
+    {
+      "algo": "ppo",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/ppo/main/seed3/test_summary.json",
+      "summary_sha256": "7f4bb2cd87abf9ff5af6a644dc38efe09ab4aa7fb1a2b39e339b5c63b00b50f0",
+      "table": "results/runs/ppo/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "da1b7c3ef31a852590d6fed7ad9b37752f661a976d77be39c855e71ad5fd4a84",
+      "origin": "C6"
+    },
+    {
+      "algo": "ppo",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/ppo/main/seed4/test_summary.json",
+      "summary_sha256": "bc6ef391deb8bc697c44e0d33129dbdb32f1814aa54743ac26351df396eb403a",
+      "table": "results/runs/ppo/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "9ae4fd6fac98a887eba6700cf3616f33f86e55716927de049ced40fe204485c8",
+      "origin": "C6"
+    },
+    {
+      "algo": "ppo",
+      "tag": "ab3",
+      "seed": 0,
+      "summary": "results/runs/ppo/ab3/seed0/test_summary.json",
+      "summary_sha256": "32459b62c0904bfdaf3f2b1e89070ab38b9a797eab16436a7199285e49caf163",
+      "table": "results/runs/ppo/ab3/seed0/test_per_scenario.parquet",
+      "table_sha256": "41b2d5f377f6dbfa9632adb025b6195fd6cf41770c15db4290c29a8a036cedef",
+      "origin": "B6 post-C6 AB3 eval (not in frozen_for_test.yaml)"
+    },
+    {
+      "algo": "ppo",
+      "tag": "ab3",
+      "seed": 1,
+      "summary": "results/runs/ppo/ab3/seed1/test_summary.json",
+      "summary_sha256": "b0520508762de8309a3d85466d02d4436890dd70d47ef6265d064c5de7e69570",
+      "table": "results/runs/ppo/ab3/seed1/test_per_scenario.parquet",
+      "table_sha256": "98bbc640ef649aff666a233d1938f7c94dc63e4c4921de5c86ac7b2e1bf87755",
+      "origin": "B6 post-C6 AB3 eval (not in frozen_for_test.yaml)"
+    },
+    {
+      "algo": "ppo",
+      "tag": "ab3",
+      "seed": 2,
+      "summary": "results/runs/ppo/ab3/seed2/test_summary.json",
+      "summary_sha256": "57affa9c61fb764edbf92cd07ed195b9192a7d34516dd0c98b66f3a37df3ef16",
+      "table": "results/runs/ppo/ab3/seed2/test_per_scenario.parquet",
+      "table_sha256": "c61110e231d2d73a35c761656cd3a5b763df7f7fc06c86fad22700d35ca14c67",
+      "origin": "B6 post-C6 AB3 eval (not in frozen_for_test.yaml)"
+    },
+    {
+      "algo": "percar_ppo",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/percar_ppo/main/seed0/test_summary.json",
+      "summary_sha256": "49c3ab4491c951bf7773135d44699b808744062058d6067042311fbe10eeff18",
+      "table": "results/runs/percar_ppo/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "d3c0be0b9ed5d0154b72c823e6c65d26dc1b03928615ba37b7de37e8cd12c8ab",
+      "origin": "C6"
+    },
+    {
+      "algo": "percar_ppo",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/percar_ppo/main/seed1/test_summary.json",
+      "summary_sha256": "189ff9e9b7d76a4af869924bc2580c763ff91444e2274502a09ec15c2340cdee",
+      "table": "results/runs/percar_ppo/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "c930e430cb526fb319c8390f90573b2167161971baac2f3dcff6509fa1a072e1",
+      "origin": "C6"
+    },
+    {
+      "algo": "percar_ppo",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/percar_ppo/main/seed2/test_summary.json",
+      "summary_sha256": "2e92e5fa9a8eedf58445fd22bd652241662408adadc3dd71488b175f6a57e6cd",
+      "table": "results/runs/percar_ppo/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "3e03b466004cda79141e27871eeff53e72a246dd2b3f4f06ae026a4c47322d63",
+      "origin": "C6"
+    },
+    {
+      "algo": "percar_ppo",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/percar_ppo/main/seed3/test_summary.json",
+      "summary_sha256": "478332dfef94590b49f4ac61a3914a19f35ae705bccaabbaa985c12c0abd8234",
+      "table": "results/runs/percar_ppo/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "604df605c64e878c7cff18132d9a5eaf585d52beb6f8eb4ada411b60fc66f1b1",
+      "origin": "C6"
+    },
+    {
+      "algo": "percar_ppo",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/percar_ppo/main/seed4/test_summary.json",
+      "summary_sha256": "f2d15ff07ed86d1e81cedab5e44f333818851f54f4635ac0266d6c2928c4489b",
+      "table": "results/runs/percar_ppo/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "440713236002f9cd116b1afd2e02e0ce3bbd3cfac68d52b6aa7cdd1fdab20fa8",
+      "origin": "C6"
+    },
+    {
+      "algo": "percar_ppo",
+      "tag": "ab3",
+      "seed": 0,
+      "summary": "results/runs/percar_ppo/ab3/seed0/test_summary.json",
+      "summary_sha256": "f91ea0f897c7f1398f32870093a2530cd2404d7e387c8b1fd3443598b4560a87",
+      "table": "results/runs/percar_ppo/ab3/seed0/test_per_scenario.parquet",
+      "table_sha256": "9937d6feed50285e4bc224ef14aa00d3c48fdf2ef9ae388b3f9c057b4d6d5ad1",
+      "origin": "B6 post-C6 AB3 eval (not in frozen_for_test.yaml)"
+    },
+    {
+      "algo": "percar_ppo",
+      "tag": "ab3",
+      "seed": 1,
+      "summary": "results/runs/percar_ppo/ab3/seed1/test_summary.json",
+      "summary_sha256": "b7ee7cfe32d656b68479d72abab54ea37248cf7872180e054fa49d8c9a27b8fa",
+      "table": "results/runs/percar_ppo/ab3/seed1/test_per_scenario.parquet",
+      "table_sha256": "8a2715eb9c5e1901f0e100b71e72903deace275c05d6ae9af0035cd6ffdd1b09",
+      "origin": "B6 post-C6 AB3 eval (not in frozen_for_test.yaml)"
+    },
+    {
+      "algo": "percar_ppo",
+      "tag": "ab3",
+      "seed": 2,
+      "summary": "results/runs/percar_ppo/ab3/seed2/test_summary.json",
+      "summary_sha256": "a87642081b190b6613dc16e5289e1512fe0b9a6a48ebeae1b8c8ccdfd8239d8f",
+      "table": "results/runs/percar_ppo/ab3/seed2/test_per_scenario.parquet",
+      "table_sha256": "1daeab6d41cf7e0a273b24375b8bcc60103b7b13fd471f68f5c36a26e5e3dc50",
+      "origin": "B6 post-C6 AB3 eval (not in frozen_for_test.yaml)"
+    }
+  ],
+  "analysis_script": "scripts/b6_analysis.py",
+  "eval_script": "scripts/b6_eval_ab3_test.py",
+  "git_hash": "012d33458cd75202e77c1099af6174a69b182a19-dirty"
+}
