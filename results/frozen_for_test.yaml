@@ -7,3 +7,6 @@
 - {method: SAC, algo: sac, owner: C, tag: main, action_mode: priority, seeds: [0, 1, 2, 3, 4]}
 - {method: TD3, algo: td3, owner: C, tag: main, action_mode: priority, seeds: [0, 1, 2, 3, 4]}
 - {method: Pref-SAC, algo: pref_sac, owner: C, tag: pref, action_mode: priority, seeds: [0, 1, 2]}
+- {method: PPO, algo: ppo, owner: B, tag: main, action_mode: priority, seeds: [0, 1, 2, 3, 4]}
+- {method: Masked PPO, algo: masked_ppo, owner: D, tag: main, action_mode: meta, seeds: [0, 1, 2, 3, 4]}
+- {method: BC, algo: bc, owner: D, tag: main, action_mode: priority, seeds: [0, 1, 2, 3, 4]}
