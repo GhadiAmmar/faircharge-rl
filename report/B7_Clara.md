@@ -85,7 +85,7 @@ On-policy PPO with a flat observation learns a usable priority policy, but it re
 
 ### Contribution line (Playbook 10.5)
 
-Clara Attieh (Member B): cleaned the ACN sessions and prices and built the fixed scenarios; implemented PPO and the shared per-car PPO; ran AB3 and the replay tool; wrote II-C, III-B, IV-D2 and VI-B2.
+Clara Attieh (Member B): built the data pipeline (ACN-Data sessions, prices, scenarios) and the replay tool; implemented and evaluated PPO and the shared per-car PPO; ran AB3; wrote the Abstract, I, II-C, III-B, IV-A, IV-D2, VI-B2 and VII-B.
 
 ### BibTeX keys for D (Section 11, family B)
 

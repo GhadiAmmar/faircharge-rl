@@ -74,7 +74,18 @@ pytest -q
 
 ## Data (B)
 
-TODO(B8): where the data comes from, how to rebuild it, and the data card. Schema: [data/README.md](data/README.md).
+Sessions are ACN-Data, Caltech site, weekdays, 1 Nov 2018–31 Dec 2019 (America/Los_Angeles): 11,278 cleaned sessions on 303 days (212 train, 45 validation, 46 test). Prices are the ENTSO-e Netherlands day-ahead curve shipped with EV2Gym, in €/kWh on the 15-minute grid, split on the same dates (47 test price days). Each held-out day is thinned ten times (`thin_q = 0.516109`) into the frozen lists `data/scenarios_val.json` (450) and `data/scenarios_test.json` (460), tag `scenarios-v1`. Counts, filters and the online-policy caveat are in [DATASET_NOTES.md](DATASET_NOTES.md). Columns are in [data/README.md](data/README.md). Arrival, stay and request distributions are in `results/figures/F7_data.png`.
+
+Cleaned tables are already committed. Raw downloads stay in `data/raw/` (gitignored) and need `ACN_API_TOKEN` in `.env`, which is never committed. To rebuild the cleaned tables from a local cache:
+
+```bash
+python -m faircharge.data.acn_download   # cached months are skipped
+python -m faircharge.data.clean
+python -m faircharge.data.prices
+python scripts/check_data.py
+```
+
+Do not run `python -m faircharge.data.scenarios` after `scenarios-v1`. That command rewrites the frozen scenario lists.
 
 ## Environment (A)
 
