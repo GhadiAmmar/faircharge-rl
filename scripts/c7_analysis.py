@@ -10,6 +10,7 @@ Owner: C (task C7). Contracts: Team Playbook v2.1, Sections 2.6, 3 and 10.2.
                                               #   -> results/tables/behaviour_C.csv and .md
     python scripts/c7_analysis.py stress      # stress tests on test days (scripts/stress_test.py output) for SAC, TD3,
                                               #   Pref-SAC and LLF -> results/tables/stress_C.csv and .md
+    python scripts/c7_analysis.py f2          # F2 assembled: every curves_{A,B,C,D}.csv, same axes -> results/figures/F2_curves.png
     python scripts/c7_analysis.py all
 
 Reads committed files only (curves.csv, val/test summaries, per-scenario and per-car parquet files written by
@@ -71,6 +72,21 @@ def _plt():
 
 
 # ----------------------------------------------------------------------------- F2 panel C
+def _f2_ylim() -> dict:
+    """Same y-axes on every F2 panel (Playbook 10.2): the range of all curves_*.csv bands, with a 5% margin."""
+    tabs = [pd.read_csv(f) for f in sorted(TABLES.glob("curves_*.csv"))]
+    out = {}
+    for m, _ in CURVE_METRICS:
+        lo = min(float(t[f"{m}_lo"].min()) for t in tabs if f"{m}_lo" in t)
+        hi = max(float(t[f"{m}_hi"].max()) for t in tabs if f"{m}_hi" in t)
+        pad = 0.05 * (hi - lo)
+        out[m] = (lo - pad, min(hi + pad, 1.0 + pad / 2) if m == "val_jain" else hi + pad)
+    return out
+
+
+F2_YLIM: dict = {}
+
+
 def curves() -> None:
     plt = _plt()
     rows, random_ret = [], []
@@ -88,6 +104,7 @@ def curves() -> None:
             rows.append(rec)
     df = pd.DataFrame(rows)
     _write(df, None, "curves_C")
+    F2_YLIM.update(_f2_ylim())
 
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6), constrained_layout=True)
     for ax, (m, title) in zip(axes, CURVE_METRICS):
@@ -95,7 +112,7 @@ def curves() -> None:
             st = plot_style.style(algo)
             x = g["env_step"] / 1000
             ax.fill_between(x, g[f"{m}_lo"], g[f"{m}_hi"], color=st["color"], alpha=0.2, linewidth=0)
-            extra = " (default weights)" if algo == "pref_sac" else ""
+            extra = " (main weights)" if algo == "pref_sac" else ""
             ax.plot(x, g[m], color=st["color"], linewidth=2,
                     label=f"{plot_style.label(algo)}{extra} ({int(g['n_seeds'].min())} seeds)")
         if m == "val_return":
@@ -104,6 +121,7 @@ def curves() -> None:
             ax.annotate("random action", xy=(0.98, r), xycoords=("axes fraction", "data"),
                         ha="right", va="bottom", fontsize=8, color="#4D4D4D")
         ax.axvline(300, color="#BDBDBD", linestyle="--", linewidth=1)
+        ax.set_ylim(*F2_YLIM[m])
         ax.set_title(title, fontsize=10)
         ax.set_xlabel("Environment steps (thousands)")
         ax.grid(True, color="#E5E5E5", linewidth=0.8)
@@ -117,6 +135,44 @@ def curves() -> None:
     print(f"[c7] wrote {out}")
 
 
+# ----------------------------------------------------------------------------- F2 assembled
+def f2() -> None:
+    """F2: one row per family from results/tables/curves_{A,B,C,D}.csv, same axes in every panel."""
+    plt = _plt()
+    fams = {"A": "Value-based", "B": "Policy gradient", "C": "Off-policy actor-critic", "D": "Safe RL and imitation"}
+    present = [k for k in fams if (TABLES / f"curves_{k}.csv").exists()]
+    ylim = _f2_ylim()
+    xmax = max(pd.read_csv(TABLES / f"curves_{k}.csv")["env_step"].max() for k in present) / 1000
+    fig, axes = plt.subplots(len(present), 3, figsize=(12, 2.9 * len(present)), sharex=True,
+                             constrained_layout=True, squeeze=False)
+    for row, k in zip(axes, present):
+        df = pd.read_csv(TABLES / f"curves_{k}.csv")
+        for ax, (m, title) in zip(row, CURVE_METRICS):
+            for algo, g in df.groupby("algo", sort=False):
+                st = plot_style.style(algo)
+                x = g["env_step"] / 1000
+                ax.fill_between(x, g[f"{m}_lo"], g[f"{m}_hi"], color=st["color"], alpha=0.2, linewidth=0)
+                extra = " (main weights)" if algo == "pref_sac" else ""
+                ax.plot(x, g[m], color=st["color"], linewidth=2,
+                        label=f"{plot_style.label(algo)}{extra} ({int(g['n_seeds'].min())} seeds)")
+            ax.set_ylim(*ylim[m])
+            ax.set_xlim(0, xmax)
+            ax.axvline(300, color="#BDBDBD", linestyle="--", linewidth=1)
+            ax.grid(True, color="#E5E5E5", linewidth=0.8)
+            ax.spines[["top", "right"]].set_visible(False)
+            if k == present[0]:
+                ax.set_title(title, fontsize=10)
+        row[0].set_ylabel(fams[k], fontsize=9)
+        row[0].legend(frameon=False, fontsize=7, loc="lower right")
+    for ax in axes[-1]:
+        ax.set_xlabel("Environment steps (thousands)")
+    fig.suptitle("F2: validation learning curves per family, mean and 95% bootstrap band over seeds "
+                 "(same axes in every panel; dashed line: 300k main budget)", fontsize=10)
+    out = FIGURES / "F2_curves.png"
+    fig.savefig(out, dpi=200)
+    print(f"[c7] wrote {out} (families: {', '.join(present)})")
+
+
 # ----------------------------------------------------------------------------- Pref-SAC front vs oracle, test
 def _name(wc: float, wf: float) -> str:
     return f"wc{wc:g}_wf{wf:g}"
@@ -126,6 +182,11 @@ def _oracle_file(wc: float, wf: float) -> Path:
     if (wc, wf) == (1.0, 0.5):
         return TEST / "oracle.json"
     return TEST / f"oracle_grid_{_name(wc, wf)}.json"
+
+
+# label positions (cost, unmet) in the zoom panel, one free spot per point so no two labels overlap
+ZOOM_LABEL = {(1.0, 0.0): (9.86, 2.05), (1.0, 0.5): (9.95, 2.30), (0.5, 0.0): (9.955, 2.00),
+              (0.5, 0.5): (9.96, 1.70), (1.0, 2.0): (9.885, 1.05), (0.5, 2.0): (9.955, 1.10)}
 
 
 def pareto() -> None:
@@ -168,10 +229,13 @@ def pareto() -> None:
                        color=shades[wf], marker=marker, linestyle="-", linewidth=1.2, markersize=6, capsize=2,
                        label=f"Pref-SAC, w_f = {wf:g} (w_c = 2, 1, 0.5 left to right)")
             for _, r in g.iterrows():
-                if (a is ax and r["w_c"] == 2.0) or (a is inset and r["w_c"] < 2.0):
+                if a is ax and r["w_c"] == 2.0:
                     a.annotate(f"w_c={r['w_c']:g}", (r["cost_eur_day"], r["unmet_kwh"]), textcoords="offset points",
-                               xytext=(4, 4) if a is ax else ({0.0: (-30, 6), 0.5: (6, 6), 2.0: (6, -10)}[wf]),
-                               fontsize=6.5, color="#4D4D4D")
+                               xytext=(4, 4), fontsize=6.5, color="#4D4D4D")
+                elif a is inset and r["w_c"] < 2.0:
+                    a.annotate(f"w_c={r['w_c']:g}, w_f={wf:g}", (r["cost_eur_day"], r["unmet_kwh"]),
+                               xytext=ZOOM_LABEL[(r["w_c"], wf)], textcoords="data", fontsize=7, color="#4D4D4D",
+                               arrowprops={"arrowstyle": "-", "color": "#9E9E9E", "linewidth": 0.6})
         a.scatter(df["oracle_cost_eur_day"].iloc[:1], df["oracle_unmet_kwh"].iloc[:1], marker="*", s=180,
                   color="black", zorder=5, label="LP oracle, all 9 weights (same point)")
         for key in ("llf", "sac", "td3"):
@@ -322,9 +386,9 @@ def stress() -> None:
 
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=["curves", "pareto", "behaviour", "stress", "all"])
+    p.add_argument("what", choices=["curves", "pareto", "behaviour", "stress", "f2", "all"])
     a = p.parse_args(argv)
-    for name, fn in (("curves", curves), ("pareto", pareto), ("behaviour", behaviour), ("stress", stress)):
+    for name, fn in (("curves", curves), ("pareto", pareto), ("behaviour", behaviour), ("stress", stress), ("f2", f2)):
         if a.what in (name, "all"):
             fn()
 

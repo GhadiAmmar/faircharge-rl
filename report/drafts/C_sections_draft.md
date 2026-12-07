@@ -5,25 +5,25 @@ subtitle: "Draft for Ghadi to merge. Sections II-D, III-C, IV-D3, VI-B3, plus th
 
 # II-D. Off-policy actor-critic and multi-objective RL
 
-This part covers SAC, TD3 and preference-conditioned SAC, which output the continuous priority action of II-A. An actor (μ_θ or π_θ) chooses the action and a critic Q_ψ(o_t, a_t) estimates its return. Both are off-policy: transitions are stored in a replay buffer D and reused many times, which saves samples compared with PPO.
+This part covers SAC, TD3 and preference-conditioned SAC, which output the continuous priority action of IV-B. An actor (μ_θ or π_θ) chooses the action and a critic Q_ψ(o_t, a_t) estimates its return. Both are off-policy: transitions are stored in a replay memory M and reused many times, which saves samples compared with PPO.
 
-TD3 [37] learns a deterministic actor. It keeps two critics Q_ψ1, Q_ψ2 and uses the smaller one in the target, y_t = r_t + γ min_k Q_ψk'(o_t+1, μ_θ'(o_t+1) + ε̃), with clipped target noise ε̃ ~ clip(N(0, σ̃²), −c, c). This limits over-estimation of Q. The actor is updated every d critic updates, and exploration adds noise N(0, σ²) to the action.
+TD3 [37] learns a deterministic actor. It keeps two critics Q_ψ1, Q_ψ2 and uses the smaller one in the target, y_t = r_t + γ min_k Q_ψk'(o_t+1, μ_θ'(o_t+1) + ε̃), with clipped target noise ε̃ ~ clip(N(0, ν̃²), −δ, δ). This limits over-estimation of Q. The actor is updated every d critic updates, and exploration adds noise N(0, ν²) to the action.
 
 SAC [36] learns a stochastic actor and maximises return plus entropy: J(π) = E[Σ_t γ^t (r_t + α H(π(· | o_t)))]. The temperature α is tuned automatically to keep the entropy near a target H̄, which sets how much the agent explores.
 
-Multi-objective RL treats the reward as a vector (cost, unmet energy, unfairness) and seeks the Pareto front, where no objective can improve without another getting worse. Each weight w = (w_c, w_u, w_f) of the reward gives one point; a preference-conditioned policy π_θ(a_t | o_t, w) takes w as input, so one network serves every weight [18]. For our station, one agent can then move between cheap and fair without retraining.
+Multi-objective RL treats the reward as a vector (cost, unmet energy, unfairness) and seeks the Pareto front, where no objective can improve without another getting worse. Each weight w = (w_c, w_u, w_f) of the reward gives one point; a preference-conditioned policy π_θ(a_t | o_t, w) takes w as input, so one network serves every weight [N3]. For our station, one agent can then move between cheap and fair without retraining.
 
-*(Symbols used only in this part: μ_θ actor, Q_ψ critic, D replay buffer, ε̃ target noise with clip c and standard deviation σ̃, d policy delay, σ exploration noise, α entropy temperature, H entropy, H̄ target entropy, w weight vector. None clashes with II-A.)*
+*(Symbols used only in this part: μ_θ actor, Q_ψ critic, M replay memory, ε̃ target noise with standard deviation ν̃ and clip δ, d policy delay, ν exploration noise, α entropy temperature, H entropy, H̄ target entropy, w weight vector. They avoid σ_j, c_t and the other II-A symbols.)*
 
 # III-C. Off-policy actor-critic and multi-objective EV charging
 
-This paragraph reviews off-policy actor-critic and multi-objective work on EV charging. Zhao et al. [17] schedule an EV cluster with TD3 and a GRU forecaster, trading cost against load variability, but do not measure fairness between cars. Ou et al. [16] train SAC on emissions, curtailment and unmet demand and compare nine strategies, including MPC, over ten runs; we follow this evaluation design and add a fairness index. Chen et al. [N1] model charger operation with demand-response services as a constrained MDP and solve it with SAC plus an augmented Lagrangian; constraints are handled by learned penalties, whereas our allocator makes every action feasible by construction. Haghighi et al. [N2] use SAC, with TD3 as a comparison, to run second-life battery storage at a charging station under uncertain arrivals and prices; they control the battery, not which car charges first, which is our decision. Kemper et al. [18] compare multi-objective RL with neuroevolution, and Wang and Lin [19] add an LP safety layer to multi-objective DRL; both train for fixed preferences. Ambadkar et al. [N3] show that one preference-conditioned policy can cover a Pareto front. We bring this to EV charging: SAC conditioned on the three reward weights, compared with a perfect-foresight LP oracle at the same nine weights.
+This paragraph reviews off-policy actor-critic and multi-objective work on EV charging. Zhao et al. [17] schedule an EV cluster with TD3 and a GRU forecaster, trading cost against load variability, but do not measure fairness between cars. Ou et al. [16] train SAC on emissions, curtailment and unmet demand and compare nine strategies, including MPC, over ten runs; we follow this evaluation design and add a fairness index. Chen et al. [N1] model charger operation with demand-response services as a constrained MDP and solve it with SAC plus an augmented Lagrangian; constraints are handled by learned penalties, whereas our allocator makes every action feasible by construction. Haghighi et al. [N2] use SAC, with TD3 as a comparison, to run second-life battery storage at a charging station under uncertain arrivals and prices; they control the battery, not which car charges first, which is our decision. Kemper et al. [18] find multi-objective neuroevolution competitive with a preference-conditioned DDPG on scenarios fitted to ACN-Data, but control PV self-use and SoC targets, not urgency, and measure no fairness index; Wang and Lin [19] train one fixed weighted sum with an LP safety layer. Ambadkar et al. [N3] show that one preference-conditioned policy can cover a Pareto front. We bring this to EV charging: SAC conditioned on the three reward weights, compared with a perfect-foresight LP oracle at the same nine weights.
 
 *New references (not in Playbook Section 11; please add to the list and renumber):*
 
 - [N1] G. Chen, L. Yang, and X. Cao, "A deep reinforcement learning-based charging scheduling approach with augmented Lagrangian for electric vehicles," *Appl. Energy*, vol. 378, Art. no. 124706, 2025, doi: 10.1016/j.apenergy.2024.124706. https://doi.org/10.1016/j.apenergy.2024.124706
 - [N2] R. Haghighi, A. Hassan, V.-H. Bui, A. Hussain, and W. Su, "Deep reinforcement learning-based optimization of second-life battery utilization in electric vehicles charging stations," arXiv:2502.03412, 2025, doi: 10.48550/arXiv.2502.03412. https://arxiv.org/abs/2502.03412
-- [N3] T. Ambadkar, S. Panda, S. Kale, J. Dodge, and A. Verma, "Preference conditioned multi-objective reinforcement learning: Decomposed, diversity-driven policy optimization," in *Proc. NeurIPS*, 2026 (arXiv:2602.07764), doi: 10.48550/arXiv.2602.07764. https://arxiv.org/abs/2602.07764
+- [N3] T. Ambadkar, S. Panda, S. Kale, J. Dodge, and A. Verma, "Preference conditioned multi-objective reinforcement learning: Decomposed, diversity-driven policy optimization," arXiv:2602.07764, Feb. 2026, doi: 10.48550/arXiv.2602.07764. https://arxiv.org/abs/2602.07764 (listed as a NeurIPS 2026 poster at https://neurips.cc/virtual/2026/poster/149722; proceedings not yet published, so cited as a preprint)
 
 # IV-D3. SAC, TD3 and preference-conditioned SAC
 
@@ -31,7 +31,7 @@ This part describes how we trained the three off-policy actor-critic agents. All
 
 **Networks.** Actor and critics are MLPs with two hidden layers of 256 units (ReLU). The actor ends in a squashing function (tanh for SAC, then rescaled to [0,1]) so that every output is a valid budget share or priority. Both methods use a 300k-transition replay buffer, soft target updates with τ = 0.005, one gradient step per environment step, and 5k random warm-up steps before learning. We gave TD3 the same warm-up, buffer and update rate as SAC so that only the algorithm differs.
 
-**Exploration.** SAC explores through its entropy term with automatic α; tuning chose a target entropy H̄ = −8.5, half of SB3's default −17 (= −dim a). A lower target lets the policy become more decisive. TD3 adds Gaussian noise with σ = 0.1 to the action, clipped to [0,1].
+**Exploration.** SAC explores through its entropy term with automatic α; tuning chose a target entropy H̄ = −8.5, half of SB3's default −17 (= −dim a). A lower target lets the policy become more decisive. TD3 adds Gaussian noise with ν = 0.1 to the action, clipped to [0,1].
 
 **Tuning and training loop.** We followed the equal-budget rule (V): 8 configurations drawn from a declared search space, 100k steps and one seed each on validation, then 5 seeds × 300k steps with the chosen configuration (tune_sac.csv, tune_td3.csv). Every 20k steps the agent was scored on the 450 validation scenarios by the shared evaluator, and the checkpoint with the best validation return was kept.
 
@@ -53,7 +53,7 @@ This part covers learning, the Pref-SAC front, test results against LLF and SAC'
 
 **Figures.**
 
-- results/figures/F2_curves_C.png. *Caption:* Validation learning curves of SAC (5 seeds), TD3 (5 seeds) and Pref-SAC at the main weights (3 seeds): return, unmet energy and Jain index vs. environment steps, mean and 95% bootstrap band over seeds. Notice that SAC settles by about 100k steps while TD3 needs the full 300k, and that Pref-SAC keeps pace with SAC although it learns nine weight settings; its extra 300k steps (right of the dashed line) add little.
+- results/figures/F2_curves.png is the assembled F2 (panels A, B, C, one row per family, same axes in every panel; panel D is added when its curves table exists). My panel alone: results/figures/F2_curves_C.png. *Caption of panel C:* Validation learning curves of SAC (5 seeds), TD3 (5 seeds) and Pref-SAC at the main weights (3 seeds): return, unmet energy and Jain index vs. environment steps, mean and 95% bootstrap band over seeds. Notice that SAC settles by about 100k steps while TD3 needs the full 300k, and that Pref-SAC keeps pace with SAC although it learns nine weight settings; its extra 300k steps (right of the dashed line) add little.
 
 ![F2 panel C](../../results/figures/F2_curves_C.png)
 
@@ -65,7 +65,7 @@ This part covers learning, the Pref-SAC front, test results against LLF and SAC'
 
 ## Lesson for VII-A (off-policy actor-critic)
 
-Off-policy actor-critics handle the continuous priority action directly and reuse every transition, so SAC reached a good policy within about 150k steps. SAC was also less sensitive to its settings than TD3: across the 8 tuning configurations validation return ranged from −22.66 to −24.07 for SAC but from −22.55 to −25.49 for TD3 (tune_sac.csv, tune_td3.csv), and TD3 learned more slowly. Their weakness here is urgency: with a reward that sums cost and unmet energy over the day, they learned to save a little money by delaying cars and paid for it on urgent cars, so they ended close to LLF but never above it. Preference conditioning was the most useful addition: one network gave a whole trade-off curve and even the best test return of the family.
+Off-policy actor-critics handle the continuous priority action directly and reuse every transition, so SAC reached a good policy within about 100k steps. SAC was also less sensitive to its settings than TD3: across the 8 tuning configurations validation return ranged from −22.66 to −24.07 for SAC but from −22.55 to −25.49 for TD3 (tune_sac.csv, tune_td3.csv), and TD3 learned more slowly. Their weakness here is urgency: with a reward that sums cost and unmet energy over the day, they learned to save a little money by delaying cars and paid for it on urgent cars, so on average they ended close to LLF but never above it (SAC beats LLF on 14.5% of test scenarios and on 2 of the 46 days, behaviour_C.csv). Preference conditioning was the most useful addition: one network gave a whole trade-off curve and even the best test return of the family.
 
 ## Limitations for VII-B
 
@@ -78,7 +78,7 @@ Off-policy actor-critics handle the continuous priority action directly and reus
 | Method | Key hyperparameters (tuned) | Env steps | Wall-clock | Hardware | Tuning table |
 |---|---|---|---|---|---|
 | SAC | MLP 256-256; lr 1e-4; batch 512; τ 0.005; buffer 300k; auto α, target entropy −8.5; warm-up 5k; 1 gradient step per env step | tuning 8 × 100k; main 5 × 300k | 408–431 min per seed (config.yaml) | Kaggle CPU, no GPU (torch 2.11 cpu, Python 3.13) | results/tables/tune_sac.csv |
-| TD3 | MLP 256-256; lr 1e-4; batch 256; action noise σ 0.1; policy delay 3; target noise 0.2 (clip 0.5); τ 0.005; buffer 300k; warm-up 5k | tuning 8 × 100k; main 5 × 300k | 102–114 min per seed | Kaggle CPU, no GPU | results/tables/tune_td3.csv |
+| TD3 | MLP 256-256; lr 1e-4; batch 256; action noise ν 0.1; policy delay 3; target noise ν̃ 0.2 (clip δ 0.5); τ 0.005; buffer 300k; warm-up 5k | tuning 8 × 100k; main 5 × 300k | 102–114 min per seed | Kaggle CPU, no GPU | results/tables/tune_td3.csv |
 | Pref-SAC | tuned SAC settings; weights as input; w_c ∈ {0.5, 1, 2}, w_f ∈ {0, 0.5, 2} drawn each episode | no own tuning; main 3 × 600k | 249–250 min per seed | Kaggle GPU (Tesla T4; torch 2.11 cu130) | uses tune_sac.csv |
 
 ## Stress tests for VI-C
@@ -88,7 +88,7 @@ Files (run with scripts/stress_test.py on test days after C6; summary in results
 - the five rules in the same folders: afap.json, rr.json, edf.json, llf.json, price_llf.json
 - summary of our methods next to LLF: results/tables/stress_C.csv (and .md)
 
-**What hurts our methods most:** a lower station limit. At 35 kW, SAC's unmet energy rises from 2.71 [2.20, 3.09] to 11.46 [10.42, 12.39] kWh/day and its share of urgent cars served falls from 94.53% to 85.48%, while LLF rises only to 5.63 kWh/day (stress_C.csv); 50% more arrivals is the second hardest (SAC 7.77 [6.57, 9.15] kWh/day). Price spikes barely change them, and Pref-SAC stays the most robust of the three under every stress.
+**What hurts our methods most:** a lower station limit. At 35 kW, SAC's unmet energy rises from 2.71 [2.20, 3.09] to 11.46 [10.42, 12.39] kWh/day and its share of urgent cars served falls from 94.53% to 85.48%, while LLF rises only to 5.63 kWh/day (stress_C.csv); 50% more arrivals is the second hardest (SAC 7.77 [6.57, 9.15] kWh/day). Price spikes raise every method's cost by about 2.5 €/day but leave unmet energy almost unchanged. Pref-SAC has the lowest unmet energy of the three under every stress and loses the least return under the two capacity stresses; under price spikes SAC loses slightly less (−1.08 vs −1.11).
 
 ## Table T1 rows
 
@@ -96,7 +96,7 @@ Files (run with scripts/stress_test.py on test days after C6; summary in results
 |---|---|---|---|---|---|---|
 | [16] Ou et al., 2026 | Off-policy AC (SAC) | Emissions, curtailed renewables, unmet demand | None | Unmet-demand penalty only | Reward penalties | Simulated (EV2Gym, 25 chargers, workplace EV behaviour, EirGrid carbon intensity) |
 | [17] Zhao et al., 2026 | Off-policy AC (TD3) + GRU forecast | User cost, load fluctuation, peak growth | None | Required-energy reward term; arrival-to-departure window | Sigmoid output, window masking, clipping | Real community load and time-of-use prices; simulated EV sessions |
-| [18] Kemper et al., 2025 | Multi-objective RL vs. neuroevolution | Charging and load management | [TODO: check paper] | [TODO] | [TODO] | [TODO] |
+| [18] Kemper et al., 2025 | Multi-objective neuroevolution vs. MODDPG (preference-conditioned) and DDPG | SoC at departure, PV self-consumption, power smoothing | None (SoC reward averaged over departed EVs) | Remaining time in the state; no explicit mechanism | Episode ends with a negative reward on violation (phase current, 40 kW grid limit) | Sessions from a model fitted to ACN-Data; real PV data (Germany) |
 | [19] Wang and Lin, 2024 | Multi-objective DRL | Profit and reputation (weighted sum; pricing + scheduling) | None | Hard demand-before-deadline constraint; three EV types | LP safety layer | Real prices (Shenzhen) and arrival counts (a Davis station) |
 | [N1] Chen et al., 2025 | Off-policy AC (SAC + augmented Lagrangian) | Charging operation with demand-response services [TODO: exact objective] | None | [TODO: check paper] | Constrained MDP, augmented Lagrangian | Real electricity prices |
 | [N2] Haghighi et al., 2025 | Off-policy AC (SAC; TD3 compared) | Cost (incl. capital and degradation), peak grid load | None | Not addressed (battery control) | [TODO: check paper] | One year of data [TODO: source] |
