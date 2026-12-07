@@ -89,19 +89,26 @@ def main() -> None:
 
     train = sessions[sessions["split"] == "train"]
     test = sessions[sessions["split"] == "test"]
+    train_stay = (train["dep_step"] - train["arr_step"]) * dt_h
+    test_stay = (test["dep_step"] - test["arr_step"]) * dt_h
+    stay_max = float(max(train_stay.max(), test_stay.max()))
+    req_max = float(max(train["req_kwh"].max(), test["req_kwh"].max()))
+    # Bins cover every observation; stay edges are half-hour steps, energy edges are 2 kWh.
+    stay_hi = int((stay_max // 0.5) + 2)
+    req_hi = int((req_max // 2) + 2) * 2
     fig, axes = plt.subplots(1, 3, figsize=(9.2, 2.8))
     _hist(axes[0], train["arr_step"] * dt_h, test["arr_step"] * dt_h,
           bins=range(0, 25), xlabel="arrival hour")
-    _hist(axes[1], (train["dep_step"] - train["arr_step"]) * dt_h,
-          (test["dep_step"] - test["arr_step"]) * dt_h,
-          bins=[i * 0.5 for i in range(0, 33)], xlabel="stay (h)")
+    _hist(axes[1], train_stay, test_stay,
+          bins=[i * 0.5 for i in range(0, stay_hi + 1)], xlabel="stay (h)")
     _hist(axes[2], train["req_kwh"], test["req_kwh"],
-          bins=range(0, 52, 2), xlabel="requested energy (kWh)")
+          bins=range(0, req_hi + 2, 2), xlabel="requested energy (kWh)")
     fig.tight_layout()
     fig.savefig(fig_dir / "F7_data.png", dpi=160, bbox_inches="tight")
     fig.savefig(fig_dir / "F7_data.pdf", bbox_inches="tight")
     plt.close(fig)
     print(f"wrote {fig_dir / 'F7_data.png'}")
+    print(f"stay_max={stay_max} stay_bins_to={stay_hi * 0.5} req_max={req_max} req_bins_to={req_hi}")
     print(summary.to_string(index=False))
     print(ratios.to_string(index=False))
 

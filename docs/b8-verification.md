@@ -22,4 +22,6 @@ Shared report sections and the README data card. No training, no test evaluation
 | Pref-SAC 600k steps, 3 seeds | `configs/algos/pref_sac.yaml`, `results/tables/main_test.md` |
 | AB3 test still provisional | `results/b6/ab3_held_out_authorization.json` (`status: pending`) |
 
-`scripts/b8_data_figure.py` does not open `data/scenarios_test.json` and does not step the environment. The test panel of F7 is the session rows already labelled `test` in `sessions.parquet`.
+`scripts/b8_data_figure.py` does not open `data/scenarios_test.json` and does not step the environment. The test panel of F7 is the session rows already labelled `test` in `sessions.parquet`. Stay and requested-energy bins extend past the observed maxima (22.5 h and 120 kWh), so no sessions are truncated.
+
+The Abstract, Introduction and VII-B state that the common environment-step budget applies to the standard online RL runs; BC uses zero training environment steps and Pref-SAC follows a separate protocol. Peak power is described as at or below 50 kW.
