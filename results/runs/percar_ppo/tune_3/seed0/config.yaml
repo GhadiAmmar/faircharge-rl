@@ -21,6 +21,7 @@ algo_cfg:
   vec_normalize:
     obs: true
     reward: true
+    slot_wise: true
 env_cfg:
   n_ports: 16
   rate_kw: 7.0
@@ -43,7 +44,7 @@ env_overrides: {}
 data_source: real
 val_scenarios: data/scenarios_val.json
 n_val_scenarios: 450
-git_hash: 9ddabf37bfd8de77def4d3d39489cf074e12bdbe
+git_hash: 95a4d8d75fa4040931ec72b1e1e259e62c268d44-dirty
 versions:
   python: 3.14.6
   numpy: 2.5.5
@@ -53,7 +54,7 @@ versions:
   stable_baselines3: 2.9.2
   sb3_contrib: 2.9.2
 command: python -m faircharge.rl.train --algo percar_ppo --tag tune_3 --seed 0 --config
-  configs/algos/percar_ppo_tune/tune_3.yaml --steps 100000 --eval-every 20000
-started: '2026-12-06T11:35:46+00:00'
+  configs/algos/percar_ppo_tune/tune_3.yaml --steps 100000 --eval-every 20000 --overwrite
+started: '2026-12-07T08:02:17+00:00'
 status: done
-wallclock_min: 14.66
+wallclock_min: 4.7
