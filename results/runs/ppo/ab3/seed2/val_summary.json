@@ -19,7 +19,7 @@
   "blocked": 0.21777777777777776,
   "peak_kw": 50.0,
   "return": -25.08067827622026,
-  "env_steps": 300000,
+  "env_steps": 301056,
   "expert_labels": null,
   "wallclock_min": 21.95,
   "val_return": -25.08067827622026,
