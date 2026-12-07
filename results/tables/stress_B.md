@@ -11,4 +11,4 @@
 | price_spikes | PPO | 5 | -21.38 [-21.92, -20.89] | -0.91 [-1.14, -0.59] | 4.64 [2.88, 6.40] | 0.12 [-0.86, 1.12] | 12.13 [11.93, 12.33] | 0.993 [0.990, 0.995] |
 | price_spikes | Per-car PPO | 5 | -20.40 [-20.63, -20.04] | -1.01 [-1.24, -0.63] | 1.19 [0.59, 2.26] | 0.63 [0.01, 1.65] | 12.28 [11.79, 12.55] | 0.998 [0.995, 0.999] |
 
-Each stress (eval/stress.py, sizes in configs/eval.yaml) applied to the 460 test days; Δ = stressed minus unstressed test result of the same seed (results/runs/*/main/seed*/test_summary.json). Mean and 95% bootstrap CI over seeds; LLF shown when present under the same stress.
+Each stress (eval/stress.py, sizes in configs/eval.yaml) applied to the 460 test scenarios across 46 days; Δ = stressed minus unstressed test result of the same seed (results/runs/*/main/seed*/test_summary.json). Mean and 95% bootstrap CI over seeds; LLF shown when present under the same stress.

@@ -4,28 +4,54 @@ Owner: B (task B6). Contracts: Team Playbook v2.1, Sections 2.6 and 3.
 
     python scripts/b6_analysis.py test-rows   # PPO and Per-car PPO: val vs test, rank, per-day tests vs LLF
     python scripts/b6_analysis.py stress      # B's stress rows (after scripts/stress_test.py --split test --owner B)
+    python scripts/b6_analysis.py ab3         # AB3 (arrival) vs main (laxity) on the official test scenarios
+    python scripts/b6_analysis.py figures     # B6_stress_deltas.png and B6_val_vs_test.png
     python scripts/b6_analysis.py all
 
-Reads only what C6 and the stress script wrote. Nothing here is tuned or selected on test.
+Reads C6 main scores, owner-B stress outputs, and B6 AB3 test evaluations. Nothing here is tuned on test.
 
-Outputs: results/tables/test_B.{csv,md}, results/tables/stress_B.{csv,md}.
+Outputs: results/tables/test_B.*, stress_B.*, ab3_test*.*, results/figures/B6_*.png
 """
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 from faircharge.eval import plot_style
 from faircharge.eval.stats import bootstrap_ci, paired_wilcoxon
 from faircharge.utils import io
 
+sys.path.insert(0, str(io.REPO_ROOT / "scripts"))
+import compare  # noqa: E402
+
 RESULTS = io.REPO_ROOT / "results"
-TABLES = RESULTS / "tables"
+TABLES, FIGURES = RESULTS / "tables", RESULTS / "figures"
 OWN = ("ppo", "percar_ppo")
 METRICS = ("return", "unmet_kwh", "cost_eur_day", "jain", "min_served", "served95_pct")
+AB3_METRICS = ("cost_eur_day", "unmet_kwh", "jain", "min_served", "served95_pct", "urgent_served_pct", "return")
+AB3_LABELS = {
+    "cost_eur_day": "Cost (EUR/day)", "unmet_kwh": "Unmet (kWh/day)", "jain": "Jain",
+    "min_served": "Min served ratio", "served95_pct": "Served >= 95% (%)",
+    "urgent_served_pct": "Urgent served (%)", "return": "Return",
+}
+STRESS_ORDER = ("arrivals_x1.5", "limit_35kw", "price_spikes", "perfect_departures", "noisy_departures")
+STRESS_LABELS = {
+    "arrivals_x1.5": "1.5× arrivals", "limit_35kw": "35 kW cap", "price_spikes": "Price spikes",
+    "perfect_departures": "Perfect departures", "noisy_departures": "Noisy departures",
+}
+PLOT_METRICS = {
+    "return": "Episode return", "cost_eur_day": "Cost (EUR/day)",
+    "unmet_kwh": "Unmet energy (kWh/day)", "jain": "Jain index",
+}
 DP = {"jain": 3, "min_served": 3}
 KEY = ["day", "thin_seed", "price_day"]
 
@@ -50,6 +76,17 @@ def _write(df: pd.DataFrame, md: str | None, stem: str) -> None:
 def _per_day(tables: list[pd.DataFrame], cols) -> pd.DataFrame:
     """Per-scenario values averaged over seeds, then over thinning seeds of each day."""
     return pd.concat(tables).groupby(KEY)[list(cols)].mean().groupby(level="day").mean()
+
+
+def _diff_ci(a, b, n_boot: int = 10_000, seed: int = 0) -> tuple[float, float, float]:
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    n = min(len(a), len(b))
+    if n == 0:
+        return float("nan"), float("nan"), float("nan")
+    d = a[:n] - b[:n]
+    rng = np.random.default_rng(seed)
+    boots = [float(np.mean(d[rng.integers(0, n, n)])) for _ in range(n_boot)]
+    return float(np.mean(d)), float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))
 
 
 def test_rows(ref: str = "llf") -> None:
@@ -85,7 +122,6 @@ def test_rows(ref: str = "llf") -> None:
         rec[f"days_better_than_{ref}"] = int((a["return"] > b["return"]).sum())
         rows.append(rec)
 
-    # Paired Per-car vs flat PPO on test days (family comparison).
     ppo_dirs = [d for d in _seed_dirs("ppo") if (d / "test_per_scenario.parquet").exists()]
     pc_dirs = [d for d in _seed_dirs("percar_ppo") if (d / "test_per_scenario.parquet").exists()]
     family = {}
@@ -136,8 +172,10 @@ def test_rows(ref: str = "llf") -> None:
             t[f"percar_minus_ppo_{m}_p"] = w["p_value"]
     note = (
         "\nMean and 95% bootstrap CI over seeds; val = best checkpoint of each seed on the 450 validation "
-        "scenarios (selected on validation, so optimistic), test = the same checkpoint on the 460 test "
-        "scenarios (C6). Rank by mean test return in results/tables/main_test.csv.\n"
+        "scenarios (selected on validation, so optimistic), test = the same checkpoint on the "
+        "460 test scenarios across 46 days (C6). Rank by mean test return in results/tables/main_test.csv. "
+        "Raghad confirmed Per-car PPO main seed3's LLF-equivalent test outcomes are genuine; "
+        "all five seeds are retained.\n"
     )
     _write(t, "\n".join(lines) + "\n" + note, "test_B")
 
@@ -200,7 +238,8 @@ def stress() -> None:
             f"{ci('unmet_kwh')} | {ci('d_unmet_kwh')} | {ci('cost_eur_day')} | {ci('jain', 3)} |"
         )
     note = (
-        "\nEach stress (eval/stress.py, sizes in configs/eval.yaml) applied to the 460 test days; "
+        "\nEach stress (eval/stress.py, sizes in configs/eval.yaml) applied to the "
+        "460 test scenarios across 46 days; "
         "Δ = stressed minus unstressed test result of the same seed "
         "(results/runs/*/main/seed*/test_summary.json). Mean and 95% bootstrap CI over seeds; "
         "LLF shown when present under the same stress.\n"
@@ -208,15 +247,167 @@ def stress() -> None:
     _write(t, "\n".join(lines) + "\n" + note, "stress_B")
 
 
+def _scenario_means(runs: list[Path], split: str = "test") -> pd.DataFrame:
+    tabs = [pd.read_parquet(d / f"{split}_per_scenario.parquet") for d in runs]
+    cols = [c for c in AB3_METRICS if c in tabs[0].columns]
+    return pd.concat(tabs).groupby(compare.SCENARIO_KEY, sort=True)[cols].mean()
+
+
+def ab3(algo: str = "ppo") -> None:
+    main_runs = [d for d in _seed_dirs(algo, "main") if (d / "test_summary.json").exists()]
+    ab_runs = [d for d in _seed_dirs(algo, "ab3") if (d / "test_summary.json").exists()]
+    if not main_runs or not ab_runs:
+        raise SystemExit(
+            f"need {algo}/main and {algo}/ab3 test_summary.json "
+            "(run scripts/b6_eval_ab3_test.py after C6)"
+        )
+    sm = pd.DataFrame([json.loads((d / "test_summary.json").read_text()) for d in main_runs])
+    sa = pd.DataFrame([json.loads((d / "test_summary.json").read_text()) for d in ab_runs])
+    pm, pa = _scenario_means(main_runs), _scenario_means(ab_runs)
+    pm, pa = pm.align(pa, join="inner", axis=0)
+    out = []
+    for m in AB3_METRICS:
+        if m not in sm.columns or m not in sa.columns:
+            continue
+        mm, mlo, mhi = bootstrap_ci(sm[m].to_numpy())
+        am, alo, ahi = bootstrap_ci(sa[m].to_numpy())
+        d, dlo, dhi = _diff_ci(sa[m].to_numpy(), sm[m].to_numpy())
+        if m in pa.columns and m in pm.columns:
+            w = paired_wilcoxon(pa[m].to_numpy(), pm[m].to_numpy())
+            paired_n, paired_p = w["n"], w["p_value"]
+        else:
+            paired_n, paired_p = 0, float("nan")
+        out.append({
+            "algo": algo, "metric": m, "main": mm, "main_lo": mlo, "main_hi": mhi,
+            "ab3": am, "ab3_lo": alo, "ab3_hi": ahi, "diff_ab3_minus_main": d,
+            "diff_lo": dlo, "diff_hi": dhi, "paired_n": paired_n, "paired_p": paired_p,
+        })
+    t = pd.DataFrame(out)
+    head = [
+        "metric", f"main, laxity ({len(main_runs)} seeds)", f"AB3, arrival ({len(ab_runs)} seeds)",
+        "AB3 - main [95% CI]", "paired p (scenarios)",
+    ]
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for _, r in t.iterrows():
+        lines.append("| " + " | ".join([
+            AB3_LABELS[r["metric"]],
+            f"{r['main']:.3f} [{r['main_lo']:.3f}, {r['main_hi']:.3f}]",
+            f"{r['ab3']:.3f} [{r['ab3_lo']:.3f}, {r['ab3_hi']:.3f}]",
+            f"{r['diff_ab3_minus_main']:+.3f} [{r['diff_lo']:+.3f}, {r['diff_hi']:+.3f}]",
+            f"{r['paired_p']:.2g}",
+        ]) + " |")
+    note = (
+        f"\n{plot_style.label(algo)}, same tuned config, 460 test scenarios across 46 days (C6 main; "
+        "B6 post-C6 AB3 eval). Seed-level means with 95% percentile-bootstrap CIs. Paired p: Wilcoxon "
+        f"signed-rank on per-scenario means averaged over seeds ({int(t['paired_n'].iloc[0]) if len(t) else 0} "
+        "scenarios). Hypothesis: sorting by laxity should help flat PPO more than Per-car PPO. "
+        "AB3 was not in the C6 freeze list; test scores come from scripts/b6_eval_ab3_test.py.\n"
+    )
+    stem = f"ab3_test_{algo}" if algo != "ppo" else "ab3_test"
+    _write(t, "\n".join(lines) + "\n" + note, stem)
+
+
+def ab3_all() -> None:
+    frames = []
+    for algo in OWN:
+        try:
+            ab3(algo)
+            frames.append(pd.read_csv(TABLES / ("ab3_test.csv" if algo == "ppo" else f"ab3_test_{algo}.csv")))
+        except SystemExit as exc:
+            print(f"[b6] {exc}")
+    if frames:
+        _write(pd.concat(frames, ignore_index=True), None, "ab3_test_all")
+
+
+def figures() -> None:
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    stress_path = TABLES / "stress_B.csv"
+    if not stress_path.exists():
+        raise SystemExit("missing results/tables/stress_B.csv; run: python scripts/b6_analysis.py stress")
+    t = pd.read_csv(stress_path)
+    t = t[t["key"].isin(OWN)].copy()
+    fig, axes = plt.subplots(2, 2, figsize=(10, 6.8), layout="constrained")
+    ys = np.arange(len(STRESS_ORDER))
+    for ax, (metric, title) in zip(axes.ravel(), PLOT_METRICS.items()):
+        ax.axvline(0, color="0.7", linewidth=1)
+        for algo, offset in zip(OWN, (-0.12, 0.12)):
+            sub = t[t["key"] == algo].set_index("stress")
+            means, los, his = [], [], []
+            for st in STRESS_ORDER:
+                if st not in sub.index:
+                    means.append(np.nan)
+                    los.append(np.nan)
+                    his.append(np.nan)
+                    continue
+                row = sub.loc[st]
+                means.append(row[f"d_{metric}"])
+                los.append(row.get(f"d_{metric}_lo", row[f"d_{metric}"]))
+                his.append(row.get(f"d_{metric}_hi", row[f"d_{metric}"]))
+            means, los, his = np.asarray(means), np.asarray(los), np.asarray(his)
+            xerr = np.vstack([means - los, his - means])
+            ax.errorbar(
+                means, ys + offset, xerr=xerr, fmt="o", ms=4, capsize=3,
+                color=plot_style.style(algo)["color"], label=plot_style.label(algo),
+            )
+        ax.set_yticks(ys, [STRESS_LABELS[s] for s in STRESS_ORDER])
+        ax.invert_yaxis()
+        ax.set_title(title)
+        ax.set_xlabel("Stress minus C6 test baseline")
+    fig.suptitle("B6 stress effects · PPO / Per-car PPO · mean ± 95% bootstrap CI")
+    axes[0, 0].legend(loc="best", frameon=False)
+    out = FIGURES / "B6_stress_deltas.png"
+    fig.savefig(out, dpi=180)
+    plt.close(fig)
+    print(f"[b6] wrote {out}")
+
+    test_path = TABLES / "test_B.csv"
+    if not test_path.exists():
+        raise SystemExit("missing results/tables/test_B.csv; run: python scripts/b6_analysis.py test-rows")
+    tb = pd.read_csv(test_path)
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.2), layout="constrained")
+    for ax, metric, title in zip(
+        axes,
+        ("return", "unmet_kwh"),
+        ("Episode return", "Unmet energy (kWh/day)"),
+    ):
+        x = np.arange(len(OWN))
+        width = 0.35
+        for i, split in enumerate(("val", "test")):
+            means = [float(tb.loc[tb["key"] == a, f"{split}_{metric}"].iloc[0]) for a in OWN]
+            los = [float(tb.loc[tb["key"] == a, f"{split}_{metric}_lo"].iloc[0]) for a in OWN]
+            his = [float(tb.loc[tb["key"] == a, f"{split}_{metric}_hi"].iloc[0]) for a in OWN]
+            yerr = np.vstack([np.asarray(means) - np.asarray(los), np.asarray(his) - np.asarray(means)])
+            ax.bar(
+                x + (i - 0.5) * width, means, width=width, yerr=yerr, capsize=3,
+                label=split, color=("#4C78A8" if split == "val" else "#F58518"), alpha=0.9,
+            )
+        ax.set_xticks(x, [plot_style.label(a) for a in OWN])
+        ax.set_title(title)
+        ax.axhline(0, color="0.7", linewidth=1) if metric == "return" else None
+    axes[0].legend(frameon=False)
+    fig.suptitle("B6 validation vs held-out test · mean ± 95% bootstrap CI over seeds")
+    out2 = FIGURES / "B6_val_vs_test.png"
+    fig.savefig(out2, dpi=180)
+    plt.close(fig)
+    print(f"[b6] wrote {out2}")
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("test-rows", "stress", "all"))
+    p.add_argument("cmd", choices=("test-rows", "stress", "ab3", "figures", "all"))
     p.add_argument("--ref", default="llf")
+    p.add_argument("--algo", default="ppo", choices=list(OWN), help="for cmd=ab3 only; use `all` for both")
     args = p.parse_args(argv)
     if args.cmd in ("test-rows", "all"):
         test_rows(args.ref)
     if args.cmd in ("stress", "all"):
         stress()
+    if args.cmd == "ab3":
+        ab3(args.algo)
+    elif args.cmd == "all":
+        ab3_all()
+    if args.cmd in ("figures", "all"):
+        figures()
 
 
 if __name__ == "__main__":
