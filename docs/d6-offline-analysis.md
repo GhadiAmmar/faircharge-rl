@@ -73,3 +73,22 @@ after execution.
 
 The official T6 analysis is pending Raghad's release and completion
 confirmation. The BC and Masked PPO post-C6 stress runs remain pending too.
+
+## Final D6 deliverable audit
+
+| Playbook requirement | Status | Evidence |
+| --- | --- | --- |
+| Use the single C6 run for Oracle and MPC and compare all methods in Table T6 | PASS | [Stage 1 verification](d6-stage1-verification.md) and [Table T6](../results/d6/d6_oracle_gap.md). The pinned C6 release supplies 50 default runs across 16 methods, with 460 paired cases per run. The final audit checked 23,000 unique run/scenario pairs, exact zero Oracle self-gaps, and 107 source and output hashes. C6 recorded zero station-cap violations. |
+| Commit signed cost, unmet-demand and Jain gaps with 95% confidence intervals | PASS | [T6 per-seed results](../results/d6/d6_oracle_gap_per_seed.csv), [figure](../results/d6/d6_oracle_gap.png) and [provenance](../results/d6/d6_oracle_gap_provenance.json). The published table uses 10,000 bootstrap draws with RNG seed 0 over the approved seed means, five for most learned methods and three for Pref-SAC. Deterministic methods have point estimates and no seed-based interval. |
+| Document Oracle decision time per day and online policy timing per step | PASS | [Validation timing summary](../results/val/d6/decision_timing_summary.md) and [machine-readable measurements](../results/val/d6/decision_timing.json). The summary documents CPU, timing boundaries, samples, speedups, and the limitation on verifying the HiGHS internal thread count. |
+| Run post-C6 stress tests for Member D's frozen methods | PASS | [Stage 2 verification](d6-stage2-verification.md), [stress table](../results/d6/stress/d6_stress_summary.md), [figure](../results/d6/stress/d6_stress_deltas.png) and [provenance](../results/d6/stress/d6_stress_analysis.json). All 50 jobs completed. The final audit checked 127 hashes and the saved evidence for 2,208,000 simulation steps with no station or port limit violations. |
+| Prepare the three-minute D6 segment of the T1 joint comparison | PASS | [Speaker script and visual cues](d6-t1-briefing.md). |
+
+Table T6 and derived figures are in `results/d6/`. The validation-only timing
+artifacts are in `results/val/d6/`. The official stress exports follow the
+shared runner convention in `results/test/stress/{condition}/`, with separate
+D6 summaries and provenance in `results/d6/stress/`. The final audit
+reused C6 scores and the completed stress evidence. It ran the focused
+synthetic suite (`20 passed`) and checked that the D6 diff against main
+preserves the original C6 exports, D5 results, frozen checkpoints, freeze
+list and shared evaluator. Main's A6 merge introduced no overlapping paths.
