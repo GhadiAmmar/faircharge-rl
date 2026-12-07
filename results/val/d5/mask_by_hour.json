@@ -1,0 +1,26 @@
+{
+  "source": "C:\\Users\\laras\\faircharge-d4\\results\\tables\\masked_ppo_mask_by_hour.csv",
+  "sha256": "2d457b1e69d440e0f876a4d68bb6fc5e6638fd8aa3c036a26965f2ffe885c036",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "counts": {
+    "training": {
+      "decisions": 1500160,
+      "restricted": 1292093,
+      "pause_only": 515696,
+      "critical_llf_only": 776397
+    },
+    "selected_checkpoint_validation": {
+      "decisions": 216000,
+      "restricted": 193411,
+      "pause_only": 84425,
+      "critical_llf_only": 108986
+    }
+  },
+  "scope": "Main seeds only. Tuning seed tune_0 has no telemetry."
+}

@@ -19,7 +19,10 @@ import numpy as np
 import pandas as pd
 
 from faircharge.env.ev_env import EVChargeEnv, _key
+from faircharge.env.obs import N_SLOTS, OBS_DIM, SLOT_DIM
 from faircharge.utils.config import EnvConfig
+
+N_GLOBAL = OBS_DIM - N_SLOTS * SLOT_DIM  # 9
 
 
 def default_scenarios(sessions: pd.DataFrame, prices: pd.DataFrame, split: str, per_day: int = 2) -> list[dict]:
@@ -67,6 +70,60 @@ class _EnvThunk:
 
 
 # ----------------------------------------------------------------------------- observation normalisation
+from stable_baselines3.common.running_mean_std import RunningMeanStd as _SB3RunningMeanStd
+
+
+class SlotSharedRunningMeanStd(_SB3RunningMeanStd):
+    """One running stat per slot feature, shared across all 16 slots (module-level for pickle).
+
+    Flat per-index VecNormalize breaks per-car permutation equivariance. Sharing stats across
+    slots keeps normalize(permute(x)) == permute(normalize(x)) on the slot block.
+    """
+
+    def __init__(self, epsilon: float = 1e-4, eps: float | None = None):
+        # Accept both epsilon= (ours/tests) and eps= (SB3-style) for callers.
+        e = float(epsilon if eps is None else eps)
+        super().__init__(shape=(OBS_DIM,), epsilon=e)
+        self._mean_slot = np.zeros(SLOT_DIM, dtype=np.float64)
+        self._var_slot = np.ones(SLOT_DIM, dtype=np.float64)
+        self._mean_glob = np.zeros(N_GLOBAL, dtype=np.float64)
+        self._var_glob = np.ones(N_GLOBAL, dtype=np.float64)
+        self._slot_count = e
+        self._glob_count = e
+        self._broadcast()
+
+    def _broadcast(self) -> None:
+        self.mean[: N_SLOTS * SLOT_DIM] = np.tile(self._mean_slot, N_SLOTS)
+        self.var[: N_SLOTS * SLOT_DIM] = np.tile(self._var_slot, N_SLOTS)
+        self.mean[N_SLOTS * SLOT_DIM : OBS_DIM] = self._mean_glob
+        self.var[N_SLOTS * SLOT_DIM : OBS_DIM] = self._var_glob
+
+    @staticmethod
+    def _combine(count, mean, var, batch, batch_mean, batch_var):
+        delta = batch_mean - mean
+        tot = count + batch
+        new_mean = mean + delta * batch / tot
+        m2 = var * count + batch_var * batch + np.square(delta) * count * batch / tot
+        return tot, new_mean, m2 / tot
+
+    def update(self, arr: np.ndarray) -> None:
+        x = np.asarray(arr, dtype=np.float64)
+        if x.ndim == 1:
+            x = x.reshape(1, -1)
+        slots = x[:, : N_SLOTS * SLOT_DIM].reshape(-1, SLOT_DIM)
+        glob = x[:, N_SLOTS * SLOT_DIM : OBS_DIM]
+        self._slot_count, self._mean_slot, self._var_slot = self._combine(
+            self._slot_count, self._mean_slot, self._var_slot,
+            slots.shape[0], slots.mean(0), slots.var(0),
+        )
+        self._glob_count, self._mean_glob, self._var_glob = self._combine(
+            self._glob_count, self._mean_glob, self._var_glob,
+            glob.shape[0], glob.mean(0), glob.var(0),
+        )
+        self.count = self._glob_count
+        self._broadcast()
+
+
 class FrozenObsNorm:
     """A frozen copy of running obs statistics: what evaluation and loaders apply (training=False)."""
 
@@ -117,8 +174,8 @@ def sb3_kwargs(model_cls, algo_cfg: dict, env_cfg: EnvConfig) -> tuple[dict, lis
     """Maps a configs/algos/*.yaml dict to SB3 constructor kwargs. Returns (kwargs, ignored keys)."""
     accepted = set(inspect.signature(model_cls.__init__).parameters)
     harness_keys = {"algo", "action_mode", "n_envs", "vec_normalize", "net_arch", "n_quantiles",
-                    "log_std_init", "action_noise_sigma", "env", "eval_every", "base_config", "seeds",
-                    "steps", "weight_grid", "pref_cond"}
+                    "log_std_init", "encoder_hidden", "action_noise_sigma", "env", "eval_every",
+                    "base_config", "seeds", "steps", "weight_grid", "pref_cond"}
     kwargs, ignored = {"gamma": env_cfg.gamma}, []
     policy_kwargs = {}
     if "net_arch" in algo_cfg:
@@ -157,6 +214,9 @@ def train_sb3(model_cls, cfg: dict, env_fns: EnvFactory, run_dir: Path, policy="
     if vn:
         venv = VecNormalize(venv, norm_obs=bool(vn.get("obs", True)), norm_reward=bool(vn.get("reward", False)),
                             gamma=env_cfg.gamma)
+        # Percar: share slot-feature stats so obs-norm ∘ policy stays permutation-equivariant.
+        if bool(vn.get("slot_wise", False)) and venv.norm_obs:
+            venv.obs_rms = SlotSharedRunningMeanStd(epsilon=venv.epsilon)
     kwargs, ignored = sb3_kwargs(model_cls, algo_cfg, env_cfg)
     if ignored:
         print(f"[harness] config keys not used by {model_cls.__name__}: {ignored}")

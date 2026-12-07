@@ -1,0 +1,20 @@
+[harness] percar_ppo tag=main seed=3 steps=300,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=95a4d8d75fa4040931ec72b1e1e259e62c268d44-dirty
+[harness] run folder: C:\Users\msi\Desktop\Reinforcement Learning Project\faircharge-rl\results\runs\percar_ppo\main\seed3
+[harness] validation evaluator: eval.evaluate
+[eval] step   20,000  val_return   -34.418  unmet   44.20 kWh  cost   8.76 EUR  jain 0.894  (2.3 min)
+[eval] step   40,000  val_return   -22.894  unmet    2.91 kWh  cost  10.51 EUR  jain 0.994  (4.4 min)
+[eval] step   60,000  val_return   -22.242  unmet    0.98 kWh  cost  10.68 EUR  jain 0.998  (6.7 min)
+[eval] step   80,000  val_return   -22.234  unmet    0.95 kWh  cost  10.69 EUR  jain 0.998  (7.5 min)
+[eval] step  100,000  val_return   -22.240  unmet    0.99 kWh  cost  10.69 EUR  jain 0.998  (8.2 min)
+[eval] step  120,000  val_return   -22.276  unmet    1.14 kWh  cost  10.67 EUR  jain 0.997  (10.1 min)
+[eval] step  140,000  val_return   -22.297  unmet    1.20 kWh  cost  10.66 EUR  jain 0.997  (12.4 min)
+[eval] step  160,000  val_return   -22.258  unmet    1.07 kWh  cost  10.68 EUR  jain 0.998  (14.7 min)
+[eval] step  180,000  val_return   -22.236  unmet    0.96 kWh  cost  10.69 EUR  jain 0.998  (17.0 min)
+[eval] step  200,000  val_return   -22.284  unmet    1.18 kWh  cost  10.66 EUR  jain 0.997  (19.4 min)
+[eval] step  220,000  val_return   -22.246  unmet    1.02 kWh  cost  10.68 EUR  jain 0.998  (24.3 min)
+[eval] step  240,000  val_return   -22.245  unmet    1.02 kWh  cost  10.68 EUR  jain 0.998  (25.0 min)
+[eval] step  260,000  val_return   -22.234  unmet    0.95 kWh  cost  10.69 EUR  jain 0.998  (25.7 min)
+[eval] step  280,000  val_return   -22.234  unmet    0.95 kWh  cost  10.69 EUR  jain 0.998  (26.4 min)
+[eval] step  300,000  val_return   -22.234  unmet    0.95 kWh  cost  10.69 EUR  jain 0.998  (28.4 min)
+[eval] step  301,056  val_return   -22.234  unmet    0.95 kWh  cost  10.69 EUR  jain 0.998  (29.9 min)
+[done] best val_return -22.234 vs random meta/priority action -31.125 -> beats random
