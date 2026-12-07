@@ -90,8 +90,41 @@ TODO(A8): one command per method, checked on a fresh clone.
 
 ## Evaluate, test and reproduce (C)
 
-TODO(C8): `scripts/compare.py`, `scripts/stress_test.py`, `scripts/reproduce.sh --quick`.
-The test scenarios are run exactly once, by C, with `scripts/run_test.py` (task C6, Sunday 09:15).
+**Reproduce (no training, no ACN token, never plays a test day).** From a fresh clone with the packages installed:
+
+```bash
+bash scripts/reproduce.sh --quick        # or, on Windows without bash:  python scripts\reproduce.py --quick
+```
+
+`--quick` runs in a few minutes (under 15 on a laptop) and checks four things, each PASS or FAIL:
+
+1. **setup**: package versions; the committed data in `data/` loads as the real data.
+2. **tests**: `pytest -q` (skip with `--skip-tests`).
+3. **replay**: every frozen checkpoint in `results/frozen_for_test.yaml`, the five rules, MPC, the LP oracle and the
+   pref-SAC weight grid play the first 30 validation scenarios (`scripts/run_test.py --val-dry-run 30`); every
+   per-scenario number must equal the committed validation result (relative tolerance 1e-4). MPC and the oracle
+   solve linear programs: with a SciPy older than 1.18 (Python 3.10 tops out at 1.15) HiGHS may return another of
+   several equally good solutions, so these pass if their scenario means are within 1% (shown as "near" in the
+   report); with SciPy 1.18.1 they match exactly.
+4. **tables**: `scripts/compare.py --split val` and `--split test` rebuild the main tables, paired tests and Pareto
+   figures from a copy of the committed result files; `main_{val,test}.csv` and `paired_{val,test}.csv` must equal
+   the committed ones.
+
+Output goes to `reproduce_out/` (git-ignored; `results/` is never changed), with a summary in
+`reproduce_out/reproduce_report.md`. Without `--quick` the replay uses all 450 validation scenarios. Options:
+`--n N`, `--jobs J`, `--out DIR`, `--tol T`.
+
+**Evaluate.**
+
+```bash
+python scripts/compare.py --split val                     # main table, paired tests, Pareto figure from results/
+python scripts/stress_test.py --split val --rules         # stress tests (add --owner A|B|C|D for frozen methods)
+python scripts/pareto_grid.py                             # pref-SAC at the nine weights vs the oracle (validation)
+python scripts/check_frozen.py                            # every frozen checkpoint loads and plays 2 val scenarios
+```
+
+The test scenarios were run exactly once, by C, with `scripts/run_test.py` (task C6, from commit 9a82884); see
+`results/test/README.md` and `results/test/test_run.json`. `run_test.py` refuses a second test run.
 
 ## Demo (B)
 
