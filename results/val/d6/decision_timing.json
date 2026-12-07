@@ -1,0 +1,281 @@
+{
+  "split": "val",
+  "scenario_release": "0a7f33c7c6dbdea7f6f91d48768eda9b4bc70cb5",
+  "validation_manifest_sha256": "7d074fa5668b3d9d23705ea52496077e920f2df3147d851d390692e6a32ee935",
+  "approved_checkpoint_commit": "b4688bc193b59e1d0fd318b1a6b01808049ab466",
+  "input_sha256": {
+    "configs/station.yaml": "24c1975f8ca4fcff68bf4174e059cd6ff12050c36c7266674e7988747f410191",
+    "configs/env.yaml": "bc22f45876c905868a3a628bd2cef9c41aaa9372c3a970b2e8a48a0b7b417fa6",
+    "configs/data.yaml": "aa7a8df7b8e9a3c9942f963fad28bd657fb3eaeefc9eb14a60bb92a316a9c674",
+    "results/runs/bc/main/seed0/config.yaml": "dd079bf70d83a440aa83e807a3ae00c456043ffa820152b9deff4fa2a19ef228",
+    "results/runs/bc/main/seed0/best_model.zip": "4b53cb1581169e5c143febd9a7550bdcb93088bb2f383eeb2c0452182a53b0b6",
+    "results/runs/bc/main/seed1/config.yaml": "ad2272274375d9aaceee0f9d01a4650358df4ec1738de34d6e1a4f5e8be013d0",
+    "results/runs/bc/main/seed1/best_model.zip": "ba0d9b08d8c79e0854e8a3b33d4625cc00bcf9e2460e4d2f38bcc2849a33fcd9",
+    "results/runs/bc/main/seed2/config.yaml": "99d883f77ff0331262c1ba696e55e70f0458515255ba5fcde3a002036172eb5a",
+    "results/runs/bc/main/seed2/best_model.zip": "a3b0c42f1eb6e3977157c798ff696e02e46c6f7017c102b279984a6f347fd5b1",
+    "results/runs/bc/main/seed3/config.yaml": "7d676681a125e99cc060631f08b52c05d05ad5ab33a2d5fde1bfb63138615015",
+    "results/runs/bc/main/seed3/best_model.zip": "581839353fdeb616a4ede41a5d79dd4bcd87bc115bd01e32b27602555413f3df",
+    "results/runs/bc/main/seed4/config.yaml": "200290fe15956d5fbdea70ef8900956301cf3011bc3930ebe969506481649d26",
+    "results/runs/bc/main/seed4/best_model.zip": "1c95018195a36ecbee89d4f9fb9b7e4d90b8cfccde37d7d7055fab7dd8a92f81",
+    "results/runs/masked_ppo/main/seed0/config.yaml": "388bf0111b5e4a2936c3f74cd8b85cafcdaa8383510640bf725356da4f86bd17",
+    "results/runs/masked_ppo/main/seed0/best_model.zip": "ef50557410bd4b6f8fc8dc799c5dcdd21b1237e20f91a1f21005b5efa434b7b0",
+    "results/runs/masked_ppo/main/seed1/config.yaml": "495d4e0f74fad5fe732e491df30c4ab08eb8a620cd3eaecc4b93137237b6bad5",
+    "results/runs/masked_ppo/main/seed1/best_model.zip": "1583e15290d030472e05b1eb79e72190d2857ae525f4a75f3da01167dec24497",
+    "results/runs/masked_ppo/main/seed2/config.yaml": "98ca7c4a2bc89e4578e77dc87f7dfe5a767381d07bc62816297f07e374341999",
+    "results/runs/masked_ppo/main/seed2/best_model.zip": "41c9b960bb0af9c19dff5892445d8ea0909e080b89172789ff0e0942b8c8cae5",
+    "results/runs/masked_ppo/main/seed3/config.yaml": "8503ba761ef79cf9ab7c9bfc424494b0b2d20f78c37666f958738b4ca75812b2",
+    "results/runs/masked_ppo/main/seed3/best_model.zip": "1476a91e100f833b203df8244affe858648a7da4a32aa379bd78159433469e62",
+    "results/runs/masked_ppo/main/seed4/config.yaml": "251d3bfd56275cc12f32fc625bd2411f9ab85c0888b4e51dcee45486ab2fc416",
+    "results/runs/masked_ppo/main/seed4/best_model.zip": "d93de2697811be2d713fc53d5daebbdcc934d44e623336ed913c45ed02ce9a65"
+  },
+  "thin_q": 0.516109375,
+  "hardware": {
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "machine": "AMD64",
+    "logical_cpus": 24,
+    "platform": "Windows-10-10.0.26300-SP0",
+    "device": "cpu"
+  },
+  "runtime": {
+    "python": "3.11.9",
+    "torch": "2.15.0+cpu",
+    "requested_threads": 1,
+    "torch_threads": 1,
+    "torch_interop_threads": 1,
+    "thread_pools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\laras\\faircharge-rl\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-63c857e738469261263c764a36be9436.dll",
+        "version": "0.3.31.188.0",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libiomp",
+        "filepath": "C:\\Users\\laras\\faircharge-rl\\.venv\\Lib\\site-packages\\torch\\lib\\libiomp5md.dll",
+        "version": null
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libiomp",
+        "filepath": "C:\\Users\\laras\\faircharge-rl\\.venv\\Lib\\site-packages\\torch\\lib\\libiompstubs5md.dll",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "C:\\Users\\laras\\faircharge-rl\\.venv\\Lib\\site-packages\\scipy.libs\\libscipy_openblas-64eda39e79589aedb16f58e5547eb599.dll",
+        "version": "0.3.30",
+        "threading_layer": "pthreads",
+        "architecture": "Haswell"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "vcomp",
+        "filepath": "C:\\Users\\laras\\faircharge-rl\\.venv\\Lib\\site-packages\\sklearn\\.libs\\vcomp140.dll",
+        "version": null
+      }
+    ],
+    "highs_threads": "solver default"
+  },
+  "boundaries": {
+    "oracle": "One solve_oracle call per scenario, including LP construction and HiGHS solve",
+    "mpc": "One mpc_policy call per step, including LP construction, solve and action mapping",
+    "bc": "One registry-loaded policy call per step, including inference and action processing",
+    "masked_ppo": "One registry-loaded policy call per step, including live mask and action processing"
+  },
+  "excluded": [
+    "admission pass",
+    "price lookup",
+    "checkpoint I/O",
+    "reset",
+    "env.step",
+    "scoring",
+    "one warmup validation scenario per policy or solver"
+  ],
+  "measurements": [
+    {
+      "method": "oracle",
+      "seed": null,
+      "scenarios": 450,
+      "sample_count": 450,
+      "unit": "s/day",
+      "mean": 0.014083934888888889,
+      "median": 0.013606,
+      "sample_std": 0.004137214424506903,
+      "p95": 0.02106657
+    },
+    {
+      "method": "mpc",
+      "seed": null,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 2.7314078541666666,
+      "median": 2.4743500000000003,
+      "sample_std": 3.095208056656106,
+      "p95": 8.4906
+    },
+    {
+      "method": "bc",
+      "seed": 0,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 0.2557972222222222,
+      "median": 0.1943,
+      "sample_std": 0.19882819665284748,
+      "p95": 0.6823099999999992
+    },
+    {
+      "method": "bc",
+      "seed": 1,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 0.5348822847222222,
+      "median": 0.2248,
+      "sample_std": 1.0586732364639035,
+      "p95": 2.2097099999999994
+    },
+    {
+      "method": "bc",
+      "seed": 2,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 0.44905645833333335,
+      "median": 0.2068,
+      "sample_std": 0.9083589533362694,
+      "p95": 1.5174549999999953
+    },
+    {
+      "method": "bc",
+      "seed": 3,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 0.3307435162037037,
+      "median": 0.1914,
+      "sample_std": 0.6195140336605429,
+      "p95": 0.9139199999999983
+    },
+    {
+      "method": "bc",
+      "seed": 4,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 0.4206152893518518,
+      "median": 0.2051,
+      "sample_std": 0.840648098428032,
+      "p95": 1.3037699999999939
+    },
+    {
+      "method": "masked_ppo",
+      "seed": 0,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 0.9926669560185184,
+      "median": 0.6235,
+      "sample_std": 1.2235886893351828,
+      "p95": 3.263769999999994
+    },
+    {
+      "method": "masked_ppo",
+      "seed": 1,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 0.6424408749999999,
+      "median": 0.6014,
+      "sample_std": 0.4411742046369867,
+      "p95": 1.5404049999999996
+    },
+    {
+      "method": "masked_ppo",
+      "seed": 2,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 1.2985302037037036,
+      "median": 0.62815,
+      "sample_std": 1.671651054551823,
+      "p95": 5.513629999999997
+    },
+    {
+      "method": "masked_ppo",
+      "seed": 3,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 0.7075842476851851,
+      "median": 0.3297,
+      "sample_std": 1.141438925845356,
+      "p95": 2.4943049999999993
+    },
+    {
+      "method": "masked_ppo",
+      "seed": 4,
+      "scenarios": 450,
+      "sample_count": 43200,
+      "unit": "ms/step",
+      "mean": 1.0750229328703702,
+      "median": 0.6157,
+      "sample_std": 1.3985887407476894,
+      "p95": 4.384564999999994
+    }
+  ],
+  "pooled_learned_measurements": [
+    {
+      "method": "bc",
+      "seed": null,
+      "scenarios": 450,
+      "sample_count": 216000,
+      "unit": "ms/step",
+      "mean": 0.39821895416666664,
+      "median": 0.2061,
+      "sample_std": 0.790249021098627,
+      "p95": 1.1298,
+      "training_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "method": "masked_ppo",
+      "seed": null,
+      "scenarios": 450,
+      "sample_count": 216000,
+      "unit": "ms/step",
+      "mean": 0.9432490430555555,
+      "median": 0.6076,
+      "sample_std": 1.267838085762338,
+      "p95": 3.4232149999999963,
+      "training_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "elapsed_wall_seconds": 668.8502044
+}

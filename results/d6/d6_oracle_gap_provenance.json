@@ -1,0 +1,502 @@
+{
+  "release": "5e36774a8a0eb9b4b1a7de260b8c9a371f4c9786",
+  "split": "test",
+  "code_commit": "9a828844838b6efda86a67d56dc7de6f5a63599a",
+  "scenarios_sha256": "f332af5b85e395924b2471bd6fb6d76586ebefc85782d6f07b997747643e2229",
+  "release_metadata_sha256": "7084597b40d3ac487a73ee5d35cd371b39f5ff6112334d3307850711e47ec957",
+  "freeze_sha256": "57922b49fe7fd71de9e176edaa75de2a7f765402fbb4b83a7269f1591c570298",
+  "scenario_count": 460,
+  "scenario_key_sha256": "4df4d101d569e7ecb7680eb6ba348ddd19ff6de5117d76d448a65e0613aef47e",
+  "runs": 50,
+  "paired_rows": 23000,
+  "gap_definition": {
+    "cost": "method minus oracle",
+    "unmet": "method minus oracle",
+    "jain": "oracle minus method"
+  },
+  "bootstrap": {
+    "n_boot": 10000,
+    "alpha": 0.05,
+    "seed": 0,
+    "unit": "training seed mean"
+  },
+  "unavailable": {},
+  "sources": [
+    {
+      "method": "afap",
+      "tag": "rules",
+      "seed": null,
+      "summary": "results/test/afap.json",
+      "summary_sha256": "126d37694d855c41a48fac04a5bcafc2ec9c1141275a2caab008169befa2ee6b",
+      "table": "results/test/afap_per_scenario.parquet",
+      "table_sha256": "b04fb41006db6d4982c77802646811483ed391ee3e0839da3154e9e7ff75f547"
+    },
+    {
+      "method": "edf",
+      "tag": "rules",
+      "seed": null,
+      "summary": "results/test/edf.json",
+      "summary_sha256": "74205184ebcecd184ec057dfd45d6af3fbfa21a40dd082238fb024537a6d87f1",
+      "table": "results/test/edf_per_scenario.parquet",
+      "table_sha256": "1da20f9fadf4cc88bbebcbd73169affb446587153725ed6d23906756fdc332b5"
+    },
+    {
+      "method": "llf",
+      "tag": "rules",
+      "seed": null,
+      "summary": "results/test/llf.json",
+      "summary_sha256": "20a56355e8a4ef9981490da00fb55f14c87f4a27085ef062c772d03981097ef5",
+      "table": "results/test/llf_per_scenario.parquet",
+      "table_sha256": "604df605c64e878c7cff18132d9a5eaf585d52beb6f8eb4ada411b60fc66f1b1"
+    },
+    {
+      "method": "mpc",
+      "tag": "main",
+      "seed": null,
+      "summary": "results/test/mpc.json",
+      "summary_sha256": "2ce0583134e5e1d8e76210ea6ddf7c89f5851112312e23766582a7af5320d285",
+      "table": "results/test/mpc_per_scenario.parquet",
+      "table_sha256": "32e000e3842e9d598c0cfab66e2586a764024b3a26c8eda4c3b6ba3f72baed9b"
+    },
+    {
+      "method": "oracle",
+      "tag": "main",
+      "seed": null,
+      "summary": "results/test/oracle.json",
+      "summary_sha256": "f28ab840c438823ed1663ba9961cf0bdc4501d69d474e7b5e4045a2c1996f587",
+      "table": "results/test/oracle_per_scenario.parquet",
+      "table_sha256": "1ed44e2cb30df94561b18c7596385e310c6fc4d1541da5bda0cc6cae536dcb23"
+    },
+    {
+      "method": "price_llf",
+      "tag": "rules",
+      "seed": null,
+      "summary": "results/test/price_llf.json",
+      "summary_sha256": "0e62feaacc191fdf0d44f60ca3687d50b995f7374074e1274eff0b619e10fcf1",
+      "table": "results/test/price_llf_per_scenario.parquet",
+      "table_sha256": "530c9b677034ef1100ee78faa1b77888ebf03627b8de82d44482bd4b0ce638df"
+    },
+    {
+      "method": "rr",
+      "tag": "rules",
+      "seed": null,
+      "summary": "results/test/rr.json",
+      "summary_sha256": "841de7d20f251fcd627f575ce8d58828f7b75471517eb38eeebd5df2e062acaa",
+      "table": "results/test/rr_per_scenario.parquet",
+      "table_sha256": "bbab89ce158ed5fad45ae2e655efeb8032e01a583cbdedc5f56964faefc013a1"
+    },
+    {
+      "method": "d3qn",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/d3qn/main/seed0/test_summary.json",
+      "summary_sha256": "95d9d919ef7bc77c3e9b9c96e7a094b3817094776753df455914870b91b63b59",
+      "table": "results/runs/d3qn/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "1a1217ff8116f337561b2c451813aa3ff9cfac186cba8a4a6a3c4a84020bf359"
+    },
+    {
+      "method": "d3qn",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/d3qn/main/seed1/test_summary.json",
+      "summary_sha256": "96e009d6bfbc93cc8d557981b5e694f2017352a7986ab2367e58d4cacdaca26a",
+      "table": "results/runs/d3qn/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "7d83288ddb969cb8ae14ecf9aaf9f135cf75962c189e472ca31deee6f92a2294"
+    },
+    {
+      "method": "d3qn",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/d3qn/main/seed2/test_summary.json",
+      "summary_sha256": "a402c61d4737c645869b738e1218e1628344d12d640d678d73a8b6a1ba7a1b12",
+      "table": "results/runs/d3qn/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "0a5a99493e6cc0e404ac98ac0bc76672af13941a8e6f20fe8a10df813782e560"
+    },
+    {
+      "method": "d3qn",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/d3qn/main/seed3/test_summary.json",
+      "summary_sha256": "0196ece51081b1f29450eff701f213b727ae5634ea49b702c4336f967ad5586e",
+      "table": "results/runs/d3qn/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "7ece239a0d2534b0b8e1afd9f71d809545972749a72def43c7542aa3dd86b6ef"
+    },
+    {
+      "method": "d3qn",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/d3qn/main/seed4/test_summary.json",
+      "summary_sha256": "00c322d4ea871d56238cfa3a45f4bc8d683fd6b9548dc7b52e99dbb1083575ff",
+      "table": "results/runs/d3qn/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "ade538a340741201cc4ec5df16245b039321926e79a59f633129284c1fddc0a7"
+    },
+    {
+      "method": "qrdqn",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/qrdqn/main/seed0/test_summary.json",
+      "summary_sha256": "077897b2a29ea7deb5a16c380e24d03797b025b88a6269b6eec5e83172e42105",
+      "table": "results/runs/qrdqn/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "26149fa1566f5a1a0b7b25f22087669f6c65c52945cf2cc4796af5cae6c2ea60"
+    },
+    {
+      "method": "qrdqn",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/qrdqn/main/seed1/test_summary.json",
+      "summary_sha256": "3284aa1ab7b9bb0d3ba6c85709dad1dc6804656cc4151c566a5192fc3e1e3141",
+      "table": "results/runs/qrdqn/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "32c15348895ca6961a5d9d82036a3a8e7dc12fb906801bef02c1bc17e3e86628"
+    },
+    {
+      "method": "qrdqn",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/qrdqn/main/seed2/test_summary.json",
+      "summary_sha256": "f3312c424d7ddda2f6fff408dcb2585ace69d1da7a21573ee23911541a9850bb",
+      "table": "results/runs/qrdqn/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "30d85ddae1077ee0d74ee1566396d4b209d0a7df0ffb74b003ba05f582a31c6b"
+    },
+    {
+      "method": "qrdqn",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/qrdqn/main/seed3/test_summary.json",
+      "summary_sha256": "b0e09cf8ce1ea740f9922dbcf63b383b4b3a718d536cd266278802d623bf2b8b",
+      "table": "results/runs/qrdqn/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "3d40ea58808a7a316cebd5c5a95d6c89d5965591841cef6fd202853e84c8a831"
+    },
+    {
+      "method": "qrdqn",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/qrdqn/main/seed4/test_summary.json",
+      "summary_sha256": "6ecb130c8ebc1d3fd72cee5261f06243fb7a82fe058003babe192963aad6903a",
+      "table": "results/runs/qrdqn/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "edd777b2db8be2f61df32934bd1c0fa6fc55fa2852774fb6b4992fb7bdd6f90a"
+    },
+    {
+      "method": "sac",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/sac/main/seed0/test_summary.json",
+      "summary_sha256": "e2ef79a2eb50e4c46760984719aee83cd74d9790ab2ae6f176d5e22d6f51b401",
+      "table": "results/runs/sac/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "74496b233e9f20c09bd76efb6ee4d2e969445aea60052bb0f7597d2158ba14b2"
+    },
+    {
+      "method": "sac",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/sac/main/seed1/test_summary.json",
+      "summary_sha256": "22609905b68494449a649aecd21aa25527c65b589f593bea18361781aca13068",
+      "table": "results/runs/sac/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "649b5169dd4ece2374306d38cfb51318625998becb5475192dd07dadfac1178e"
+    },
+    {
+      "method": "sac",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/sac/main/seed2/test_summary.json",
+      "summary_sha256": "3922151faf3e33153582ec4dcfffe05115e5d3129408a7b6090e22c57367375a",
+      "table": "results/runs/sac/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "1b8f6e74cc69c0dbd4ed27f4e39217ca9fb221a1caeabcb041628a9822cabc46"
+    },
+    {
+      "method": "sac",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/sac/main/seed3/test_summary.json",
+      "summary_sha256": "a1c61e97ace5984e14fd726b0c92c175fa64a3f6d803ea428b63722dbb03cee3",
+      "table": "results/runs/sac/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "8ed49f969e031e62bd9d2145264abfdd394c01e852eecb049b9e197e9e3b47e9"
+    },
+    {
+      "method": "sac",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/sac/main/seed4/test_summary.json",
+      "summary_sha256": "b8722fe8b80e2214ea31ae3f2c303b01fa6d81256fd735c5989e244a9ae57bd5",
+      "table": "results/runs/sac/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "a2c24c0098ebdb6afba56a20c91b6627f811c578a133f17ad51f932560f35608"
+    },
+    {
+      "method": "td3",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/td3/main/seed0/test_summary.json",
+      "summary_sha256": "3761bdcfa0123b21b05f1c43737f855b6fd754ab8ba355a7e12e58392de4ff2b",
+      "table": "results/runs/td3/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "546efa589c3e14560cd7385821a541b3e7ce00167cd1f8d6dd9da70d7a02ce2e"
+    },
+    {
+      "method": "td3",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/td3/main/seed1/test_summary.json",
+      "summary_sha256": "9a8b8aab64d71033f6022cd47687ea554ad916b1fe03d89f9bb8f8a6e325f2f7",
+      "table": "results/runs/td3/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "d46ba055bf64fce0166670cc09e3f59f6e729500c6975146f3bec9f08bd791f4"
+    },
+    {
+      "method": "td3",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/td3/main/seed2/test_summary.json",
+      "summary_sha256": "ef9f0cd18e707ea6fd795fe999d382de38606e16a02ec6f8948e252118b14887",
+      "table": "results/runs/td3/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "c85f883149196a44fa3faa1173b4a139d1b1fbcf9befe2db91f22ffad8d689ac"
+    },
+    {
+      "method": "td3",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/td3/main/seed3/test_summary.json",
+      "summary_sha256": "fd4b91c8ac7922ea37114c17fbbc45b34298dc084451aae385fbb80419645bdf",
+      "table": "results/runs/td3/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "08f994187a7ca8c6dfc57e9bc114acd2f855a4b466976dbd6746c5dbf76bafba"
+    },
+    {
+      "method": "td3",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/td3/main/seed4/test_summary.json",
+      "summary_sha256": "864e9efac45f8bf8bd36f1e2d50aaa82af3ac584ded8a7d382e28ae9bafe000d",
+      "table": "results/runs/td3/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "05b1a363ea1e316073c75947baf63dddff126016ae9d5d8cbf3068f2e3f5742e"
+    },
+    {
+      "method": "pref_sac",
+      "tag": "pref",
+      "seed": 0,
+      "summary": "results/runs/pref_sac/pref/seed0/test_summary.json",
+      "summary_sha256": "4b6b3b5c88fc2ef5d0f016e11f64843c7dee7db756b6cdecbd23066a5667cdd4",
+      "table": "results/runs/pref_sac/pref/seed0/test_per_scenario.parquet",
+      "table_sha256": "2d54b41813b087695773dbd41bcf5423a42bf105f12366dc69781488ad9a843f"
+    },
+    {
+      "method": "pref_sac",
+      "tag": "pref",
+      "seed": 1,
+      "summary": "results/runs/pref_sac/pref/seed1/test_summary.json",
+      "summary_sha256": "b749b6c587456c4260adcb948558bd0532b5fc3b503e8efc38308f902b7c618f",
+      "table": "results/runs/pref_sac/pref/seed1/test_per_scenario.parquet",
+      "table_sha256": "899352961a80f75841ab39963a30914d9ee2082f5199ce5234f2b22b12c16a4f"
+    },
+    {
+      "method": "pref_sac",
+      "tag": "pref",
+      "seed": 2,
+      "summary": "results/runs/pref_sac/pref/seed2/test_summary.json",
+      "summary_sha256": "d167831ca2344f7e166b0d072cee0c7b26521f65a1c57687aebd22109da6341f",
+      "table": "results/runs/pref_sac/pref/seed2/test_per_scenario.parquet",
+      "table_sha256": "c1b125ae3e6d9955ae8a63f1a25deeb2c98a5af87e621f92ba76467dfd7488f7"
+    },
+    {
+      "method": "ppo",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/ppo/main/seed0/test_summary.json",
+      "summary_sha256": "c116b248396de026eceed34e43b3828a612b71ce0005295cc2ec6766141e1f5a",
+      "table": "results/runs/ppo/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "d21bd5045610345b7338124dc918292e70260942463ea0f3e0a4e9f77141a49a"
+    },
+    {
+      "method": "ppo",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/ppo/main/seed1/test_summary.json",
+      "summary_sha256": "40c39444520924ebf7635a09152bd344bad2dfb6f04241c16944102d4c709b05",
+      "table": "results/runs/ppo/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "0345c0a3499a594da807e460dfde5f474e357aa54c5d588ca3d78a7347150566"
+    },
+    {
+      "method": "ppo",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/ppo/main/seed2/test_summary.json",
+      "summary_sha256": "97a2a5633ca0a40946e3eaaa877d1ea6bc295804c52fc6e6f6f1637764303815",
+      "table": "results/runs/ppo/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "9931b925849d6dfb7c08d3f196e75261d3ebbd65ec289cc18dc2f31a1be67689"
+    },
+    {
+      "method": "ppo",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/ppo/main/seed3/test_summary.json",
+      "summary_sha256": "70ef69d4b0bcb411bda6f549e6e7f93ff4f9124d7b6bb9de7eea7884effb8758",
+      "table": "results/runs/ppo/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "da1b7c3ef31a852590d6fed7ad9b37752f661a976d77be39c855e71ad5fd4a84"
+    },
+    {
+      "method": "ppo",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/ppo/main/seed4/test_summary.json",
+      "summary_sha256": "f830de360b96d98052a8249dc382b9e631f141ecd1d90a8fad3667432a52757a",
+      "table": "results/runs/ppo/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "9ae4fd6fac98a887eba6700cf3616f33f86e55716927de049ced40fe204485c8"
+    },
+    {
+      "method": "masked_ppo",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/masked_ppo/main/seed0/test_summary.json",
+      "summary_sha256": "d8c9b8078bab662c4c5f159317d1f4a2f3e04f31560ffabfedae120210cac66e",
+      "table": "results/runs/masked_ppo/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "40a3d4d9801d2d42a8282728d922096f715474aba8350d733f576d74a426dcca"
+    },
+    {
+      "method": "masked_ppo",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/masked_ppo/main/seed1/test_summary.json",
+      "summary_sha256": "469ebec10ae75dd9456cdb603fe4220ed487e517bc61865847a8108e80a266b4",
+      "table": "results/runs/masked_ppo/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "596c88abff661eda0f61df84e17a315a1137d4944711901eef4b7dab29e9f431"
+    },
+    {
+      "method": "masked_ppo",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/masked_ppo/main/seed2/test_summary.json",
+      "summary_sha256": "558ed42881c37650cb43261fbc06f98bcc226bf69c50e62bba3ce151cac5b6d3",
+      "table": "results/runs/masked_ppo/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "d98ddd8d700f9dfb2e1c0c42d98806cca8a37b1c5083592ad9aaea53d1182b36"
+    },
+    {
+      "method": "masked_ppo",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/masked_ppo/main/seed3/test_summary.json",
+      "summary_sha256": "c16fb865b89fe4b3df38c2f23d1e4b9419d24859b02b1468370228c6cd1a4d01",
+      "table": "results/runs/masked_ppo/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "0979afd0c6824522b4cc7b56f95c88c2eb658c3bbf3588a310e6f687fbe09ecf"
+    },
+    {
+      "method": "masked_ppo",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/masked_ppo/main/seed4/test_summary.json",
+      "summary_sha256": "2356ebb24d19fcd46b03c1b73784a259d05c7c7aac583114a06939d066ca1a03",
+      "table": "results/runs/masked_ppo/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "1366812a856cc35bc7e0cffed7787550dedaab68f1e050783c084632518fcc6d"
+    },
+    {
+      "method": "bc",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/bc/main/seed0/test_summary.json",
+      "summary_sha256": "d75ad26f6a7254e742a79042ddbfa971a0139961947c5fae63e868ea591727dc",
+      "table": "results/runs/bc/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "56295bfb57e3b338412b0a8b67ba444c39108a5ff2193138b94d406e95cf0f9a"
+    },
+    {
+      "method": "bc",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/bc/main/seed1/test_summary.json",
+      "summary_sha256": "46bcf149b0cd76bd0f9740601d552ea324e246694e402521bf729f1f45af1493",
+      "table": "results/runs/bc/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "e693905f123f250f7903bccfdd14ae2b10a3af4a40e44f40b8258144bb048f79"
+    },
+    {
+      "method": "bc",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/bc/main/seed2/test_summary.json",
+      "summary_sha256": "01ea1c2b42fcdba3852e6d6bb08f3eec2beda7ab737e57013be4e80e76265fc1",
+      "table": "results/runs/bc/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "e3562b1d11ec9cbe2569ca2ff803bf1cb832ab63e9e6dd360793e17d0b46b43a"
+    },
+    {
+      "method": "bc",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/bc/main/seed3/test_summary.json",
+      "summary_sha256": "947c0530b4ae9193a056ec4c387f68f1df476ffdbd5b6ff8198af33949801600",
+      "table": "results/runs/bc/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "f791814e10496a40de41575875b7659ecdf03ad0f24966819d9e234e1436fcf6"
+    },
+    {
+      "method": "bc",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/bc/main/seed4/test_summary.json",
+      "summary_sha256": "b4bec6952777a283fae13482fa72fdadd8edd69c9e9ab7c26c384b292f4c92ae",
+      "table": "results/runs/bc/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "6de1081001d24ae2fd8b81cac87470f87fc1125a4b94172f608b288a975c82ee"
+    },
+    {
+      "method": "percar_ppo",
+      "tag": "main",
+      "seed": 0,
+      "summary": "results/runs/percar_ppo/main/seed0/test_summary.json",
+      "summary_sha256": "4bad40e56bf4783cfd4503bae41bb8d1e5e87b8d6ede3c128f686dd3c5a94c0a",
+      "table": "results/runs/percar_ppo/main/seed0/test_per_scenario.parquet",
+      "table_sha256": "d3c0be0b9ed5d0154b72c823e6c65d26dc1b03928615ba37b7de37e8cd12c8ab"
+    },
+    {
+      "method": "percar_ppo",
+      "tag": "main",
+      "seed": 1,
+      "summary": "results/runs/percar_ppo/main/seed1/test_summary.json",
+      "summary_sha256": "db5472b69c9f7a58db66e1197c41c431bb18ddfa635ef4b67e2fcf443ac180e8",
+      "table": "results/runs/percar_ppo/main/seed1/test_per_scenario.parquet",
+      "table_sha256": "c930e430cb526fb319c8390f90573b2167161971baac2f3dcff6509fa1a072e1"
+    },
+    {
+      "method": "percar_ppo",
+      "tag": "main",
+      "seed": 2,
+      "summary": "results/runs/percar_ppo/main/seed2/test_summary.json",
+      "summary_sha256": "265de04e83852c2ecfc2c7aaed42dcccedb6af74078d7b2016585eb5544fd0da",
+      "table": "results/runs/percar_ppo/main/seed2/test_per_scenario.parquet",
+      "table_sha256": "3e03b466004cda79141e27871eeff53e72a246dd2b3f4f06ae026a4c47322d63"
+    },
+    {
+      "method": "percar_ppo",
+      "tag": "main",
+      "seed": 3,
+      "summary": "results/runs/percar_ppo/main/seed3/test_summary.json",
+      "summary_sha256": "2d92290bb7880dd2ea82ae8ecd0f31c68510e687e92609b68f2d092e332077b0",
+      "table": "results/runs/percar_ppo/main/seed3/test_per_scenario.parquet",
+      "table_sha256": "604df605c64e878c7cff18132d9a5eaf585d52beb6f8eb4ada411b60fc66f1b1"
+    },
+    {
+      "method": "percar_ppo",
+      "tag": "main",
+      "seed": 4,
+      "summary": "results/runs/percar_ppo/main/seed4/test_summary.json",
+      "summary_sha256": "96fa146d9d443ea793e23c0bf058704d739c2775f14e63f10a256216f418e613",
+      "table": "results/runs/percar_ppo/main/seed4/test_per_scenario.parquet",
+      "table_sha256": "440713236002f9cd116b1afd2e02e0ce3bbd3cfac68d52b6aa7cdd1fdab20fa8"
+    }
+  ],
+  "output_sha256": {
+    "d6_oracle_gap_per_scenario.parquet": "f5d7571d02b15dbef62779e6579ff4490073b8d2c1b7d0537267ea5a7aa50f77",
+    "d6_oracle_gap_per_seed.csv": "5934c2437a2a9c52e5ee4cd749cd402d2ad94a0d50dcc31b6b6fce663ffa1b42",
+    "d6_oracle_gap.csv": "5d4bcbe26ac81f5151af8b834736974dae85b1e7a7c48681e0d4277658c47724",
+    "d6_oracle_gap.md": "86096c5ab09b3d43e87ea38074abdde44552e8839caea3b61dceffb4dd9b61b5",
+    "d6_oracle_gap.png": "d11648bb7cbca100ee341b6cd874d034540132e5e2cf35739e8ffeef8f3b164d"
+  },
+  "hash_convention": "SHA-256 over Git LF bytes for text; unchanged bytes for binary files",
+  "percar_ppo_seed3_review": {
+    "resolved_by": "Member C (C6 owner)",
+    "checkpoint": "results/runs/percar_ppo/main/seed3/best_model.zip",
+    "validation": "Member C replay: raw actions differed from LLF, but seed 3 applied power matched LLF at all 43,200 steps across 450 scenarios. Seed 2 applied power differed at 134 validation steps.",
+    "test": "Member C confirmed the frozen checkpoint and valid evaluation and export. Published seed 3 and LLF scenario and per-car outcomes match. The test exports do not establish stepwise dispatch equality.",
+    "disposition": "All five seeds and existing C6 and T6 results retained. No test rerun.",
+    "evidence_note": "docs/d6-stage1-verification.md#per-car-ppo-seed-3-review-resolution"
+  },
+  "release_audit": {
+    "successful_jobs": 85,
+    "auxiliary_grid_jobs": 35,
+    "scored_rows_checked": 39100,
+    "pinned_paths_checked": 216,
+    "summary_recomputation_max_abs_error": 0.0,
+    "max_station_kw": 50.000000000000014,
+    "station_cap_violations": 0,
+    "published_main_method_summaries_checked": 16
+  }
+}
