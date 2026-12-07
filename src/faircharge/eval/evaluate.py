@@ -40,7 +40,8 @@ def _play_one_day(policy, env, scenario, weights) -> tuple[list[dict], list[floa
     return infos, rewards
 
 
-def evaluate(policy, scenarios, cfg, action_mode, name, *, env=None, weights=None) -> tuple[pd.DataFrame, dict]:
+def evaluate(policy, scenarios, cfg, action_mode, name, *, env=None, weights=None,
+             car_logs=None) -> tuple[pd.DataFrame, dict]:
     """Returns (per-scenario table, summary dict with SUMMARY_KEYS).
 
     policy: PolicyFn, (obs, env) -> action; must itself be deterministic.
@@ -51,6 +52,8 @@ def evaluate(policy, scenarios, cfg, action_mode, name, *, env=None, weights=Non
     weights: (w_c, w_u, w_f) of the reward, set at every reset. Default: the main weights of cfg. Without this a
         preference-conditioned environment would draw random weights; pass one of the Pareto grid points to
         score it at that setting (C5).
+    car_logs: optional list; if given, the per-car log of every day (env.episode_log() plus the scenario keys) is
+        appended to it, one DataFrame per scenario (C6 stores them). Does not change the table or the summary.
 
     Columns that describe the run rather than the day (algo, owner, tag, seed, split, env_steps,
     expert_labels, wallclock_min) are None here; the caller (train.py, run_test.py) fills them in.
@@ -71,8 +74,11 @@ def evaluate(policy, scenarios, cfg, action_mode, name, *, env=None, weights=Non
     rows = []
     for scenario in scenarios:
         infos, rewards = _play_one_day(policy, env, scenario, weights)
-        metrics = episode_metrics(env.episode_log(), infos, rewards, p_max_kw=cfg.p_max_kw)
+        log = env.episode_log()
+        metrics = episode_metrics(log, infos, rewards, p_max_kw=cfg.p_max_kw)
         rows.append({**scenario, **metrics})
+        if car_logs is not None:
+            car_logs.append(log.assign(**{k: v for k, v in scenario.items()}))
     table = pd.DataFrame(rows)
 
     summary = {key: None for key in SUMMARY_KEYS}

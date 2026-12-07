@@ -255,6 +255,40 @@ def test_evaluate_sets_the_reward_weights_at_every_reset(data):
     assert run_with((2.0, 6.0, 0.0)) == {(2.0, 6.0, 0.0)}       # a Pareto grid point
 
 
+def test_evaluate_car_logs_do_not_change_the_numbers(data):
+    """C6 stores per-car logs: one log per day, tagged with its scenario, and the same table and summary."""
+    sessions, prices, scenarios = data
+    env = EVChargeEnv(CFG, sessions, prices, "train", action_mode="priority", scenarios=scenarios)
+    logs = []
+    t1, s1 = evaluate(rules.llf, scenarios, CFG, "priority", "llf", env=env, car_logs=logs)
+    t2, s2 = run_rule(data, "llf")
+    pd.testing.assert_frame_equal(t1, t2)
+    same_summary(s1, s2)
+    assert len(logs) == len(scenarios)
+    for log, scenario in zip(logs, scenarios):
+        assert {"req_kwh", "delivered_kwh", "blocked"} <= set(log.columns)
+        assert (log["day"] == scenario["day"]).all() and (log["thin_seed"] == scenario["thin_seed"]).all()
+
+
+def test_run_test_refuses_a_second_run_without_a_reason(tmp_path):
+    import importlib.util
+    import json
+
+    from faircharge.utils import io
+
+    spec = importlib.util.spec_from_file_location("run_test", io.REPO_ROOT / "scripts" / "run_test.py")
+    run_test = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run_test)
+    record = {"code_commit": "abc", "started_utc": "t0", "status": "running"}
+    run_test.take_lock(tmp_path, dict(record), None)
+    with pytest.raises(SystemExit, match="REFUSED"):
+        run_test.take_lock(tmp_path, {**record, "started_utc": "t1"}, None)
+    run_test.take_lock(tmp_path, {**record, "started_utc": "t2"}, "bug fixed in def456")
+    assert (tmp_path / "test_run_previous_1.json").exists()
+    assert "bug fixed in def456" in (tmp_path / "reruns.md").read_text()
+    assert json.loads((tmp_path / "test_run.json").read_text())["rerun"]["n"] == 1
+
+
 def test_rules_respect_the_station_limit_and_llf_leaves_least_unmet(data):
     summaries = {name: run_rule(data, name)[1] for name in RULES}
     assert all(s["peak_kw"] <= CFG.p_max_kw + 1e-6 for s in summaries.values())
