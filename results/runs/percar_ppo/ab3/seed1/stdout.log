@@ -1,20 +1,20 @@
-[harness] percar_ppo tag=ab3 seed=1 steps=300,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=9eaea3fdc0dcac3ed2bec83ebf190ad1a22a804e-dirty
+[harness] percar_ppo tag=ab3 seed=1 steps=300,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=95a4d8d75fa4040931ec72b1e1e259e62c268d44-dirty
 [harness] run folder: C:\Users\msi\Desktop\Reinforcement Learning Project\faircharge-rl\results\runs\percar_ppo\ab3\seed1
 [harness] validation evaluator: eval.evaluate
-[eval] step   20,000  val_return   -35.543  unmet   39.39 kWh  cost   8.63 EUR  jain 0.863  (1.7 min)
-[eval] step   40,000  val_return   -25.375  unmet    8.83 kWh  cost  10.15 EUR  jain 0.967  (3.9 min)
-[eval] step   60,000  val_return   -22.893  unmet    2.71 kWh  cost  10.59 EUR  jain 0.991  (6.2 min)
-[eval] step   80,000  val_return   -22.666  unmet    2.18 kWh  cost  10.63 EUR  jain 0.993  (71.0 min)
-[eval] step  100,000  val_return   -22.548  unmet    1.80 kWh  cost  10.66 EUR  jain 0.994  (73.2 min)
-[eval] step  120,000  val_return   -22.539  unmet    1.77 kWh  cost  10.66 EUR  jain 0.994  (75.6 min)
-[eval] step  140,000  val_return   -22.550  unmet    1.82 kWh  cost  10.65 EUR  jain 0.994  (107.8 min)
-[eval] step  160,000  val_return   -22.545  unmet    1.80 kWh  cost  10.66 EUR  jain 0.994  (109.5 min)
-[eval] step  180,000  val_return   -22.546  unmet    1.81 kWh  cost  10.66 EUR  jain 0.994  (110.3 min)
-[eval] step  200,000  val_return   -22.543  unmet    1.80 kWh  cost  10.66 EUR  jain 0.994  (111.2 min)
-[eval] step  220,000  val_return   -22.537  unmet    1.77 kWh  cost  10.66 EUR  jain 0.994  (112.1 min)
-[eval] step  240,000  val_return   -22.539  unmet    1.80 kWh  cost  10.66 EUR  jain 0.994  (112.9 min)
-[eval] step  260,000  val_return   -22.543  unmet    1.81 kWh  cost  10.66 EUR  jain 0.994  (113.6 min)
-[eval] step  280,000  val_return   -22.551  unmet    1.86 kWh  cost  10.65 EUR  jain 0.994  (114.3 min)
-[eval] step  300,000  val_return   -22.501  unmet    1.75 kWh  cost  10.66 EUR  jain 0.994  (202.9 min)
-[eval] step  301,056  val_return   -22.509  unmet    1.76 kWh  cost  10.66 EUR  jain 0.993  (203.4 min)
-[done] best val_return -22.501 vs random meta/priority action -31.128 -> beats random
+[eval] step   20,000  val_return   -57.455  unmet  122.65 kWh  cost   5.33 EUR  jain 0.718  (2.3 min)
+[eval] step   40,000  val_return   -25.386  unmet   11.15 kWh  cost  10.02 EUR  jain 0.982  (4.6 min)
+[eval] step   60,000  val_return   -22.932  unmet    3.84 kWh  cost  10.49 EUR  jain 0.996  (6.9 min)
+[eval] step   80,000  val_return   -22.698  unmet    2.33 kWh  cost  10.58 EUR  jain 0.992  (9.2 min)
+[eval] step  100,000  val_return   -22.323  unmet    1.40 kWh  cost  10.66 EUR  jain 0.997  (11.5 min)
+[eval] step  120,000  val_return   -22.374  unmet    1.52 kWh  cost  10.65 EUR  jain 0.999  (13.7 min)
+[eval] step  140,000  val_return   -22.274  unmet    1.22 kWh  cost  10.68 EUR  jain 0.998  (14.5 min)
+[eval] step  160,000  val_return   -22.314  unmet    1.38 kWh  cost  10.68 EUR  jain 0.998  (15.2 min)
+[eval] step  180,000  val_return   -22.257  unmet    1.17 kWh  cost  10.68 EUR  jain 0.998  (15.8 min)
+[eval] step  200,000  val_return   -22.257  unmet    1.26 kWh  cost  10.68 EUR  jain 0.998  (16.5 min)
+[eval] step  220,000  val_return   -22.243  unmet    1.19 kWh  cost  10.68 EUR  jain 0.998  (17.2 min)
+[eval] step  240,000  val_return   -22.262  unmet    1.32 kWh  cost  10.67 EUR  jain 0.997  (17.8 min)
+[eval] step  260,000  val_return   -22.293  unmet    1.51 kWh  cost  10.67 EUR  jain 0.997  (18.5 min)
+[eval] step  280,000  val_return   -22.283  unmet    1.46 kWh  cost  10.67 EUR  jain 0.997  (19.1 min)
+[eval] step  300,000  val_return   -22.292  unmet    1.55 kWh  cost  10.66 EUR  jain 0.997  (20.8 min)
+[eval] step  301,056  val_return   -22.310  unmet    1.64 kWh  cost  10.66 EUR  jain 0.997  (22.3 min)
+[done] best val_return -22.243 vs random meta/priority action -31.128 -> beats random

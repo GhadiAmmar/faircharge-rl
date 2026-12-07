@@ -8,12 +8,12 @@ config_file: configs/algos/percar_ppo.yaml
 algo_cfg:
   algo: percar_ppo
   action_mode: priority
-  encoder_hidden: 64
+  encoder_hidden: 32
   n_envs: 8
   n_steps: 256
   batch_size: 256
   n_epochs: 10
-  learning_rate: 0.0001
+  learning_rate: 0.0003
   gae_lambda: 0.95
   clip_range: 0.2
   ent_coef: 0.0
@@ -21,6 +21,7 @@ algo_cfg:
   vec_normalize:
     obs: true
     reward: true
+    slot_wise: true
 env_cfg:
   n_ports: 16
   rate_kw: 7.0
@@ -43,7 +44,7 @@ env_overrides: {}
 data_source: real
 val_scenarios: data/scenarios_val.json
 n_val_scenarios: 450
-git_hash: 27e71d9b5e73f98bcb27181cda8768274a14f63d
+git_hash: 95a4d8d75fa4040931ec72b1e1e259e62c268d44-dirty
 versions:
   python: 3.14.6
   numpy: 2.5.5
@@ -53,7 +54,7 @@ versions:
   stable_baselines3: 2.9.2
   sb3_contrib: 2.9.2
 command: python -m faircharge.rl.train --algo percar_ppo --tag main --seed 0 --config
-  configs/algos/percar_ppo.yaml --steps 300000 --eval-every 20000
-started: '2026-12-06T12:50:29+00:00'
+  configs/algos/percar_ppo.yaml --steps 300000 --eval-every 20000 --overwrite
+started: '2026-12-07T09:46:40+00:00'
 status: done
-wallclock_min: 58.19
+wallclock_min: 15.11

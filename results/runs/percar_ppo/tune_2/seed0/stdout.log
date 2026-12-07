@@ -1,10 +1,10 @@
-[harness] percar_ppo tag=tune_2 seed=0 steps=100,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=9ddabf37bfd8de77def4d3d39489cf074e12bdbe
+[harness] percar_ppo tag=tune_2 seed=0 steps=100,000 action_mode=priority data=real val=450 scenarios (data/scenarios_val.json) git=95a4d8d75fa4040931ec72b1e1e259e62c268d44-dirty
 [harness] run folder: C:\Users\msi\Desktop\Reinforcement Learning Project\faircharge-rl\results\runs\percar_ppo\tune_2\seed0
 [harness] validation evaluator: eval.evaluate
-[eval] step   20,000  val_return   -41.470  unmet   68.43 kWh  cost   7.09 EUR  jain 0.801  (1.9 min)
-[eval] step   40,000  val_return   -27.550  unmet   17.45 kWh  cost   9.61 EUR  jain 0.960  (4.1 min)
-[eval] step   60,000  val_return   -22.780  unmet    2.35 kWh  cost  10.55 EUR  jain 0.995  (6.2 min)
-[eval] step   80,000  val_return   -22.280  unmet    1.06 kWh  cost  10.68 EUR  jain 0.998  (8.5 min)
-[eval] step  100,000  val_return   -22.232  unmet    0.94 kWh  cost  10.69 EUR  jain 0.998  (10.7 min)
-[eval] step  100,352  val_return   -22.231  unmet    0.94 kWh  cost  10.69 EUR  jain 0.998  (12.4 min)
-[done] best val_return -22.231 vs random meta/priority action -31.125 -> beats random
+[eval] step   20,000  val_return   -67.251  unmet  156.61 kWh  cost   3.96 EUR  jain 0.512  (0.8 min)
+[eval] step   40,000  val_return   -29.574  unmet   28.62 kWh  cost   9.21 EUR  jain 0.929  (1.6 min)
+[eval] step   60,000  val_return   -23.075  unmet    5.00 kWh  cost  10.44 EUR  jain 0.986  (2.3 min)
+[eval] step   80,000  val_return   -22.431  unmet    1.95 kWh  cost  10.65 EUR  jain 0.994  (3.0 min)
+[eval] step  100,000  val_return   -22.364  unmet    1.83 kWh  cost  10.66 EUR  jain 0.996  (3.6 min)
+[eval] step  100,352  val_return   -22.375  unmet    1.81 kWh  cost  10.66 EUR  jain 0.995  (4.0 min)
+[done] best val_return -22.364 vs random meta/priority action -31.125 -> beats random

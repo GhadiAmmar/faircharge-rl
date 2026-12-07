@@ -1,23 +1,18 @@
 # Owner: B. SB3 PPO with the shared per-car policy (rl/percar_policy.py).
-# Chosen after B4 validation tune (best: tune_2). Tune on validation only.
+# Retune winner under fixed architecture and slot-wise norm - tune_5 (val_return -22.166).
+# Search space - configs/algos/percar_ppo_tune/tune_{0..7}.yaml
+# percar_ppo tune_5. Drawn from configs/algos/percar_ppo.yaml search space (seed 20261206).
 algo: percar_ppo
 action_mode: priority
-encoder_hidden: 64       # per-slot MLP 16 -> 64 -> 64, same weights for every car
+encoder_hidden: 32
 n_envs: 8
 n_steps: 256
 batch_size: 256
 n_epochs: 10
-learning_rate: 1.0e-4
+learning_rate: 3.0e-4
 gae_lambda: 0.95
 clip_range: 0.2
 ent_coef: 0.0
 log_std_init: 0.0
 vec_normalize: {obs: true, reward: true, slot_wise: true}
 
-# Search space (draw 8 configurations before tuning starts):
-# learning_rate: [1.0e-4, 3.0e-4]
-# encoder_hidden: [32, 64]
-# n_steps: [256, 512]
-# ent_coef: [0, 0.005]
-# Drawn configs (seed 20261206): configs/algos/percar_ppo_tune/tune_{0..7}.yaml
-# Winner: tune_2 (val_return -22.231). Table: results/tables/percar_ppo_tune.md
