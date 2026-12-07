@@ -641,3 +641,71 @@ def test_run_is_usable_accepts_done_and_time_guard_stops():
     assert run_is_usable("stopped by the Kaggle time guard (11.3 h) after the 520k-step eval, planned 600k; ...")
     assert run_is_usable("stopped_by_time_guard")             # the spelling in val_summary.json
     assert not run_is_usable("failed: RuntimeError: boom") and not run_is_usable(None) and not run_is_usable("missing")
+
+
+# ----------------------------------------------------------------------------- reproduce.py (C8)
+def _reproduce_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("reproduce", SCRIPTS / "reproduce.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_reproduce_compare_frames_matches_by_scenario_and_flags_differences():
+    rep = _reproduce_module()
+    old = pd.DataFrame({"day": ["d1", "d2", "d3"], "thin_seed": [0, 1, 2], "price_day": ["p1", "p2", "p3"],
+                        "return": [-10.0, -20.0, -30.0], "unmet_kwh": [0.0, 1.0, 2.0]})
+    new = old.iloc[[1, 0]].reset_index(drop=True)                  # a subset, in another order
+    ok, worst, _ = rep.compare_frames(new, old, 1e-6)
+    assert ok and worst == 0.0
+    noisy = new.assign(unmet_kwh=new["unmet_kwh"] + 5e-6)             # float32-sized noise passes the default tol
+    assert rep.compare_frames(noisy, old, 1e-4)[0]
+    changed = new.assign(**{"return": new["return"] - 0.01})        # a real change fails
+    ok, worst, col = rep.compare_frames(changed, old, 1e-4)
+    assert not ok and col == "return"
+    unknown = new.assign(day=["dX", "d1"])                          # a scenario the committed file lacks fails
+    assert not rep.compare_frames(unknown, old, 1e-4)[0]
+
+
+def test_reproduce_same_table_and_out_guard(tmp_path):
+    rep = _reproduce_module()
+    a = pd.DataFrame({"method": ["LLF", "SAC"], "return": [-19.4, -19.97]})
+    a.to_csv(tmp_path / "a.csv", index=False)
+    a.to_csv(tmp_path / "b.csv", index=False)
+    assert rep.same_table(tmp_path / "a.csv", tmp_path / "b.csv", 1e-4)[0]
+    a.assign(method=["LLF", "TD3"]).to_csv(tmp_path / "c.csv", index=False)
+    assert not rep.same_table(tmp_path / "c.csv", tmp_path / "a.csv", 1e-4)[0]
+    with pytest.raises(SystemExit):                                  # never writes into results/
+        rep.main(["--quick", "--out", str(rep.RESULTS / "scratch")])
+
+
+def test_reproduce_lp_results_may_differ_within_one_percent():
+    rep = _reproduce_module()
+    old = pd.DataFrame({"day": ["d1", "d2"], "thin_seed": [0, 1], "price_day": ["p1", "p2"], "return": [-20.0, -30.0],
+                        "cost_eur_day": [9.0, 10.0], "unmet_kwh": [0.0, 0.0], "jain": [1.0, 1.0]})
+    tie = old.assign(**{"return": [-20.2, -29.9]})                    # another optimal LP schedule: mean moves 0.2%
+    assert not rep.compare_frames(tie, old, 1e-4)[0] and rep.solver_close(tie, old)
+    worse = old.assign(unmet_kwh=[3.0, 0.0])                         # a real change is still caught
+    assert not rep.solver_close(worse, old)
+
+
+def test_reproduce_out_never_deletes_foreign_folders(tmp_path):
+    rep = _reproduce_module()
+    for bad in (rep.ROOT, rep.ROOT.parent, rep.RESULTS):                 # the repo, a folder above it, results/
+        with pytest.raises(SystemExit):
+            rep.prepare_out(bad)
+    keep = tmp_path / "work"                                            # a folder with someone's files
+    keep.mkdir()
+    (keep / "notes.txt").write_text("mine")
+    with pytest.raises(SystemExit):
+        rep.prepare_out(keep)
+    assert (keep / "notes.txt").read_text() == "mine"
+    out = rep.prepare_out(tmp_path / "fresh")                            # new folder: made and marked
+    (out / "old.txt").write_text("previous run")
+    out = rep.prepare_out(out)                                          # its own earlier output: replaced
+    assert (out / rep.MARKER).is_file() and not (out / "old.txt").exists()
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert (rep.prepare_out(empty) / rep.MARKER).is_file()

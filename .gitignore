@@ -32,3 +32,6 @@ report/**/*.synctex.gz
 
 # Smoke runs on the test fixture (never reported)
 results/runs/*/smoke/
+
+# Reproduction scratch output (scripts/reproduce.py)
+reproduce_out/
