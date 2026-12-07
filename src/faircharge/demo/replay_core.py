@@ -26,13 +26,11 @@ def resolve_policy(source: str) -> tuple[PolicyFn, str, Path | None]:
     from faircharge.eval.methods import env_config_of_run, load_run_config
     from faircharge.rl.registry import load_policy
 
-    rules_map = {
-        "afap": rules.afap, "rr": rules.rr, "edf": rules.edf,
-        "llf": rules.llf, "price_llf": rules.price_llf,
-    }
+    rules_map = rules.configured_rules()
     key = source.strip().lower()
     if key in rules_map:
-        return rules_map[key], "priority", None
+        # Round-robin returns 16 slot powers and must run in power mode (rules.action_mode_of).
+        return rules_map[key], rules.action_mode_of(key), None
     run = Path(source)
     if not run.is_absolute():
         run = io.REPO_ROOT / run
@@ -165,8 +163,18 @@ def render_frame(rec: dict, t: int, ax_ports, ax_power, ax_price):
     ax_price.set_title(f"Price  cost={fr['cost_cum']:.2f} EUR  unmet so far in summary at end")
 
 
-def export_mp4(rec: dict, out_path: Path, fps: int = 8, dpi: int = 120) -> Path:
-    """Write an MP4 (or GIF fallback) for the recorded day."""
+def export_mp4(
+    rec: dict,
+    out_path: Path,
+    fps: float | None = None,
+    dpi: int = 120,
+    duration_s: float = 20.0,
+) -> Path:
+    """Write an MP4 (or GIF fallback) for the recorded day.
+
+    Default duration is 20 s (playbook demo). Pass fps to override; otherwise
+    fps = n_frames / duration_s (96 steps → 4.8 fps → 20 s).
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -174,6 +182,9 @@ def export_mp4(rec: dict, out_path: Path, fps: int = 8, dpi: int = 120) -> Path:
 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    n = max(1, len(rec["frames"]))
+    if fps is None:
+        fps = n / float(duration_s)
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6), constrained_layout=True)
 
     def update(t):
@@ -186,7 +197,7 @@ def export_mp4(rec: dict, out_path: Path, fps: int = 8, dpi: int = 120) -> Path:
         )
         return axes
 
-    anim = animation.FuncAnimation(fig, update, frames=len(rec["frames"]), interval=1000 / fps, blit=False)
+    anim = animation.FuncAnimation(fig, update, frames=n, interval=1000 / fps, blit=False)
     try:
         anim.save(out_path, writer="ffmpeg", fps=fps, dpi=dpi)
     except Exception:

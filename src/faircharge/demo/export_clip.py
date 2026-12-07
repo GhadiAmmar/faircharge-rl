@@ -18,7 +18,8 @@ def main(argv=None):
     p.add_argument("--source", required=True, help="Run folder or rule name (afap|rr|edf|llf|price_llf)")
     p.add_argument("--scenario", type=int, default=0, help="Index into data/scenarios_val.json")
     p.add_argument("--out", type=Path, default=Path("results/figures/replay_demo.mp4"))
-    p.add_argument("--fps", type=int, default=8)
+    p.add_argument("--duration", type=float, default=20.0, help="Target clip length in seconds (default 20)")
+    p.add_argument("--fps", type=float, default=None, help="Override fps; default is n_frames / --duration")
     args = p.parse_args(argv)
 
     sessions, prices, _ = io.load_data("real")
@@ -28,9 +29,14 @@ def main(argv=None):
     scenario = scenarios[args.scenario % len(scenarios)]
     print(f"[replay] source={args.source} mode={mode} scenario[{args.scenario}] from {src}")
     rec = record_day(policy, env, scenario)
-    path = export_mp4(rec, args.out, fps=args.fps)
+    path = export_mp4(rec, args.out, fps=args.fps, duration_s=args.duration)
     s = rec["summary"]
-    print(f"[replay] wrote {path}  return={s['return']:.3f} unmet={s['unmet_kwh']:.3f} jain={s['jain']:.3f}")
+    n = max(1, len(rec["frames"]))
+    fps = args.fps if args.fps is not None else n / float(args.duration)
+    print(
+        f"[replay] wrote {path}  frames={n} fps={fps:.2f} duration≈{n / fps:.1f}s  "
+        f"return={s['return']:.3f} unmet={s['unmet_kwh']:.3f} jain={s['jain']:.3f}"
+    )
     return path
 
 

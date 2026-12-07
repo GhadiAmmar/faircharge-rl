@@ -7,9 +7,9 @@ PPO and Per-car PPO main seeds (5 each) on the fixed 450 scenarios-v1 cases:
 - Table: `results/tables/val_B.md` / `.csv`
 - Curves: `results/figures/F2_curves_B.png`, `results/tables/curves_B.csv`
 
-Mean return (bootstrap over seeds): PPO **−23.52**, Per-car PPO **−22.31**. Mean unmet: PPO **6.27** kWh/day, Per-car **1.25** kWh/day.
+Mean return (bootstrap over seeds): PPO **−23.52**, Per-car PPO **−22.20**. Mean unmet: PPO **6.27** kWh/day, Per-car **0.96** kWh/day.
 
-**Retrain note (B4 review):** after PR #22 fixes (occupied pooled context for all heads + trainable `log_std`), Per-car PPO checkpoints are architecture-incompatible with the corrected policy. PPO main stands. Per-car tune → main → AB3 must be regenerated under the fixed code before C6; freeze-list percar entry stays provisional until those runs finish.
+Per-car numbers are after the B4 slot-wise VecNormalize retune (**winner `tune_5`**, encoder_hidden=32, lr=3e−4). Loader uses `custom_objects` so 3.14-trained zips load on older Python without retrain.
 
 ## AB3 (unsorted slots)
 
@@ -17,8 +17,8 @@ Retrain both methods with `--set sort_slots_by=arrival` under tag `ab3`, seeds 0
 
 - Runs: `results/runs/{ppo,percar_ppo}/ab3/seed{0,1,2}/`
 - Tables: `results/tables/ab3.md` (PPO) and `results/tables/ab3_percar_ppo.md`
-- PPO AB3: seeds 0–1 done; seed 2 in progress at verification time.
-- Per-car AB3: provisional under the pre-fix policy; will be redone after the corrected main seeds.
+- PPO AB3 seed 2: actual rollout **`env_steps: 301056`**; selected checkpoint **`best_env_step: 300000`** (best val return among evals).
+- Per-car AB3: 3 seeds under the slot-wise / playbook-correct policy.
 
 ## Replay tool
 
@@ -27,7 +27,7 @@ streamlit run app/replay.py
 python -m faircharge.demo.export_clip --source results/runs/ppo/main/seed3 --scenario 0 --out results/figures/replay_demo.mp4
 ```
 
-Core recording helpers live in `src/faircharge/demo/replay_core.py`. Smoke: `tests/test_replay_tool.py`.
+Default export targets a **20 s** clip (`fps = n_frames / 20`). Round-robin (`rr`) resolves to **power** mode via `rules.action_mode_of`. Core helpers: `src/faircharge/demo/replay_core.py`. Smoke: `tests/test_replay_tool.py`.
 
 ## Freeze list
 
@@ -38,4 +38,4 @@ Appended B's entries only:
 - {method: Per-car PPO, algo: percar_ppo, owner: B, tag: main, action_mode: priority, seeds: [0, 1, 2, 3, 4]}
 ```
 
-Checked with `python scripts/b5_analysis.py check-frozen` (paths + status). Live reload: all five PPO main checkpoints load and act; Per-car main zips need the post-fix retrain before they load under the corrected `PercarActorCriticPolicy`.
+Checked with `python scripts/b5_analysis.py check-frozen` (paths + status). All five PPO and five Per-car main checkpoints reload through the shared registry.
