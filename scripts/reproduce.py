@@ -14,7 +14,7 @@ What it does, in order (each step prints PASS or FAIL and the run ends with a re
                five rules, MPC, the LP oracle and the pref-SAC grid play the first N VALIDATION scenarios
                (--quick: N = 30, full: all 450). Each per-scenario result must equal the committed
                validation result of the same scenario, up to --tol (default 1e-4: the float32 policy networks
-               differ by about 1e-6 kWh between machines and library builds; tables report 2 decimals).
+               differ by up to about 2e-5 between machines and library builds; tables report 2 decimals).
   4. tables    scripts/compare.py --split val and --split test rebuild the main tables, the paired tests and the
                Pareto figures from a copy of the committed result files; the rebuilt main_{split}.csv and
                paired_{split}.csv must equal the committed ones in results/tables/.
@@ -49,6 +49,7 @@ SCRIPTS = ROOT / "scripts"
 SCENARIO_KEY = ["day", "thin_seed", "price_day"]
 QUICK_N = 30
 TABLES_CHECKED = ("main_{split}.csv", "paired_{split}.csv")
+MARKER = ".reproduce_out"            # written into --out; only a folder holding it is ever deleted
 LP_STEMS = ("mpc_", "oracle_")      # result files of the linear-programming methods (D)
 LP_REL = 0.01                       # their scenario means may move this much with another SciPy (HiGHS) version
 LP_EXACT_SCIPY = "1.18.1"           # the SciPy that reproduces the committed LP results exactly
@@ -266,6 +267,30 @@ def check_tables(work: Path, tol: float, report: Report, logs: Path) -> tuple[bo
 
 
 # ----------------------------------------------------------------------------- command line
+def prepare_out(path: Path) -> Path:
+    """Empty the scratch folder, but only one that this script made (it holds MARKER) or an empty one.
+
+    Never the repo, a folder that contains the repo, or anything inside results/; never a folder with other files,
+    so a mistyped --out (".", "..", "src") cannot delete work.
+    """
+    out, root = path.resolve(), ROOT.resolve()
+    if out == root or out in root.parents:
+        raise SystemExit(f"[reproduce] --out {out} is the repository or a folder above it: choose a new folder")
+    if out == RESULTS.resolve() or RESULTS.resolve() in out.parents:
+        raise SystemExit("[reproduce] --out must be outside results/")
+    if out.exists():
+        if not out.is_dir():
+            raise SystemExit(f"[reproduce] --out {out} is a file")
+        if (out / MARKER).is_file():
+            shutil.rmtree(out)                       # an earlier reproduce output: safe to replace
+        elif any(out.iterdir()):
+            raise SystemExit(f"[reproduce] --out {out} is not empty and was not made by reproduce.py: "
+                             f"choose a new or empty folder")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / MARKER).write_text("Made by scripts/reproduce.py; the whole folder is replaced on the next run.\n")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quick", action="store_true", help=f"replay {QUICK_N} validation scenarios (under 15 minutes)")
@@ -274,15 +299,11 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default=str(ROOT / "reproduce_out"), help="scratch folder (never results/)")
     ap.add_argument("--tol", type=float, default=1e-4,
                     help="largest allowed difference, relative to max(1, |committed value|); float32 policy networks "
-                         "give about 1e-6 between machines")
+                         "differ by up to about 2e-5 between machines")
     ap.add_argument("--skip-tests", action="store_true", help="do not run pytest")
     args = ap.parse_args(argv)
 
-    out = Path(args.out).resolve()
-    if out == RESULTS.resolve() or RESULTS.resolve() in out.parents:
-        raise SystemExit("[reproduce] --out must be outside results/")
-    if out.exists():
-        shutil.rmtree(out)
+    out = prepare_out(Path(args.out))
     logs = out / "logs"
     logs.mkdir(parents=True)
     scen_file = ROOT / "data" / "scenarios_val.json"

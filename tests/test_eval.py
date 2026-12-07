@@ -689,3 +689,23 @@ def test_reproduce_lp_results_may_differ_within_one_percent():
     assert not rep.compare_frames(tie, old, 1e-4)[0] and rep.solver_close(tie, old)
     worse = old.assign(unmet_kwh=[3.0, 0.0])                         # a real change is still caught
     assert not rep.solver_close(worse, old)
+
+
+def test_reproduce_out_never_deletes_foreign_folders(tmp_path):
+    rep = _reproduce_module()
+    for bad in (rep.ROOT, rep.ROOT.parent, rep.RESULTS):                 # the repo, a folder above it, results/
+        with pytest.raises(SystemExit):
+            rep.prepare_out(bad)
+    keep = tmp_path / "work"                                            # a folder with someone's files
+    keep.mkdir()
+    (keep / "notes.txt").write_text("mine")
+    with pytest.raises(SystemExit):
+        rep.prepare_out(keep)
+    assert (keep / "notes.txt").read_text() == "mine"
+    out = rep.prepare_out(tmp_path / "fresh")                            # new folder: made and marked
+    (out / "old.txt").write_text("previous run")
+    out = rep.prepare_out(out)                                          # its own earlier output: replaced
+    assert (out / rep.MARKER).is_file() and not (out / "old.txt").exists()
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert (rep.prepare_out(empty) / rep.MARKER).is_file()

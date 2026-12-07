@@ -103,7 +103,7 @@ bash scripts/reproduce.sh --quick        # or, on Windows without bash:  python 
 3. **replay**: every frozen checkpoint in `results/frozen_for_test.yaml`, the five rules, MPC, the LP oracle and the
    pref-SAC weight grid play the first 30 validation scenarios (`scripts/run_test.py --val-dry-run 30`); every
    per-scenario number must equal the committed validation result (relative tolerance 1e-4). MPC and the oracle
-   solve linear programs: with a SciPy older than 1.18 (Python 3.10 tops out at 1.15) HiGHS may return another of
+   solve linear programs: with a SciPy older than 1.18 (for example 1.15.3) HiGHS may return another of
    several equally good solutions, so these pass if their scenario means are within 1% (shown as "near" in the
    report); with SciPy 1.18.1 they match exactly.
 4. **tables**: `scripts/compare.py --split val` and `--split test` rebuild the main tables, paired tests and Pareto
@@ -111,7 +111,7 @@ bash scripts/reproduce.sh --quick        # or, on Windows without bash:  python 
    the committed ones.
 
 Output goes to `reproduce_out/` (git-ignored; `results/` is never changed), with a summary in
-`reproduce_out/reproduce_report.md`. Without `--quick` the replay uses all 450 validation scenarios. Options:
+`reproduce_out/reproduce_report.md`. `--out` must be a new or empty folder (or an earlier reproduce output). Without `--quick` the replay uses all 450 validation scenarios. Options:
 `--n N`, `--jobs J`, `--out DIR`, `--tol T`.
 
 **Evaluate.**
