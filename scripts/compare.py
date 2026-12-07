@@ -115,8 +115,14 @@ def main_table(rows: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+DECIMALS = {"cost_per_kwh": 4, "jain": 3, "gini": 3, "min_served": 3}  # the rest: 2 decimals
+
+
 def to_markdown(table: pd.DataFrame, metrics=METRICS) -> str:
-    """'mean [lo, hi]' cells; a method with one seed shows the mean only (a deterministic rule, or one run)."""
+    """'mean [lo, hi]' cells; a method with one seed shows the mean only (a deterministic rule, or one run).
+
+    Decimals per metric come from DECIMALS (cost per kWh 4, Jain, Gini and min served 3, others 2).
+    """
     head = ["method", "seeds", *metrics]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for _, r in table.iterrows():
@@ -125,9 +131,10 @@ def to_markdown(table: pd.DataFrame, metrics=METRICS) -> str:
             if m not in r or pd.isna(r[m]):
                 cells.append("-")
             elif r["n_seeds"] > 1:
-                cells.append(f"{r[m]:.2f} [{r[m + '_lo']:.2f}, {r[m + '_hi']:.2f}]")
+                d = DECIMALS.get(m, 2)
+                cells.append(f"{r[m]:.{d}f} [{r[m + '_lo']:.{d}f}, {r[m + '_hi']:.{d}f}]")
             else:
-                cells.append(f"{r[m]:.2f}")
+                cells.append(f"{r[m]:.{DECIMALS.get(m, 2)}f}")
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
 
@@ -155,9 +162,12 @@ def family_bests(rows: pd.DataFrame) -> dict[str, str]:
     return best
 
 
-def paired_table(rows: pd.DataFrame) -> pd.DataFrame:
-    """Paired Wilcoxon tests of each family's best method vs. LLF, MPC and each other (Playbook 2.6)."""
-    bests = family_bests(rows)
+def paired_table(rows: pd.DataFrame, bests: dict[str, str] | None = None) -> pd.DataFrame:
+    """Paired Wilcoxon tests of each family's best method vs. LLF, MPC and each other (Playbook 2.6).
+
+    bests: family -> method, chosen beforehand (on validation for the test split, see run()); default: from rows.
+    """
+    bests = family_bests(rows) if bests is None else bests
     pairs = [(m, ref) for m in bests.values() for ref in ("llf", "mpc")]
     pairs += list(combinations(bests.values(), 2))
     out = []
@@ -213,7 +223,11 @@ def run(results: Path, split: str, tags=MAIN_TAGS, allow_fixture: bool = False) 
     table = main_table(rows)
     table.to_csv(tables / f"main_{split}.csv", index=False)
     (tables / f"main_{split}.md").write_text(to_markdown(table))
-    paired = paired_table(rows)
+    # Each family's representative is chosen on validation, never on test (Playbook 2.6): the val summaries
+    # were committed before the single test run, so the choice cannot depend on test results.
+    bests = family_bests(rows if split == "val" else main_rows(collect(results, "val", allow_fixture), tags))
+    print(f"[compare] family representatives (chosen on val): {bests}")
+    paired = paired_table(rows, bests)
     paired.to_csv(tables / f"paired_{split}.csv", index=False)
     points = pareto_points(df, rows)
     zoom = [m for m in points["method"].unique() if m not in ZOOM_OUT] if len(points) else None
