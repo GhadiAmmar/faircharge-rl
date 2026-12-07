@@ -6,11 +6,14 @@ Writes next to each run, same layout C6 uses for main:
     results/runs/{ppo,percar_ppo}/ab3/seed{0,1,2}/test_summary.json
     results/runs/{ppo,percar_ppo}/ab3/seed{0,1,2}/test_per_scenario.parquet
 
-Test-once safeguards:
+Test-once safeguards (both run before any held-out load):
   - Never overwrites existing test_summary.json / test_per_scenario.parquet.
   - There is no --force flag.
-  - New held-out writes require Raghad's recorded disposition in
+  - New held-out writes require Raghad's recorded confirmation in
     results/b6/ab3_held_out_authorization.json (status approved|accepted|authorized).
+    Until she confirms, status stays pending and the published scores stay provisional.
+  - io.load_data / scenarios_for("test") run only after those checks, and only
+    when a new write is still required.
 
     python scripts/b6_eval_ab3_test.py
 """
@@ -36,8 +39,48 @@ APPROVED = frozenset({"approved", "accepted", "authorized"})
 
 def _load_auth() -> dict:
     if not AUTH_PATH.exists():
-        return {"status": "pending"}
+        return {"status": "pending", "decision": "unconfirmed", "provisional": True}
     return json.loads(AUTH_PATH.read_text(encoding="utf-8"))
+
+
+def _rel(path: Path) -> str:
+    try:
+        return path.relative_to(io.REPO_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _plan_jobs(algos, seeds) -> tuple[list[tuple[str, int, Path]], list[str]]:
+    """Existing-output check. Does not read sessions, prices, or test scenarios."""
+    jobs, skipped = [], []
+    for algo in algos:
+        for seed in seeds:
+            run = io.run_dir(algo, TAG, seed)
+            summ = run / "test_summary.json"
+            tab = run / "test_per_scenario.parquet"
+            if summ.exists() or tab.exists():
+                skipped.append(_rel(run))
+                print(f"[b6-ab3] skip {_rel(run)} (held-out scores already exist; no overwrite)")
+                continue
+            if not (run / "best_model.zip").exists():
+                raise SystemExit(f"missing checkpoint: {run / 'best_model.zip'}")
+            jobs.append((algo, seed, run))
+    return jobs, skipped
+
+
+def _require_authorization() -> str:
+    """Raghad's recorded decision. Pending / unconfirmed refuses before any held-out load."""
+    auth = _load_auth()
+    status = str(auth.get("status", "pending")).lower()
+    if status not in APPROVED:
+        decision = auth.get("decision") or "unconfirmed"
+        raise SystemExit(
+            f"refusing new held-out AB3 evaluation: authorization status is {status!r} "
+            f"(decision {decision!r}). Results stay provisional until Raghad confirms. "
+            f"Record that confirmation in {_rel(AUTH_PATH)} "
+            f"(status one of {sorted(APPROVED)}) before writing new test scores."
+        )
+    return status
 
 
 def main(argv=None) -> int:
@@ -54,37 +97,17 @@ def main(argv=None) -> int:
     if unknown:
         raise SystemExit(f"unknown arguments: {unknown}")
 
+    # Existing outputs, then authorization. Held-out inputs are loaded only after both.
+    jobs, skipped = _plan_jobs(args.algos, args.seeds)
+    if not jobs:
+        print(f"[b6-ab3] nothing to evaluate ({len(skipped)} existing held-out score set(s) left untouched)")
+        return 0
+    status = _require_authorization()
+
     sessions, prices, source = io.load_data("real")
     scenarios, scen_source = scenarios_for("test", sessions, prices, allow_test=True)
     cfg_default = repo_config()
     print(f"[b6-ab3] data={source}; {len(scenarios)} test scenarios from {scen_source}")
-
-    jobs, skipped = [], []
-    for algo in args.algos:
-        for seed in args.seeds:
-            run = io.run_dir(algo, TAG, seed)
-            summ = run / "test_summary.json"
-            tab = run / "test_per_scenario.parquet"
-            if summ.exists() or tab.exists():
-                skipped.append(run.relative_to(io.REPO_ROOT).as_posix())
-                print(f"[b6-ab3] skip {run.relative_to(io.REPO_ROOT)} (held-out scores already exist; no overwrite)")
-                continue
-            if not (run / "best_model.zip").exists():
-                raise SystemExit(f"missing checkpoint: {run / 'best_model.zip'}")
-            jobs.append((algo, seed, run))
-
-    if not jobs:
-        print(f"[b6-ab3] nothing to evaluate ({len(skipped)} existing held-out score set(s) left untouched)")
-        return 0
-
-    auth = _load_auth()
-    status = str(auth.get("status", "pending")).lower()
-    if status not in APPROVED:
-        raise SystemExit(
-            f"refusing new held-out AB3 evaluation: authorization status is {status!r}. "
-            f"Record Raghad's disposition in {AUTH_PATH.relative_to(io.REPO_ROOT).as_posix()} "
-            f"(status one of {sorted(APPROVED)}) before writing new test scores."
-        )
 
     for algo, seed, run in jobs:
         start = time.time()

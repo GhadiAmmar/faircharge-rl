@@ -115,6 +115,29 @@ def _ab3_official(auth: dict | None = None) -> bool:
     return str(auth.get("status", "pending")).lower() in {"approved", "accepted", "authorized"}
 
 
+def _ab3_status_line(auth: dict) -> str:
+    path = auth.get("path", "results/b6/ab3_held_out_authorization.json")
+    if _ab3_official(auth):
+        return f"OFFICIAL (Raghad confirmed; status {auth.get('status')} recorded in {path})."
+    decision = auth.get("decision") or "unconfirmed"
+    return (
+        f"PROVISIONAL — Raghad's decision is recorded as {decision} in {path}. "
+        "Held-out AB3 numbers stay unofficial until she confirms "
+        "(status approved, accepted, or authorized)."
+    )
+
+
+def _c6_scenario_manifest(c6: dict) -> dict:
+    """Copy the manifest digest C6 already recorded. Does not open raw test inputs."""
+    name = str(c6.get("scenarios_file") or "scenarios_test.json")
+    rel = name if "/" in name else f"data/{name}"
+    return {
+        "path": rel,
+        "sha256_lf": c6.get("scenarios_sha256"),
+        "digest_source": "results/test/test_run.json scenarios_sha256",
+    }
+
+
 def test_rows(ref: str = "llf") -> None:
     main_test = pd.read_csv(TABLES / "main_test.csv")
     ranked = main_test.sort_values("return", ascending=False).reset_index(drop=True)
@@ -357,12 +380,7 @@ def ab3(algo: str = "ppo") -> None:
             f"{r['diff_ab3_minus_main']:+.3f} [{r['diff_lo']:+.3f}, {r['diff_hi']:+.3f}]",
             f"{r['paired_p']:.2g} (n={int(r['paired_n'])})",
         ]) + " |")
-    status_line = (
-        "OFFICIAL (Raghad authorization recorded)."
-        if official else
-        "PROVISIONAL — not official until Raghad's disposition is recorded in "
-        f"{auth.get('path', 'results/b6/ab3_held_out_authorization.json')}."
-    )
+    status_line = _ab3_status_line(auth)
     note = (
         f"\n{status_line} {plot_style.label(algo)}, same tuned config, "
         f"{aligned_scenarios} aligned test scenarios across 46 days "
@@ -401,7 +419,6 @@ def write_ab3_provenance() -> None:
             "data_source": tr.get("data_source"),
             "release_status": tr.get("status"),
         }
-    scen_path = io.REPO_ROOT / "data" / "scenarios_test.json"
     freeze_path = RESULTS / "frozen_for_test.yaml"
     sources = []
     usable = {}
@@ -457,12 +474,14 @@ def write_ab3_provenance() -> None:
             "path": auth.get("path"),
             "official": _ab3_official(auth),
             "decider": auth.get("decider"),
+            "decision": auth.get("decision") or "unconfirmed",
+            "disposition": auth.get("disposition"),
+            "provisional": not _ab3_official(auth),
+            "recorded_by": auth.get("recorded_by"),
+            "recorded_utc": auth.get("recorded_utc"),
         },
         "c6_recovery": c6,
-        "scenario_manifest": {
-            "path": scen_path.relative_to(io.REPO_ROOT).as_posix() if scen_path.exists() else None,
-            "sha256_lf": _file_sha256(scen_path) if scen_path.exists() else None,
-        },
+        "scenario_manifest": _c6_scenario_manifest(c6),
         "freeze_list": {
             "path": freeze_path.relative_to(io.REPO_ROOT).as_posix() if freeze_path.exists() else None,
             "sha256_lf": _file_sha256(freeze_path) if freeze_path.exists() else None,
@@ -472,8 +491,11 @@ def write_ab3_provenance() -> None:
             "results/frozen_for_test.yaml, so C6's single official test run did not score them. "
             "scripts/b6_eval_ab3_test.py scores those existing checkpoints on the same held-out "
             "scenarios after C6. It does not retrain, retune, or rewrite any C6 main/freeze artifact. "
-            "The runner never overwrites existing held-out scores and has no --force flag. "
-            "New writes require Raghad authorization; until then AB3 tables are provisional."
+            "The runner checks existing outputs and Raghad's authorization before loading any "
+            "held-out data, never overwrites existing held-out scores, and has no --force flag. "
+            "New writes require her confirmation; until then AB3 tables are provisional. "
+            "scenario_manifest.sha256_lf is the C6-recorded digest from results/test/test_run.json, "
+            "not a re-hash of data/scenarios_test.json."
         ),
         "delta_definition": "matched-seed mean(AB3_s - main_s) for overlapping seeds only",
         "usable_pairs": usable,

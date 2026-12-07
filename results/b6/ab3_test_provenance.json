@@ -8,7 +8,12 @@
     "status": "pending",
     "path": "results/b6/ab3_held_out_authorization.json",
     "official": false,
-    "decider": "Raghad (Member C)"
+    "decider": "Raghad (Member C)",
+    "decision": "unconfirmed",
+    "disposition": "Raghad has not confirmed the additional post-C6 held-out AB3 evaluation. Results remain provisional and unofficial until she confirms.",
+    "provisional": true,
+    "recorded_by": "Clara (Member B)",
+    "recorded_utc": "2026-12-07T19:11:00+00:00"
   },
   "c6_recovery": {
     "test_run": "results/test/test_run.json",
@@ -23,13 +28,14 @@
   },
   "scenario_manifest": {
     "path": "data/scenarios_test.json",
-    "sha256_lf": "f332af5b85e395924b2471bd6fb6d76586ebefc85782d6f07b997747643e2229"
+    "sha256_lf": "f332af5b85e395924b2471bd6fb6d76586ebefc85782d6f07b997747643e2229",
+    "digest_source": "results/test/test_run.json scenarios_sha256"
   },
   "freeze_list": {
     "path": "results/frozen_for_test.yaml",
     "sha256_lf": "57922b49fe7fd71de9e176edaa75de2a7f765402fbb4b83a7269f1591c570298"
   },
-  "protocol_note": "AB3 ablation checkpoints were trained in B5 and were not listed in results/frozen_for_test.yaml, so C6's single official test run did not score them. scripts/b6_eval_ab3_test.py scores those existing checkpoints on the same held-out scenarios after C6. It does not retrain, retune, or rewrite any C6 main/freeze artifact. The runner never overwrites existing held-out scores and has no --force flag. New writes require Raghad authorization; until then AB3 tables are provisional.",
+  "protocol_note": "AB3 ablation checkpoints were trained in B5 and were not listed in results/frozen_for_test.yaml, so C6's single official test run did not score them. scripts/b6_eval_ab3_test.py scores those existing checkpoints on the same held-out scenarios after C6. It does not retrain, retune, or rewrite any C6 main/freeze artifact. The runner checks existing outputs and Raghad's authorization before loading any held-out data, never overwrites existing held-out scores, and has no --force flag. New writes require her confirmation; until then AB3 tables are provisional. scenario_manifest.sha256_lf is the C6-recorded digest from results/test/test_run.json, not a re-hash of data/scenarios_test.json.",
   "delta_definition": "matched-seed mean(AB3_s - main_s) for overlapping seeds only",
   "usable_pairs": {
     "ppo": {
@@ -310,8 +316,8 @@
     }
   ],
   "analysis_script": "scripts/b6_analysis.py",
-  "analysis_script_sha256_lf": "a688713eaa8f443801a7074cc275aa03571dcac06f24605b9be447c10905d896",
+  "analysis_script_sha256_lf": "417fcf70f271095336f25ee9f927e72a286ae0341ea2ebcbaa4355a9a257e31d",
   "eval_script": "scripts/b6_eval_ab3_test.py",
-  "eval_script_sha256_lf": "14e47bf4ebe17bc106c01d04e0c823e350ae4376f04c5ded38a6d37d2ba80280",
-  "git_hash": "f30984b887816a42e9e80eeeb3bf5741aef5f283-dirty"
+  "eval_script_sha256_lf": "8c3589d50962c485962411f694792bced2b8dff5c10221e6b75b95b550cea7a4",
+  "git_hash": "74092c15a3b91eaf58792092c6848c1653be7051-dirty"
 }

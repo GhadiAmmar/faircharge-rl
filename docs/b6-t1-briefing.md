@@ -2,7 +2,7 @@
 
 Use [Table test_B](../results/tables/test_B.md) for the main comparison,
 [AB3 on test](../results/tables/ab3_test.md) for the slot-sort ablation
-(**provisional until Raghad confirms** — see
+(**provisional; Raghad’s decision is recorded as unconfirmed** — see
 [authorization](../results/b6/ab3_held_out_authorization.json)), and the
 [stress figure](../results/figures/B6_stress_deltas.png) for the final minute.
 

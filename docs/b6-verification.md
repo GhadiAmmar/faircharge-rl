@@ -21,14 +21,17 @@ Raghad confirmed the C6 export for `percar_ppo/main/seed3` is valid. In the **va
 
 AB3 trains with `sort_slots_by=arrival` (main uses laxity). Checkpoints were trained in B5 and were **not** in `results/frozen_for_test.yaml`, so C6’s single official test run did not score them. B6 scored those existing checkpoints on the same 460 held-out scenarios after C6. This does **not** retrain, retune, or rewrite any C6 main/freeze artifact.
 
-**Authorization (blocker for “official”):** record Raghad’s disposition in
+**Authorization:** Raghad’s decision is recorded in
 [`results/b6/ab3_held_out_authorization.json`](../results/b6/ab3_held_out_authorization.json)
-(`status`: `approved` | `accepted` | `authorized`). Until then AB3 tables are marked **PROVISIONAL**.
+as **unconfirmed** (`status: pending`, `decision: unconfirmed`, `provisional: true`).
+AB3 tables stay **PROVISIONAL** until she confirms (`status`: `approved` | `accepted` | `authorized`).
 
-**Test-once safeguard:** `scripts/b6_eval_ab3_test.py` never overwrites existing
-`test_summary.json` / `test_per_scenario.parquet`, has **no `--force`**, and refuses
-`--force` / `--overwrite` if passed. New held-out writes additionally require the
-authorization file above.
+**Test-once safeguard:** `scripts/b6_eval_ab3_test.py` checks existing
+`test_summary.json` / `test_per_scenario.parquet` and the authorization file
+**before** `io.load_data` or `scenarios_for("test")`. It never overwrites those
+outputs, has **no `--force`**, and refuses `--force` / `--overwrite` if passed.
+A new held-out write is refused while her decision is still unconfirmed, and
+that refusal does not open the test scenarios.
 
 ```bash
 python scripts/b6_eval_ab3_test.py          # skips existing scores; refuses --force
@@ -38,14 +41,14 @@ python scripts/b6_analysis.py ab3 --algo percar_ppo
 
 - Tables: `results/tables/ab3_test.md`, `ab3_test_percar_ppo.md`, `ab3_test_all.csv`
 - Provenance: `results/b6/ab3_test_provenance.json`
-- Authorization template: `results/b6/ab3_held_out_authorization.json`
+- Authorization record: `results/b6/ab3_held_out_authorization.json` (decision: unconfirmed)
 - Log: `results/b6_ab3_eval.log`
 
 **Matched-seed deltas:** Absolute columns use all available seeds (main 0–4, AB3 0–2). The **AB3 − main** column is matched seeds **{0, 1, 2}** only.
 
 **Aligned vs usable pairs:** Scenario keys align on **460** test scenarios. Wilcoxon **usable pairs** drop NaNs and can be lower for some metrics (commonly **446** for `min_served` / `served95_pct`, **439** for `urgent_served_pct`). Each table row reports `n=` usable pairs; provenance lists `usable_pairs_by_metric`.
 
-**Hash convention (provenance):** text-like files use SHA-256 after normalizing CRLF/CR → LF; binaries (`.parquet`, `.zip`) use raw bytes. Provenance also records C6 `evaluation_code_commit`, scenario manifest hash, freeze-list hash, and per-checkpoint SHA-256.
+**Hash convention (provenance):** text-like files use SHA-256 after normalizing CRLF/CR → LF; binaries (`.parquet`, `.zip`) use raw bytes. Provenance records C6 `evaluation_code_commit`, the freeze-list hash, and per-checkpoint SHA-256. The scenario manifest digest is copied from C6’s `scenarios_sha256` in `results/test/test_run.json`. The offline writer does not open `data/scenarios_test.json`.
 
 ## Stress
 
@@ -65,4 +68,4 @@ ffmpeg unavailable → documented Pillow GIF fallback. Measured GIF duration **1
 
 ## T1 briefing
 
-`docs/b6-t1-briefing.md` — AB3 minute kept **provisional** until Raghad confirms.
+`docs/b6-t1-briefing.md` — AB3 minute kept **provisional**. Her decision is recorded as unconfirmed until she confirms.
