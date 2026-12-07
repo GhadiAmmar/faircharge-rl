@@ -49,6 +49,26 @@ seed means, with 10,000 draws and RNG seed 0. Pref-SAC uses three seeds.
 Deterministic rows show point estimates. Figure panels have separate
 horizontal scales.
 
+## Per-car PPO seed 3 review resolution
+
+Member C confirmed that C6 loaded the correct frozen seed 3 checkpoint and
+that the evaluation and export were valid. The checkpoint was selected at
+280,000 steps. See the [run folder](../results/runs/percar_ppo/main/seed3),
+its [validation curve](../results/runs/percar_ppo/main/seed3/curves.csv),
+the [LLF validation summary](../results/val/llf.json) and the
+[C6 run ledger](../results/test/test_run.json).
+
+In Member C's validation-only replay, seed 3's raw actions differed from LLF's
+but their applied charging powers matched at all 43,200 steps across the
+450 validation scenarios. Seed 2's applied powers differed at 134 validation
+steps. On test, the published seed 3 and LLF per-scenario Parquets are
+byte-identical, as are their scored per-car logs. These test exports establish
+identical published outcomes. They do not record stepwise dispatch.
+
+All five seeds remain in C6 and T6. No test rerun or change to results was
+needed. The [T6 provenance](../results/d6/d6_oracle_gap_provenance.json)
+records this review resolution.
+
 ## Interpretation
 
 - Masked PPO is close to the reference at **+€0.275628/day**, **+0.656150

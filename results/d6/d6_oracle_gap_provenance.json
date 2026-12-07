@@ -481,6 +481,14 @@
     "d6_oracle_gap.png": "d11648bb7cbca100ee341b6cd874d034540132e5e2cf35739e8ffeef8f3b164d"
   },
   "hash_convention": "SHA-256 over Git LF bytes for text; unchanged bytes for binary files",
+  "percar_ppo_seed3_review": {
+    "resolved_by": "Member C (C6 owner)",
+    "checkpoint": "results/runs/percar_ppo/main/seed3/best_model.zip",
+    "validation": "Member C replay: raw actions differed from LLF, but seed 3 applied power matched LLF at all 43,200 steps across 450 scenarios. Seed 2 applied power differed at 134 validation steps.",
+    "test": "Member C confirmed the frozen checkpoint and valid evaluation and export. Published seed 3 and LLF scenario and per-car outcomes match. The test exports do not establish stepwise dispatch equality.",
+    "disposition": "All five seeds and existing C6 and T6 results retained. No test rerun.",
+    "evidence_note": "docs/d6-stage1-verification.md#per-car-ppo-seed-3-review-resolution"
+  },
   "release_audit": {
     "successful_jobs": 85,
     "auxiliary_grid_jobs": 35,
