@@ -45,14 +45,14 @@ The sessions are real Caltech charging visits, weekdays only, with short and emp
 
 1. Both methods output 16 priorities plus one budget; the allocator turns that into safe powers
 2. PPO [34]: one MLP on the whole observation (256-256). Order of slots is part of the input
-3. Per-car PPO [35]: one small shared network scores every car (encoder width 32). Same weights, so swapping two cars swaps their priorities and the budget stays put
+3. Per-car PPO [35]: shared encoder (width 32). Each priority head sees that car’s embedding and the pooled context; the budget and value heads see only the pooled context. Same weights, so swapping two cars swaps their priorities and the budget stays put.
 4. Same budget: 8 tune runs × 100k, then 5 seeds × 300k. Winners: PPO `tune_3` (validation return −23.73); Per-car `tune_5` (−22.17)
 
 **Animation:** action box → flat PPO diagram → shared encoder diagram → budget line.
 
 **Notes (say this)**
 
-Both policies speak the same action: a priority for each port and one budget share. A safe allocator turns that into powers that respect seven and fifty kilowatts. Flat PPO reads the whole observation with one network, so the order of the slots matters. Per-car PPO uses one small network on every car, with the same weights, which is the Deep Sets idea. Swap two cars and the priorities swap. The budget does not. We gave each method eight short tune runs and then five seeds of three hundred thousand steps.
+Both policies speak the same action: a priority for each port and one budget share. Training draws a Gaussian action and clips it to those bounds. Evaluation clips the mean. There is no sigmoid. A safe allocator turns that into powers that respect seven and fifty kilowatts. Flat PPO reads the whole observation with one network, so the order of the slots matters. Per-car PPO shares one encoder. Each priority uses that car’s embedding plus the pooled context, and the budget and the value use only the pooled context. Swap two cars and the priorities swap. The budget does not. We gave each method its own eight short tune runs and then five seeds of three hundred thousand steps. The chosen settings are not the same.
 
 ---
 
@@ -69,11 +69,13 @@ Both policies speak the same action: a priority for each port and one budget sha
 
 **Animation:** two result cards → paired arrow → AB3 bars (PPO drop larger) → footnote last.
 
-**Figure to drop in:** `results/figures/F2_curves_B.png` and, if the slide is crowded, `results/figures/B6_val_vs_test.png`.
+**Figure to drop in:** `results/figures/F2_curves_B.png` — five-seed means with pointwise 95% bootstrap confidence intervals — and, if the slide is crowded, `results/figures/B6_val_vs_test.png`.
+
+**On slide, under the curve:** “F2 panel B: mean over five seeds, pointwise 95% bootstrap CI.”
 
 **Notes (say this)**
 
-On the official test set, flat PPO ranks eleventh, with about four and a half kilowatt-hours a day left unmet. Per-car PPO ranks first by the mean return, at about nineteen point four, and leaves about six tenths of a kilowatt-hour unmet. Day by day it beats flat PPO by about one point of return. The ablation asks whether that is just because we sort cars by laxity. Training both methods with arrival order hurts flat PPO more: unmet energy rises by about two point three kilowatt-hours a day on validation, against about half a kilowatt-hour for the per-car policy. Sorting still matters. Sharing the network matters more.
+On the official test set, flat PPO ranks eleventh, with about four and a half kilowatt-hours a day left unmet. Per-car PPO ranks first by the mean return, at about minus nineteen point four, and leaves about six tenths of a kilowatt-hour unmet. Day by day it beats flat PPO by about one point of return. The learning curves are five-seed means with a pointwise ninety-five percent bootstrap interval. The two methods were also tuned separately, so this gap is not weight sharing by itself. The ablation asks whether slot order still matters. Training both methods with arrival order hurts flat PPO more: unmet energy rises by about two point three kilowatt-hours a day on validation, against about half a kilowatt-hour for the per-car policy. Sorting still matters for both.
 
 ---
 

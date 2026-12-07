@@ -17,7 +17,7 @@ Member B report sections and slide scripts. No new training or test evaluation.
 | AB3 validation | `results/tables/ab3.md`, `ab3_percar_ppo.md` |
 | AB3 test (provisional) | `results/tables/ab3_test.md`, `ab3_test_percar_ppo.md` |
 | Stress 35 kW | `results/tables/stress_B.md` |
-| Curves | `results/figures/F2_curves_B.png` |
+| Curves | `results/figures/F2_curves_B.png` (five-seed mean, pointwise 95% bootstrap CI) |
 
 Held-out AB3 stays marked provisional, matching `results/b6/ab3_held_out_authorization.json`.
 

@@ -30,11 +30,11 @@ A second line gives each charger its own agent. Korkas et al. [13] distribute a 
 
 [configs/algos/ppo.yaml, percar_ppo.yaml; results/tables/ppo_tune.md, percar_ppo_tune.md]
 
-Both agents use the priority action of Section IV-B: 16 slot priorities and one budget share in [0, 1], mapped to powers by the safe allocator. The policy is a diagonal Gaussian; the environment sees the mean after a sigmoid.
+Both agents use the priority action of Section IV-B: 16 slot priorities and one budget share in [0, 1], mapped to powers by the safe allocator. The policy is a diagonal Gaussian on that box. During training, actions are samples from the Gaussian and are clipped to the action bounds. At evaluation the policy is deterministic: the Gaussian mean is clipped to the same bounds. There is no sigmoid (or tanh) squashing of the action.
 
 **PPO.** We use Stable-Baselines3 PPO [34] with an MLP of width 256-256. The chosen configuration, `tune_3`, uses 8 parallel environments, 256 steps each, minibatches of 128, 10 epochs, learning rate 3×10⁻⁴, clip 0.2, GAE λ = 0.95, entropy coefficient 0.005 and initial log-standard-deviation 0. Observations and rewards are normalised with VecNormalize, frozen at evaluation. [configs/algos/ppo.yaml]
 
-**Per-car PPO.** The actor is a custom SB3 policy (`src/faircharge/rl/percar_policy.py`). Each slot is the concatenation of its features and the global context. A shared MLP of width H maps every slot to an embedding; a shared head maps that embedding to the car’s priority; a separate head maps the context to the budget. The same weights score every car, as in Deep Sets [35]. The critic reads the pooled context. The chosen run uses H = 32, slot-wise observation normalisation, batch size 256 and entropy coefficient 0 (`tune_5`). [configs/algos/percar_ppo.yaml]
+**Per-car PPO.** The actor is a custom SB3 policy (`src/faircharge/rl/percar_policy.py`). A shared MLP of width H encodes each slot together with the global features into a local embedding h_j. Occupied embeddings are mean-pooled and concatenated with the global features to form a context vector c. Each priority head reads that car’s local embedding together with c. The budget head and the value head read only c. The same encoder and priority weights are used for every car, as in Deep Sets [35]. The chosen run uses H = 32, slot-wise observation normalisation, batch size 256 and entropy coefficient 0 (`tune_5`). [configs/algos/percar_ppo.yaml]
 
 **Tuning and training.** Following the equal-budget rule (Section V), eight configurations were drawn before any tune run and each was trained for 100,000 steps with seed 0. PPO’s search covered learning rate {10⁻⁴, 3×10⁻⁴}, rollout length {256, 512}, batch {128, 256}, entropy {0, 0.005}, trunk 128-128 or 256-256, and log-std init {−0.5, 0} (draw seed 20261205). The winner was `tune_3`, validation return −23.73. [results/tables/ppo_tune.md] Per-car PPO was retuned under the shared encoder; `tune_5` won with validation return −22.17. [results/tables/percar_ppo_tune.md] Each method was then trained for 300,000 steps with five seeds, evaluated every 20,000 steps on the 450 validation scenarios, and the best checkpoint of each seed was frozen. AB3 retrains both methods with `sort_slots_by = arrival` (three seeds, 300,000 steps) instead of laxity order.
 
@@ -45,7 +45,7 @@ Both agents use the priority action of Section IV-B: 16 slot priorities and one 
 [results/tables/curves_B.csv, val_B.md, ab3.md, ab3_percar_ppo.md, test_B.md, main_test.csv, stress_B.md, ab3_test.md, ab3_test_percar_ppo.md; results/figures/F2_curves_B.png, B6_val_vs_test.png, B6_stress_deltas.png]
 
 **Figure (F2, panel B): `results/figures/F2_curves_B.png`.**
-Caption: Validation learning curves of PPO and Per-car PPO (mean over seeds; 450 validation scenarios). Per-car PPO stays above flat PPO on return and far below it on unmet energy.
+Caption: Validation learning curves of PPO and Per-car PPO. Each point is the mean over five seeds, with a pointwise 95% bootstrap confidence interval (450 validation scenarios). The two tuned configurations also differ, so the gap is not evidence for weight sharing alone. Per-car PPO stays above flat PPO on return and far below it on unmet energy.
 
 **Validation.** With the best checkpoint of each seed, PPO reaches −23.52 [−24.38, −22.75] with 6.27 kWh/day unmet and Jain 0.991. Per-car PPO reaches −22.20 [−22.23, −22.17] with 0.96 kWh/day unmet and Jain 0.999. The per-car interval over five seeds is much tighter than PPO’s. [results/tables/val_B.md]
 
@@ -63,7 +63,7 @@ Caption: Validation learning curves of PPO and Per-car PPO (mean over seeds; 450
 
 ### VII-A lesson (4 sentences)
 
-On-policy PPO with a flat observation learns a usable priority policy, but it remains well behind LLF on unmet energy and its seeds disagree. Sharing one small network across cars removes most of that gap: Per-car PPO is first on the official test set by mean return and leaves about 0.6 kWh/day unmet. Laxity sorting still helps, and it helps the flat policy more, which is what AB3 was meant to show. The per-car result is descriptive of this station and this reward; one seed’s published test outcomes match LLF even though the validation dispatch check did not show identical raw actions.
+On-policy PPO with a flat observation learns a usable priority policy, but it remains well behind LLF on unmet energy and its seeds disagree. Per-car PPO, which uses a shared per-car encoder and a different tuned configuration (batch size, entropy and normalisation), is first on the official test set by mean return and leaves about 0.6 kWh/day unmet. That comparison does not isolate weight sharing. Laxity sorting still helps, and it helps the flat policy more, which is what AB3 was meant to show. The per-car result is descriptive of this station and this reward; one seed’s published test outcomes match LLF even though the validation dispatch check did not show identical raw actions.
 
 ### T2 rows (Section V)
 
