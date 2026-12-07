@@ -1,0 +1,22 @@
+{
+  "status": "pending",
+  "decider": "Raghad (Member C)",
+  "question": "Is B6's post-C6 evaluation of existing AB3 ablation checkpoints (not in frozen_for_test.yaml) on the same 460 held-out test scenarios accepted under the test-once protocol?",
+  "disposition": null,
+  "recorded_by": null,
+  "recorded_utc": null,
+  "notes": "Fill status with approved|accepted|authorized only after Raghad confirms. Until then AB3 held-out numbers are provisional / unofficial. No overwrite path exists in scripts/b6_eval_ab3_test.py.",
+  "scope": {
+    "algos": ["ppo", "percar_ppo"],
+    "tag": "ab3",
+    "seeds": [0, 1, 2],
+    "split": "test",
+    "scenario_count": 460,
+    "does_not": [
+      "retrain or retune",
+      "modify C6 main scores",
+      "change frozen_for_test.yaml",
+      "rerun the official C6 lock"
+    ]
+  }
+}

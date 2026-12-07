@@ -91,13 +91,28 @@ def _diff_ci(a, b, n_boot: int = 10_000, seed: int = 0) -> tuple[float, float, f
 
 
 def _file_sha256(path: Path) -> str:
+    """SHA-256 of file bytes. Text-like suffixes use LF-normalized bytes (CRLF→LF), matching D6."""
     import hashlib
 
-    h = hashlib.sha256()
-    with Path(path).open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+    path = Path(path)
+    data = path.read_bytes()
+    if path.suffix.lower() in {".json", ".py", ".yaml", ".yml", ".csv", ".md", ".txt", ".log"}:
+        data = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
+def _ab3_auth() -> dict:
+    path = RESULTS / "b6" / "ab3_held_out_authorization.json"
+    if not path.exists():
+        return {"status": "pending", "path": path.relative_to(io.REPO_ROOT).as_posix()}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["path"] = path.relative_to(io.REPO_ROOT).as_posix()
+    return data
+
+
+def _ab3_official(auth: dict | None = None) -> bool:
+    auth = auth or _ab3_auth()
+    return str(auth.get("status", "pending")).lower() in {"approved", "accepted", "authorized"}
 
 
 def test_rows(ref: str = "llf") -> None:
@@ -160,7 +175,7 @@ def test_rows(ref: str = "llf") -> None:
     )
     lines.append("")
     lines.append(
-        f"| method | test rank (of {int(t['n_methods'].iloc[0]) if len(t) else 0}) | "
+        f"| method | test rank by mean point estimate (of {int(t['n_methods'].iloc[0]) if len(t) else 0}) | "
         f"days better than {ref.upper()} | return: median diff (p) | unmet kWh: median diff (p) | "
         "cost €/day: median diff (p) |"
     )
@@ -184,9 +199,10 @@ def test_rows(ref: str = "llf") -> None:
     note = (
         "\nMean and 95% bootstrap CI over seeds; val = best checkpoint of each seed on the 450 validation "
         "scenarios (selected on validation, so optimistic), test = the same checkpoint on the "
-        "460 test scenarios across 46 days (C6). Rank by mean test return in results/tables/main_test.csv. "
+        "460 test scenarios across 46 days (C6). Rank is by **mean point estimate** of test return in "
+        "results/tables/main_test.csv (not by CI overlap). "
         "Per-car PPO main seed3: Raghad's validation-only dispatch check found raw actions differed from "
-        "LLF while applied charging powers matched on all validation steps; the published C6 test parquet "
+        "LLF while applied charging powers matched on validation steps; the published C6 test parquet "
         "is byte-identical to LLF. Outcomes are genuine; all five seeds are retained "
         "(see docs/b6-verification.md).\n"
     )
@@ -294,7 +310,9 @@ def ab3(algo: str = "ppo") -> None:
     # Scenario paired test uses only matched seeds so both sides average the same seed IDs.
     pm, pa = _scenario_means(matched_main), _scenario_means(matched_ab)
     pm, pa = pm.align(pa, join="inner", axis=0)
-    usable_pairs = int(len(pm))
+    aligned_scenarios = int(len(pm))
+    auth = _ab3_auth()
+    official = _ab3_official(auth)
 
     out = []
     for m in AB3_METRICS:
@@ -317,7 +335,10 @@ def ab3(algo: str = "ppo") -> None:
             "main_matched": float(sm_m[m].mean()),
             "ab3_matched": float(sa_m[m].mean()),
             "diff_ab3_minus_main": d, "diff_lo": dlo, "diff_hi": dhi,
-            "paired_n": paired_n, "paired_p": paired_p, "usable_scenario_pairs": usable_pairs,
+            "aligned_scenarios": aligned_scenarios,
+            "paired_n": paired_n, "paired_p": paired_p,
+            "authorization_status": auth.get("status", "pending"),
+            "official": official,
         })
     t = pd.DataFrame(out)
     head = [
@@ -325,7 +346,7 @@ def ab3(algo: str = "ppo") -> None:
         f"main, laxity ({len(main_runs)} seeds)",
         f"AB3, arrival ({len(ab_runs)} seeds)",
         f"AB3 − main matched seeds {matched_seeds[0]}–{matched_seeds[-1]} [95% CI]",
-        f"paired p ({usable_pairs} scenarios)",
+        "paired p (usable pairs)",
     ]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for _, r in t.iterrows():
@@ -334,28 +355,54 @@ def ab3(algo: str = "ppo") -> None:
             f"{r['main']:.3f} [{r['main_lo']:.3f}, {r['main_hi']:.3f}]",
             f"{r['ab3']:.3f} [{r['ab3_lo']:.3f}, {r['ab3_hi']:.3f}]",
             f"{r['diff_ab3_minus_main']:+.3f} [{r['diff_lo']:+.3f}, {r['diff_hi']:+.3f}]",
-            f"{r['paired_p']:.2g}",
+            f"{r['paired_p']:.2g} (n={int(r['paired_n'])})",
         ]) + " |")
+    status_line = (
+        "OFFICIAL (Raghad authorization recorded)."
+        if official else
+        "PROVISIONAL — not official until Raghad's disposition is recorded in "
+        f"{auth.get('path', 'results/b6/ab3_held_out_authorization.json')}."
+    )
     note = (
-        f"\n{plot_style.label(algo)}, same tuned config, 460 test scenarios across 46 days "
+        f"\n{status_line} {plot_style.label(algo)}, same tuned config, "
+        f"{aligned_scenarios} aligned test scenarios across 46 days "
         f"(C6 main; B6 post-C6 AB3 eval). Absolute columns are seed-level means with 95% bootstrap CIs "
         f"over all available seeds (main={len(main_runs)}, AB3={len(ab_runs)}). The delta column is a "
         f"**matched-seed** comparison on seeds {{{', '.join(map(str, matched_seeds))}}} only "
         f"(n={len(matched_seeds)}); it is mean(AB3_s − main_s) over those seeds, so it need not equal "
         f"the difference of the two absolute columns. Paired p: Wilcoxon on per-scenario means averaged "
-        f"over the same matched seeds ({usable_pairs} usable scenario pairs). "
+        f"over the same matched seeds. Usable pairs can be below {aligned_scenarios} when a metric is "
+        "NaN on either side (e.g. min_served / served95 often 446; urgent_served often 439). "
         "Hypothesis: sorting by laxity should help flat PPO more than Per-car PPO. "
-        "AB3 was not in the C6 freeze list; test scores come from scripts/b6_eval_ab3_test.py. "
-        "Provenance: results/b6/ab3_test_provenance.json.\n"
+        "AB3 was not in the C6 freeze list; test scores come from scripts/b6_eval_ab3_test.py "
+        "(write-once; no --force). Provenance: results/b6/ab3_test_provenance.json.\n"
     )
     stem = f"ab3_test_{algo}" if algo != "ppo" else "ab3_test"
     _write(t, "\n".join(lines) + "\n" + note, stem)
 
 
 def write_ab3_provenance() -> None:
-    """Record AB3 test-eval sources, matched seeds, and usable scenario-pair counts."""
+    """Record AB3 test-eval sources, matched seeds, usable pairs, and recoverable hashes."""
     out_dir = RESULTS / "b6"
     out_dir.mkdir(parents=True, exist_ok=True)
+    auth = _ab3_auth()
+    c6 = {}
+    test_run = RESULTS / "test" / "test_run.json"
+    if test_run.exists():
+        tr = json.loads(test_run.read_text(encoding="utf-8"))
+        c6 = {
+            "test_run": test_run.relative_to(io.REPO_ROOT).as_posix(),
+            "test_run_sha256_lf": _file_sha256(test_run),
+            "evaluation_code_commit": tr.get("code_commit"),
+            "commit_source": tr.get("commit_source"),
+            "scenarios_file": tr.get("scenarios_file"),
+            "scenarios_sha256": tr.get("scenarios_sha256"),
+            "n_scenarios": tr.get("n_scenarios"),
+            "data_source": tr.get("data_source"),
+            "release_status": tr.get("status"),
+        }
+    scen_path = io.REPO_ROOT / "data" / "scenarios_test.json"
+    freeze_path = RESULTS / "frozen_for_test.yaml"
     sources = []
     usable = {}
     for algo in OWN:
@@ -367,10 +414,16 @@ def write_ab3_provenance() -> None:
         if matched:
             pm, pa = _scenario_means([main_by[s] for s in matched]), _scenario_means([ab_by[s] for s in matched])
             pm, pa = pm.align(pa, join="inner", axis=0)
+            per_metric = {}
+            for m in AB3_METRICS:
+                if m in pm.columns and m in pa.columns:
+                    w = paired_wilcoxon(pa[m].to_numpy(), pm[m].to_numpy())
+                    per_metric[m] = {"aligned_scenarios": int(len(pm)), "usable_pairs": int(w["n"])}
             usable[algo] = {
                 "matched_seeds": matched,
                 "n_matched_seeds": len(matched),
-                "usable_scenario_pairs": int(len(pm)),
+                "aligned_scenarios": int(len(pm)),
+                "usable_pairs_by_metric": per_metric,
                 "n_main_seeds_displayed": len(main_runs),
                 "n_ab3_seeds_displayed": len(ab_runs),
             }
@@ -378,10 +431,13 @@ def write_ab3_provenance() -> None:
             for d in runs:
                 seed = int(d.name[4:])
                 summ, tab = d / "test_summary.json", d / "test_per_scenario.parquet"
+                ckpt = d / "best_model.zip"
                 sources.append({
                     "algo": algo, "tag": tag, "seed": seed,
+                    "checkpoint": ckpt.relative_to(io.REPO_ROOT).as_posix() if ckpt.exists() else None,
+                    "checkpoint_sha256": _file_sha256(ckpt) if ckpt.exists() else None,
                     "summary": summ.relative_to(io.REPO_ROOT).as_posix(),
-                    "summary_sha256": _file_sha256(summ),
+                    "summary_sha256_lf": _file_sha256(summ),
                     "table": tab.relative_to(io.REPO_ROOT).as_posix() if tab.exists() else None,
                     "table_sha256": _file_sha256(tab) if tab.exists() else None,
                     "origin": "C6" if tag == "main" else "B6 post-C6 AB3 eval (not in frozen_for_test.yaml)",
@@ -391,22 +447,45 @@ def write_ab3_provenance() -> None:
         "split": "test",
         "scenario_count": 460,
         "days": 46,
+        "hash_convention": (
+            "Text-like files (.json/.py/.yaml/.yml/.csv/.md/.txt/.log): SHA-256 over bytes with "
+            "CRLF and lone CR normalized to LF before hashing. Binary files (e.g. .parquet, .zip): "
+            "SHA-256 over raw bytes with no newline rewrite."
+        ),
+        "authorization": {
+            "status": auth.get("status", "pending"),
+            "path": auth.get("path"),
+            "official": _ab3_official(auth),
+            "decider": auth.get("decider"),
+        },
+        "c6_recovery": c6,
+        "scenario_manifest": {
+            "path": scen_path.relative_to(io.REPO_ROOT).as_posix() if scen_path.exists() else None,
+            "sha256_lf": _file_sha256(scen_path) if scen_path.exists() else None,
+        },
+        "freeze_list": {
+            "path": freeze_path.relative_to(io.REPO_ROOT).as_posix() if freeze_path.exists() else None,
+            "sha256_lf": _file_sha256(freeze_path) if freeze_path.exists() else None,
+        },
         "protocol_note": (
             "AB3 ablation checkpoints were trained in B5 and were not listed in "
             "results/frozen_for_test.yaml, so C6's single official test run did not score them. "
             "scripts/b6_eval_ab3_test.py scores those existing checkpoints on the same held-out "
             "scenarios after C6. It does not retrain, retune, or rewrite any C6 main/freeze artifact. "
-            "Acceptance under the test-once protocol is pending Raghad (Member C) confirmation."
+            "The runner never overwrites existing held-out scores and has no --force flag. "
+            "New writes require Raghad authorization; until then AB3 tables are provisional."
         ),
         "delta_definition": "matched-seed mean(AB3_s - main_s) for overlapping seeds only",
         "usable_pairs": usable,
         "sources": sources,
         "analysis_script": "scripts/b6_analysis.py",
+        "analysis_script_sha256_lf": _file_sha256(Path(__file__)),
         "eval_script": "scripts/b6_eval_ab3_test.py",
+        "eval_script_sha256_lf": _file_sha256(io.REPO_ROOT / "scripts" / "b6_eval_ab3_test.py"),
         "git_hash": io.git_hash(),
     }
     path = out_dir / "ab3_test_provenance.json"
-    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"[b6] wrote {path}")
 
 

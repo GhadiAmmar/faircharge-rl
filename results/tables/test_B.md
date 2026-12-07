@@ -7,7 +7,7 @@
 
 Paired against LLF on test, per day (Wilcoxon on the 46 test days; each day = mean over its 10 thinning seeds and over the method's seeds):
 
-| method | test rank (of 16) | days better than LLF | return: median diff (p) | unmet kWh: median diff (p) | cost €/day: median diff (p) |
+| method | test rank by mean point estimate (of 16) | days better than LLF | return: median diff (p) | unmet kWh: median diff (p) | cost €/day: median diff (p) |
 |---|---|---|---|---|---|
 | PPO | 11 | 1 | -1.072 (6e-14) | +4.203 (5e-09) | -0.193 (3e-14) |
 | Per-car PPO | 1 | 19 | +0.000 (0.6) | +0.000 (0.02) | +0.000 (0.1) |
@@ -21,4 +21,4 @@ Paired Per-car PPO minus flat PPO on the same test days:
 | cost_eur_day | +0.186 | 3e-14 |
 | jain | +0.005 | 8e-09 |
 
-Mean and 95% bootstrap CI over seeds; val = best checkpoint of each seed on the 450 validation scenarios (selected on validation, so optimistic), test = the same checkpoint on the 460 test scenarios across 46 days (C6). Rank by mean test return in results/tables/main_test.csv. Per-car PPO main seed3: Raghad's validation-only dispatch check found raw actions differed from LLF while applied charging powers matched on all validation steps; the published C6 test parquet is byte-identical to LLF. Outcomes are genuine; all five seeds are retained (see docs/b6-verification.md).
+Mean and 95% bootstrap CI over seeds; val = best checkpoint of each seed on the 450 validation scenarios (selected on validation, so optimistic), test = the same checkpoint on the 460 test scenarios across 46 days (C6). Rank is by **mean point estimate** of test return in results/tables/main_test.csv (not by CI overlap). Per-car PPO main seed3: Raghad's validation-only dispatch check found raw actions differed from LLF while applied charging powers matched on validation steps; the published C6 test parquet is byte-identical to LLF. Outcomes are genuine; all five seeds are retained (see docs/b6-verification.md).
