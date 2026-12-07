@@ -84,9 +84,6 @@ def _f2_ylim() -> dict:
     return out
 
 
-F2_YLIM: dict = {}
-
-
 def curves() -> None:
     plt = _plt()
     rows, random_ret = [], []
@@ -104,7 +101,6 @@ def curves() -> None:
             rows.append(rec)
     df = pd.DataFrame(rows)
     _write(df, None, "curves_C")
-    F2_YLIM.update(_f2_ylim())
 
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6), constrained_layout=True)
     for ax, (m, title) in zip(axes, CURVE_METRICS):
@@ -120,8 +116,7 @@ def curves() -> None:
             ax.axhline(r, color="#737373", linestyle=":", linewidth=1.5)
             ax.annotate("random action", xy=(0.98, r), xycoords=("axes fraction", "data"),
                         ha="right", va="bottom", fontsize=8, color="#4D4D4D")
-        ax.axvline(300, color="#BDBDBD", linestyle="--", linewidth=1)
-        ax.set_ylim(*F2_YLIM[m])
+        ax.axvline(300, color="#BDBDBD", linestyle="--", linewidth=1)   # own axes: easier to read in VI-B3
         ax.set_title(title, fontsize=10)
         ax.set_xlabel("Environment steps (thousands)")
         ax.grid(True, color="#E5E5E5", linewidth=0.8)
